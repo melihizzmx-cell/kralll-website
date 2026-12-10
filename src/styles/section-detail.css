@@ -144,6 +144,9 @@ dialog.section-dialog::backdrop {
 }
 .section-sheet .section-kicker { margin-bottom: 22px; }
 
+@media (max-width: 360px) {
+  .section-heading h2 { font-size: clamp(2rem, 12vw, 2.7rem); }
+}
 .section-sheet--hakkimda h2 { font-size: clamp(2.25rem, 5vw, 4.25rem); }
 .section-sheet .section-availability { margin-top: 18px; color: #c4cad3; }
 .section-sheet .section-principles { display: grid; gap: 8px; margin-top: 14px; }
