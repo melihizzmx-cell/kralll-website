@@ -61,7 +61,7 @@ dialog.pd-dialog::backdrop {
   -webkit-tap-highlight-color: transparent;
 }
 
-.pd-dialog :is(button, video):focus-visible {
+.pd-dialog :is(button, video, a):focus-visible {
   outline: 2px solid var(--pd-accent);
   outline-offset: -3px;
 }
@@ -124,7 +124,7 @@ dialog.pd-dialog::backdrop {
   scrollbar-width: thin;
 }
 
-.pd-dialog :is(.pd-header, .pd-notes, .pd-campaign, .pd-footer) {
+.pd-dialog :is(.pd-header, .pd-notes, .pd-footer) {
   padding-inline: var(--pd-gutter);
 }
 
@@ -166,21 +166,44 @@ dialog.pd-dialog::backdrop {
   color: #8e8199;
 }
 
-.pd-dialog .pd-hero {
-  display: block;
-  margin: 0 var(--pd-gutter) clamp(24px, 4vw, 48px);
+.pd-presentation {
+  margin: clamp(12px, 2vw, 24px) clamp(4px, 2vw, 24px) 0;
   overflow: hidden;
-  border-radius: 14px;
-  background: #201924;
+  border-radius: 12px;
+  background: var(--pd-paper);
 }
 
-.pd-dialog .pd-hero img,
-.pd-dialog .pd-gallery img,
-.pd-dialog .pd-chapter video {
+.pd-presentation a,
+.pd-presentation :is(img, video) {
   display: block;
   width: 100%;
   height: auto;
 }
+
+.pd-presentation a { cursor: zoom-in; }
+
+.pd-loop { position: relative; }
+.pd-loop button {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #100c16bc;
+}
+
+.pd-gallery-copy {
+  max-width: 80ch;
+  padding: clamp(20px, 4vw, 48px) var(--pd-gutter) 0;
+  color: var(--pd-muted);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.pd-gallery-copy p { margin: 0 0 1em; }
 
 .pd-dialog .pd-nav {
   position: sticky;
@@ -246,16 +269,14 @@ dialog.pd-dialog::backdrop {
   border-top: 0;
 }
 
-.pd-dialog .pd-copy h3,
-.pd-dialog .pd-messages h4 {
+.pd-dialog .pd-copy h3 {
   margin: 4px 0 0;
   font-size: 15px;
   font-weight: 450;
   color: var(--pd-muted);
 }
 
-.pd-dialog .pd-copy p,
-.pd-dialog .pd-chapter > p {
+.pd-dialog .pd-copy p {
   max-width: 66ch;
   margin: 0;
   color: #dad4df;
@@ -264,87 +285,13 @@ dialog.pd-dialog::backdrop {
   line-height: 1.64;
 }
 
-.pd-dialog .pd-copy--feature p,
-.pd-dialog .pd-chapter .pd-lead {
+.pd-dialog .pd-copy--feature p {
   font-size: clamp(1.45rem, 3.1vw, 2.55rem);
   max-width: 39ch;
   font-weight: 400;
   line-height: 1.18;
   letter-spacing: -.012em;
   color: var(--pd-ink);
-}
-
-.pd-dialog .pd-chapter {
-  padding-block: clamp(30px, 5vw, 65px);
-  border-bottom: 1px solid var(--pd-rule);
-}
-
-.pd-dialog .pd-chapter:last-child {
-  border-bottom: none;
-}
-
-.pd-dialog .pd-chapter > h3 {
-  margin: 0 0 19px;
-  font-size: clamp(1.8rem, 4.5vw, 3.4rem);
-  font-weight: 405;
-  line-height: 1.1;
-  letter-spacing: -.018em;
-}
-
-.pd-dialog .pd-chapter > p + p {
-  margin-top: 14px;
-}
-
-.pd-dialog .pd-chapter > .pd-copy:first-of-type {
-  margin-top: 28px;
-}
-
-.pd-dialog .pd-chapter > .pd-copy:last-child {
-  padding-bottom: 0;
-}
-
-.pd-dialog .pd-idea .pd-statement {
-  max-width: 15ch;
-  margin-bottom: 22px;
-  font-size: clamp(2.4rem, 6.5vw, 5.6rem);
-  letter-spacing: -.018em;
-  word-spacing: .03em;
-  line-height: 1.09;
-  font-weight: 390;
-  color: var(--pd-accent);
-}
-
-.pd-dialog .pd-gallery {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-block: 26px;
-}
-
-.pd-dialog .pd-gallery img,
-.pd-dialog .pd-chapter video {
-  border-radius: 12px;
-  background: #201924;
-  aspect-ratio: 16 / 9;
-}
-
-.pd-dialog .pd-gallery img:first-child {
-  grid-column: 1 / -1;
-}
-
-.pd-dialog .pd-messages ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 24px;
-  list-style: none;
-  margin: 8px 0 0;
-  padding: 0;
-}
-
-.pd-dialog .pd-messages li {
-  padding-block: 5px;
-  font-size: 15px;
-  line-height: 1.4;
 }
 
 .pd-dialog .pd-footer {
@@ -437,9 +384,6 @@ dialog.pd-dialog::backdrop {
     min-height: 44px;
   }
 
-  .pd-dialog .pd-gallery {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

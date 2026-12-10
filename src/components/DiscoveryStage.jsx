@@ -7,8 +7,8 @@ import { sidebarSections } from "../data/sidebarSections"
 import "../styles/discovery.css"
 
 const menuTitles = { index: "Dizin", "selected-works": "İşler", motion: "Motion", "image-direction": "Image Direction" }
-const filmProjects = projects.filter(project => project.media?.film)
-const visualProjects = projects.filter(project => project.media?.art?.length || project.media?.campaignVisuals?.length)
+const filmProjects = projects.filter(project => project.gallery?.items.some(item => item.type === "film"))
+const visualProjects = projects.filter(project => project.gallery?.items.some(item => item.type === "image"))
 const directions = {
   ArrowLeft: [-75, 0],
   ArrowRight: [75, 0],
@@ -360,16 +360,16 @@ export default function DiscoveryStage({
               ))}
             </>}
             {menu === "selected-works" && projects.map(project => (
-              <MenuLink key={project.id} label={project.title} detail={project.subtitle} onClick={event => openContent(event, () => onOpenProject(project))} />
+              <MenuLink key={project.id} label={project.title} detail={project.campaignTitle ?? project.subtitle} onClick={event => openContent(event, () => onOpenProject(project))} />
             ))}
             {menu === "motion" && <>
               {filmProjects.map(project => (
-                <MenuLink key={project.id} label={project.title} detail="Kampanya filmi" onClick={event => openContent(event, () => onOpenProject(project, "film"))} />
+                <MenuLink key={project.id} label={project.title} detail={project.campaignTitle} onClick={event => openContent(event, () => onOpenProject(project, "film"))} />
               ))}
               <MenuLink label="Little Melih" onClick={event => openContent(event, onOpenPlayground)} />
             </>}
             {menu === "image-direction" && visualProjects.map(project => (
-              <MenuLink key={project.id} label={project.title} detail="Kampanya görselleri" onClick={event => openContent(event, () => onOpenProject(project, "visuals"))} />
+              <MenuLink key={project.id} label={project.title} detail={project.campaignTitle} onClick={event => openContent(event, () => onOpenProject(project, "visuals"))} />
             ))}
           </nav>
           {menu === "index" && soundControl}

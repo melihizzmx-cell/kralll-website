@@ -1,98 +1,41 @@
-// Proje evreni burada yönetilir. Yeni bir fikir eklemek için
-// aşağıdaki listeye yeni bir obje eklemen yeterli.
-//
-// x / y     : ekrana göre yüzde konumu (0-100)
-// rotation  : derece cinsinden hafif eğim
-// size      : "small" | "medium" | "large" | "xlarge"
-// style     : "serif" (marka/müşteri işleri) | "hand" (kişisel/deneysel işler)
-// insight / idea / execution : proje modalındaki kısa case-study notları
-//
-// caseStudy : true ise proje, ProjectModal içinde tam kapsamlı editoryal
-// case study şablonuyla açılır (hero + problem + içgörü + fikir + çıktılar
-// + rol + sonraki proje). Bu alan yoksa proje eski/kompakt modal ile açılır.
-// Gerçek görsel/video materyali henüz yoksa `outputs` altındaki her
-// bölüm otomatik olarak "content needed" etiketiyle boş gösterilir —
-// buraya sahte/placeholder görsel eklenmemeli.
-//
-// accentColor : Selected Works içinde imleç/dokunma/klavye odağı bu projeye
-// yaklaştığında ThemeEngine'in analog olarak geçtiği renk (bkz.
-// src/context/ThemeEngine.jsx). Marka dünyasından ilham alan, karanlık
-// sistemle uyumlu, kontrollü (neon olmayan) tonlar seçilmeli.
+import { ultrandGallery } from "./behanceUltrand"
+import { turknetGallery } from "./behanceTurknet"
+import { milliPiyangoGallery } from "./behanceMilliPiyango"
 
 export const projects = [
   {
     id: "turknet",
     title: "TurkNet",
-    campaignTitle: "TurkNet'le Şov Başlasın",
-    subtitle: "Kampanya Dünyası",
-    year: "2026",
+    campaignTitle: turknetGallery.title,
+    subtitle: "Reklam kampanyası",
     brand: "TurkNet",
-    role: "Creative Direction",
-    x: 34,
-    y: 19,
-    rotation: -6,
-    size: "large",
-    style: "serif",
+    year: "2026",
     accentColor: "#7C4DBF",
-    caseStudy: true,
-
-    campaignSummary:
-      "TurkNet'in internet faydalarını teknik anlatımın dışına çıkarıp, üç luchador karakteri üzerinden eğlenceli ve güçlü bir kampanya dünyasına dönüştürdük. Türk evinin tanıdık atmosferi, beklenmedik bir şov sahnesine dönüştü.",
-    myRole:
-      "Creative concept development, art direction, character and visual world development, AI-assisted image production, key visual development and motion exploration.",
-
-    challenge:
-      "İnternet kategorisinde hız, taahhütsüzlük ve simetrik bağlantı gibi güçlü faydalar çoğunlukla benzer ve teknik bir iletişim diliyle anlatılıyor. TurkNet'in ürün mesajlarını daha görünür, hatırlanabilir ve eğlenceli bir dünyaya taşımamız gerekiyordu.",
-    insight:
-      "Teknik faydalar tek başına dikkat çekmeyebilir; ancak insanların günlük hayatına beklenmedik ve eğlenceli bir biçimde girdiğinde güçlü bir iletişim anına dönüşebilir.",
-    bigIdeaStatement:
-      "TurkNet'in güçlü internet faydaları, evin içine giren üç luchadorla büyük bir şova dönüştü.",
-    bigIdeaTagline: "TurkNet'le Şov Başlasın.",
-
-    charactersText: [
-      "Üç luchador, TurkNet'in güçlü, özgür ve enerjik tavrını temsil eden kampanya karakterleri olarak tasarlandı. Meksikalı güreşçilerin gösterişli dünyasını tanıdık bir Türk evinin içine yerleştirmek, kampanyanın absürt mizahını ve görsel karşıtlığını oluşturdu.",
-      "TurkNet moru ana renk olarak korunurken kostümler, kemerler, ev objeleri ve geleneksel detaylar aynı görsel dünyanın parçaları hâline getirildi.",
-    ],
-
-    campaignMessages: [
-      "Taahhüt Yok",
-      "Cayma Bedeli Bizden",
-      "1.000 Mbps'ye Varan Hız",
-      "İndirme = Yükleme",
-    ],
-
-    aiProcess:
-      "AI; karakter, kostüm, poz, mekân ve kompozisyon alternatiflerini hızlı biçimde araştırmak için yaratıcı sürecin farklı aşamalarında kullanıldı. Seçilen yönler art direction sürecinde rafine edilerek KV, film ve hareketli içerik denemelerine dönüştürüldü.",
-
-    media: {
-      heroDesktop: "/case-studies/turknet/hero-desktop-web.webp",
-      heroMobile: "/case-studies/turknet/hero-mobile-web.webp",
-      art: ["/case-studies/turknet/art-01-web.webp"],
-      campaignVisuals: [
-        "/case-studies/turknet/kv-02-web.webp",
-        "/case-studies/turknet/kv-03-web.webp",
-      ],
-      film: "/case-studies/turknet/film-web.mp4",
-      filmPoster: "/case-studies/turknet/film-poster-web.webp",
-    },
+    gallery: turknetGallery,
   },
   {
     id: "ultrand",
-    title: "Ultrand",
-    subtitle: "Marka Kimliği Sistemi",
-    year: "2025",
-    brand: "Ultrand",
-    role: "Brand & Motion",
+    title: "ULTRAND",
+    campaignTitle: ultrandGallery.title,
+    subtitle: "Marka ve lansman iletişimi",
+    brand: "ULTRAND",
     x: 54,
     y: 12,
     rotation: 4,
     size: "small",
     style: "serif",
-    accentColor: "#B5581F",
-    insight: "Marka büyüdükçe kimliği farklı ellerde farklı şekillere giriyordu.",
-    idea: "Esnek ama kendi kendini koruyan, hareket hâlinde de tutarlı kalan bir sistem tasarlamak.",
-    execution:
-      "Logotip, renk ve hareket kuralları tek bir motion-first sistemde birleştirildi.",
+    accentColor: "#5086D9",
+    gallery: ultrandGallery,
+  },
+  {
+    id: "milli-piyango-yilbasi",
+    title: "Milli Piyango",
+    campaignTitle: milliPiyangoGallery.title,
+    subtitle: "Yılbaşı kampanyası",
+    brand: "Milli Piyango",
+    year: "2026",
+    accentColor: "#C95760",
+    gallery: milliPiyangoGallery,
   },
   {
     id: "pidem",
