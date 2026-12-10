@@ -31,21 +31,6 @@
   cursor: grab;
 }
 .discovery-sky[data-dragging], .discovery-sky[data-dragging] * { cursor: grabbing; }
-.discovery-prompt {
-  z-index: 1;
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  padding: 10px 16px;
-  min-height: 44px;
-  color: #c3b9cc;
-  font-size: 13px;
-  font-weight: 390;
-  letter-spacing: .14em;
-  white-space: nowrap;
-  cursor: grab;
-}
 .discovery-field { position: absolute; inset: 42px 4% 90px; pointer-events: none; }
 .discovery-place {
   position: absolute;

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Waves, Volume2, VolumeX } from "lucide-react"
 import Atmosphere from "./components/Atmosphere"
+import PortfolioOpener from "./components/PortfolioOpener"
 import DiscoveryStage from "./components/DiscoveryStage"
 import ProjectModal from "./components/ProjectModal"
 import SectionPanel from "./components/SectionPanel"
@@ -17,7 +18,14 @@ const projectRoutes = new Map(projects.map((project) => [`#proje/${project.id}`,
 const sectionRoutes = new Map(sidebarSections.filter(({ id }) => id !== "isler")
   .map(({ id }) => [`#bolum/${id}`, id]))
 const playgroundRoute = "#deney/little-melih"
+const openerRoute = "#giris"
 const chapterCategories = { film: "motion", visuals: "image-direction" }
+const entryKey = "portfolio.entered"
+
+function needsOpener() {
+  if (window.location.hash) return false
+  try { return window.sessionStorage.getItem(entryKey) !== "1" } catch { return true }
+}
 
 // Only traverse entries that this page pushed. A shared URL can be the first
 // visit, with an unrelated website immediately behind it in browser history.
@@ -43,6 +51,9 @@ function pushPage(hash, previous, origin) {
 export default function App() {
   const [page, setPage] = useState(readPage)
   const route = page.hash
+  const [entryPending, setEntryPending] = useState(needsOpener)
+  const showingOpener = route === openerRoute || (entryPending && !route)
+  const enteredFromOpener = useRef(false)
   const [soundEnabled, setSoundEnabled] = useState(false)
   const [textMotion, toggleTextMotion] = useTextMotion()
   const closing = useRef(null)
@@ -67,6 +78,19 @@ export default function App() {
     "--panel-origin": `${origin.x}% ${origin.y}%`,
     "--panel-entry-x": `${(origin.x - 50) * .34}px`,
     "--panel-entry-y": `${(origin.y - 50) * .28}px`,
+  }
+
+  useEffect(() => {
+    if (showingOpener) return
+    // A direct project link also counts as an entrance to the portfolio.
+    if (entryPending) setEntryPending(false)
+    try { window.sessionStorage.setItem(entryKey, "1") } catch { /* Remains dismissed in memory. */ }
+  }, [showingOpener, entryPending])
+
+  function enterPortfolio() {
+    enteredFromOpener.current = true
+    setEntryPending(false)
+    if (route === openerRoute) setPage(replacePage("", []))
   }
 
   function rememberActivation(event) {
@@ -186,7 +210,7 @@ export default function App() {
 
   useEffect(() => {
     const handleShortcut = (event) => {
-      if (overlayOpen || event.defaultPrevented || event.repeat || event.key.toLowerCase() !== "r") return
+      if (showingOpener || overlayOpen || event.defaultPrevented || event.repeat || event.key.toLowerCase() !== "r") return
       if (event.altKey || event.ctrlKey || event.metaKey || document.querySelector("dialog[open]")) return
       if (event.target.closest?.("input, textarea, select, [contenteditable=true]")) return
       event.preventDefault()
@@ -194,7 +218,7 @@ export default function App() {
     }
     window.addEventListener("keydown", handleShortcut)
     return () => window.removeEventListener("keydown", handleShortcut)
-  }, [openPlayground, overlayOpen])
+  }, [openPlayground, overlayOpen, showingOpener])
 
   useEffect(() => {
     const label = project?.campaignTitle ?? project?.title ?? section?.label ?? (playgroundOpen ? "Little Melih" : menuData?.title)
@@ -206,11 +230,14 @@ export default function App() {
     setSoundEnabled(!soundEnabled)
   }
 
+  if (showingOpener) return <PortfolioOpener onEnter={enterPortfolio} />
+
   return (
     <div onClickCapture={rememberActivation}>
       <AmbientAudio />
       <Atmosphere light={light} paused={overlayOpen || Boolean(menu)} accent={overlayAccent ?? menuData?.accentColor} />
       <DiscoveryStage
+        focusOnEntry={enteredFromOpener.current}
         light={light}
         menu={menu}
         onOpenMenu={navigate}

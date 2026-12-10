@@ -1,0 +1,60 @@
+.opening-reel {
+  --reel-period: 48s;
+  --reel-radius: max(440px, 58vw);
+  /* Eight frames on a 176-degree arc. Adjacent faces meet at 2r × tan(11deg). */
+  --reel-width: calc(var(--reel-radius) * .389 - clamp(8px, .9vw, 16px));
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+
+.opening-reel__arc {
+  position: relative;
+  height: 100%;
+  perspective: calc(var(--reel-radius) * 1.55);
+  perspective-origin: 50% 115%;
+  transform: rotate(-2deg) scale(1.04);
+}
+
+.opening-reel__frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--reel-width);
+  height: min(73%, calc(var(--reel-width) * .91));
+  overflow: hidden;
+  border-radius: clamp(8px, .9vw, 16px);
+  background: #1c1923;
+  backface-visibility: hidden;
+  animation: opening-reel-orbit var(--reel-period) linear infinite both;
+}
+
+.opening-reel__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.opening-reel__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 249 242 / 16%);
+}
+
+/* A shared pivot in front of the strip brings the flanks forward as each still travels. */
+@keyframes opening-reel-orbit {
+  from { transform: translate(-50%, -50%) translateZ(var(--reel-radius)) rotateY(-88deg) translateZ(calc(0px - var(--reel-radius))); }
+  to { transform: translate(-50%, -50%) translateZ(var(--reel-radius)) rotateY(88deg) translateZ(calc(0px - var(--reel-radius))); }
+}
+
+.opening-reel[data-hidden] .opening-reel__frame { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .opening-reel__frame { animation-play-state: paused; }
+}

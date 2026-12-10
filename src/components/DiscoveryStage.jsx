@@ -67,10 +67,9 @@ function ProjectMenuLink({ project, showBrand = false, accent, onClick }) {
 }
 
 export default function DiscoveryStage({
-  onOpenSection, onOpenProject, onOpenPlayground, overlayOpen, settingsControls, menu: routeMenu,
+  onOpenSection, onOpenProject, onOpenPlayground, overlayOpen, settingsControls, menu: routeMenu, focusOnEntry,
   onOpenMenu, onMenuBack, onCloseMenu, light,
 }) {
-  const [discovered, setDiscovered] = useState(false)
   const [playgroundFound, setPlaygroundFound] = useState(false)
   const distanceTravelled = useRef(0)
   const lastMenu = useRef(null)
@@ -90,12 +89,15 @@ export default function DiscoveryStage({
   const returningToStage = useRef(false)
   const gesture = useRef(null)
   const suppressClick = useRef(false)
-  const found = useRef(false)
   const pan = useRef({ x: 0, y: 0 })
   const bounds = useRef({ x: 0, y: 0 })
   const frame = useRef(0)
   const coastFrame = useRef(0)
   const paused = Boolean(overlayOpen || routeMenu)
+
+  useLayoutEffect(() => {
+    if (focusOnEntry) indexButton.current?.focus({ preventScroll: true })
+  }, [focusOnEntry])
 
   useLayoutEffect(() => {
     // Read the hit boxes together, then write opacity. The beam and dragging
@@ -139,7 +141,7 @@ export default function DiscoveryStage({
     light.current.onChange = illuminate
     illuminate()
     return () => { light.current.onChange = null }
-  }, [discovered, playgroundFound, light])
+  }, [playgroundFound, light])
 
   const paint = useCallback(() => {
     frame.current = 0
@@ -181,10 +183,6 @@ export default function DiscoveryStage({
   const move = useCallback((dx, dy) => {
     if (paused) return
     stopCoast()
-    if (!found.current) {
-      found.current = true
-      setDiscovered(true)
-    }
     if (!playgroundFound) {
       distanceTravelled.current += Math.hypot(dx, dy)
       if (distanceTravelled.current >= Math.min(100, stage.current.clientWidth * .22)) setPlaygroundFound(true)
@@ -328,7 +326,6 @@ export default function DiscoveryStage({
   }
 
   function selectArea(id) {
-    if (!found.current) move(0, 0)
     if (id === "ai-lab") onOpenSection("ai-arsiv")
     else if (id === "playground") onOpenPlayground()
     else onOpenMenu("#isler")
@@ -347,11 +344,11 @@ export default function DiscoveryStage({
           aria-controls="discovery-menu" onClick={() => onOpenMenu("#dizin")}>
           Dizin <i aria-hidden="true" />
         </button>
-        {discovered && <ArchiveClock />}
+        <ArchiveClock />
       </header>
       <div
         ref={stage}
-        className={`discovery-sky${discovered ? " is-discovered" : ""}`}
+        className="discovery-sky is-discovered"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endGesture}
@@ -367,11 +364,6 @@ export default function DiscoveryStage({
           }
         }}
       >
-        {!discovered && (
-          <button type="button" className="discovery-prompt" onClick={() => move(0, 0)}>
-            Tut ve sürükle
-          </button>
-        )}
         <div className="discovery-field" ref={field}>
           {categories.map(category => (
             <button
@@ -396,10 +388,8 @@ export default function DiscoveryStage({
           ))}
         </div>
       </div>
-      {discovered && (
-        <DiscoveryRail sections={railSections} paused={paused}
-          onSelect={id => id === "isler" ? onOpenMenu("#isler") : onOpenSection(id)} />
-      )}
+      <DiscoveryRail sections={railSections} paused={paused}
+        onSelect={id => id === "isler" ? onOpenMenu("#isler") : onOpenSection(id)} />
       <footer className="discovery-bottom">
         <div className="discovery-signature">
           <h1><PortfolioText text="Melih Şentürk" /></h1>
