@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import SurpriseMe from "./SurpriseMe"
 import DiscoveryRail from "./DiscoveryRail"
+import SheetGrip from "./SheetGrip"
 import { categories, categoryColors } from "../data/categories"
 import EdgeGlow from "./EdgeGlow"
 import { projects } from "../data/projects"
@@ -8,6 +9,7 @@ import { brands, discoveryMenus, otherProjects } from "../data/discoveryMenus"
 import { sidebarSections } from "../data/sidebarSections"
 import "../styles/discovery.css"
 import "../styles/discovery-expression.css"
+import "../styles/mobile-index.css"
 
 const filmProjects = projects.filter(project => project.gallery?.items.some(item => item.type === "film" || item.type === "embed"))
 const visualProjects = projects.filter(project => project.gallery?.items.some(item => item.type === "image"))
@@ -309,7 +311,8 @@ export default function DiscoveryStage({
   return (
     <main ref={shell} className="discovery-shell" onPointerDownCapture={stopCoast} aria-label="Melih Şentürk portfolyosu" inert={overlayOpen ? "" : undefined}>
       <header className="discovery-top">
-        <button ref={indexButton} type="button" className="discovery-index" aria-haspopup="dialog" onClick={() => onOpenMenu("#dizin")}>
+        <button ref={indexButton} type="button" className="discovery-index" aria-haspopup="dialog"
+          aria-controls="discovery-menu" onClick={() => onOpenMenu("#dizin")}>
           Dizin <i aria-hidden="true" />
         </button>
         {discovered && <ArchiveClock />}
@@ -373,6 +376,7 @@ export default function DiscoveryStage({
       </footer>
       <dialog
         ref={dialog}
+        id="discovery-menu"
         className="discovery-dialog"
         style={{ "--menu-accent": menuInfo?.accentColor }}
         aria-labelledby="discovery-menu-title"
@@ -381,6 +385,7 @@ export default function DiscoveryStage({
         onKeyDown={event => { if (event.key.toLowerCase() === "r") event.stopPropagation() }}
       >
         <div className={workList ? "discovery-sheet discovery-works" : "discovery-sheet"}>
+          <SheetGrip key={overlayOpen ? "detail" : routeMenu ?? "closed"} onDismiss={onCloseMenu} />
           <div className="discovery-sheet-top">
             {menuInfo?.parent ? (
               <button type="button" className="discovery-back" onClick={() => onMenuBack(menuInfo.parent)}>
@@ -389,7 +394,9 @@ export default function DiscoveryStage({
             ) : (
               <span>Melih Şentürk</span>
             )}
-            <button ref={closeButton} type="button" className="discovery-close" aria-label="Paneli kapat" onClick={onCloseMenu}>×</button>
+            <button ref={closeButton} type="button" className="discovery-close" aria-label="Paneli kapat" onClick={onCloseMenu}>
+              <span className="discovery-close-label">Kapat</span><span aria-hidden="true">×</span>
+            </button>
           </div>
           <div className="discovery-scroll">
             <div className="discovery-page">
