@@ -315,25 +315,7 @@ body.modal-open .case-backdrop a {
   }
 }
 
-/* Living Fiber Ambience — karanlığın içinde gerçekten dolaşan, tek
-   parça bir neon yılan/fiber hattı (bkz. src/components/FiberAmbience.jsx).
-   Baş/gövde/kuyruk sistemi tek bir full-screen <canvas> üzerinde elle
-   requestAnimationFrame ile çiziliyor — React state her karede
-   güncellenmiyor, path morphing/shader/harici kütüphane yok. Glow canlı
-   filter:blur() İLE DEĞİL, aynı gövdenin üç stroke-width/opacity
-   katmanıyla (outer/mid/core) üretilir.
-
-   RENK: iki katmanlı sistem. Gövde boyunca sabit 4 renkli bir gradient
-   (violet→mavi→cyan→magenta) var; bu, canlı --accent-r/g/b (ThemeEngine)
-   değişkeniyle JS içinde %25 oranında karıştırılıyor — ikinci bir renk
-   motoru değil, mevcut CSS değişkenlerinin düşük frekansta okunup lerp
-   edilmesi.
-
-   HAREKET: baş, kapalı bir Catmull-Rom rotası üzerinde zaman bazlı sabit
-   hızla ilerliyor; kuyruk, başın son konumlarından (point history)
-   oluşuyor. Reduced-motion'da tüm hareket durur, tek statik ve çok düşük
-   opaklıklı bir kare kalır (canvas içinde, bkz. bileşen). Mobilde daha
-   kısa gövde/daha düşük çözünürlük/daha yavaş döngü kullanılır. */
+/* The canvas draws a tapered light trail on a viewport-sized loop. */
 .fiber-ambience {
   position: fixed;
   inset: 0;
