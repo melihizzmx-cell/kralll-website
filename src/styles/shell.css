@@ -109,7 +109,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #afc9ff; outline-offs
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .original-atmosphere .tube-cursor--background { transition: opacity 160ms ease-out; }
-  #root:has(.discovery-place:hover) .tube-cursor--background { opacity: .32; }
+  #root:has(.category-card:hover) .tube-cursor--background { opacity: .32; }
 }
 
 .discovery-cursor {

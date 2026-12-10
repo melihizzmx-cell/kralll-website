@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import DiscoveryDock from "./DiscoveryDock"
 import SheetGrip from "./SheetGrip"
 import BrandMenuPage, { turknetMenu } from "./BrandMenuPage"
-import { categories, categoryColors } from "../data/categories"
+import { categoryColors } from "../data/categories"
 import EdgeGlow from "./EdgeGlow"
-import { GlowCard } from "./ui/spotlight-card"
+import CategoryCarousel from "./CategoryCarousel"
 import PortfolioText from "./PortfolioText"
 import { projects } from "../data/projects"
 import { brands, discoveryMenus, otherProjects } from "../data/discoveryMenus"
@@ -15,13 +15,6 @@ import "../styles/mobile-index.css"
 
 const filmProjects = projects.filter(project => project.gallery?.items.some(item => item.type === "film" || item.type === "embed"))
 const visualProjects = projects.filter(project => project.gallery?.items.some(item => item.type === "image"))
-const directions = {
-  ArrowLeft: [-75, 0],
-  ArrowRight: [75, 0],
-  ArrowUp: [0, -55],
-  ArrowDown: [0, 55],
-}
-const limit = (value, max) => Math.max(-max, Math.min(max, value))
 
 function ArchiveClock() {
   const [now, setNow] = useState(() => new Date())
@@ -69,15 +62,11 @@ export default function DiscoveryStage({
   onOpenSection, onOpenProject, onOpenPlayground, overlayOpen, settingsControls, menu: routeMenu, focusOnEntry,
   onNavigate, onMenuBack, onCloseMenu, light,
 }) {
-  const [playgroundFound, setPlaygroundFound] = useState(false)
-  const distanceTravelled = useRef(0)
   const lastMenu = useRef(null)
   // Native dialog exits keep painting briefly after the route has closed.
   const menu = routeMenu ?? lastMenu.current
   const menuInfo = discoveryMenus.get(menu)
   const workList = Boolean(menuInfo?.brand) || menu === "#isler" || menu === "#markalar" || menu === "#diger-isler"
-  const stage = useRef(null)
-  const field = useRef(null)
   const dialog = useRef(null)
   const dockEntry = useRef(null)
   const closeButton = useRef(null)
@@ -85,128 +74,11 @@ export default function DiscoveryStage({
   const pageMotion = useRef(null)
   const menuPage = useRef(null)
   const returningToStage = useRef(false)
-  const gesture = useRef(null)
-  const suppressClick = useRef(false)
-  const pan = useRef({ x: 0, y: 0 })
-  const bounds = useRef({ x: 0, y: 0 })
-  const frame = useRef(0)
-  const coastFrame = useRef(0)
   const paused = Boolean(overlayOpen || routeMenu)
 
   useLayoutEffect(() => {
     if (focusOnEntry) dockEntry.current?.focus({ preventScroll: true })
   }, [focusOnEntry])
-
-  useLayoutEffect(() => {
-    // Read the hit boxes together, then write opacity. The beam and dragging
-    // both use this pass, including the few frames of glide after release.
-    const targets = [...field.current.querySelectorAll(".discovery-place:not([data-undiscovered])")]
-    function illuminate() {
-      const point = light.current.point
-      const radius = point?.touch ? 120 : 220
-      let closestDistance = radius
-      let closestAccent
-      const levels = targets.map((target) => {
-        if (!point) return { opacity: "0.10" }
-        const rect = target.getBoundingClientRect()
-        if (!rect.width || !rect.height) return { opacity: "0.10" }
-        const dx = Math.max(rect.left - point.x, point.x - rect.right, 0)
-        const dy = Math.max(rect.top - point.y, point.y - rect.bottom, 0)
-        const distance = Math.hypot(dx, dy)
-        if (distance < closestDistance) {
-          closestDistance = distance
-          closestAccent = target.dataset.accent
-        }
-        const t = Math.max(0, Math.min(1, (radius - distance) / (radius - 14)))
-        return {
-          opacity: (0.1 + 0.9 * t * t * (3 - 2 * t)).toFixed(2),
-          x: point.x - rect.left,
-          y: point.y - rect.top,
-        }
-      })
-      targets.forEach((target, index) => {
-        const { opacity, x, y } = levels[index]
-        if (target.style.getPropertyValue("--light-opacity") !== opacity) {
-          target.style.setProperty("--light-opacity", opacity)
-        }
-        if (opacity !== "0.10") {
-          target.style.setProperty("--place-light-x", `${Math.round(x)}px`)
-          target.style.setProperty("--place-light-y", `${Math.round(y)}px`)
-        }
-      })
-      light.current.setAccent?.(closestAccent)
-    }
-    light.current.onChange = illuminate
-    illuminate()
-    return () => { light.current.onChange = null }
-  }, [playgroundFound, light])
-
-  const paint = useCallback(() => {
-    frame.current = 0
-    const { x, y } = pan.current
-    field.current.style.transform = `translate3d(${x}px, ${y}px, 0)`
-    light.current.onChange?.()
-  }, [light])
-
-  const stopCoast = useCallback(() => {
-    cancelAnimationFrame(coastFrame.current)
-    coastFrame.current = 0
-  }, [])
-
-  useLayoutEffect(() => {
-    const resize = () => {
-      stopCoast()
-      const { clientWidth: width, clientHeight: height } = stage.current
-      bounds.current = { x: width * (width < 660 ? 0.07 : 0.08), y: height * 0.07 }
-      pan.current.x = limit(pan.current.x, bounds.current.x)
-      pan.current.y = limit(pan.current.y, bounds.current.y)
-      paint()
-    }
-    resize()
-    const observer = new ResizeObserver(resize)
-    observer.observe(stage.current)
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)")
-    motionPreference.addEventListener("change", stopCoast)
-    document.addEventListener("visibilitychange", stopCoast)
-    return () => {
-      motionPreference.removeEventListener("change", stopCoast)
-      document.removeEventListener("visibilitychange", stopCoast)
-      stopCoast()
-      observer.disconnect()
-      cancelAnimationFrame(frame.current)
-      frame.current = 0
-    }
-  }, [paint, stopCoast])
-
-  const move = useCallback((dx, dy) => {
-    if (paused) return
-    stopCoast()
-    if (!playgroundFound) {
-      distanceTravelled.current += Math.hypot(dx, dy)
-      if (distanceTravelled.current >= Math.min(100, stage.current.clientWidth * .22)) setPlaygroundFound(true)
-    }
-    pan.current.x = limit(pan.current.x + dx, bounds.current.x)
-    pan.current.y = limit(pan.current.y + dy, bounds.current.y)
-    if (!frame.current) frame.current = requestAnimationFrame(paint)
-  }, [paused, paint, playgroundFound, stopCoast])
-
-  useEffect(() => {
-    if (paused) {
-      gesture.current = null
-      stage.current?.removeAttribute("data-dragging")
-      return
-    }
-    function onKeyDown(event) {
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
-      if (event.target.closest?.(".discovery-dock")) return
-      const delta = directions[event.key]
-      if (!delta || (event.target !== document.body && !stage.current?.parentElement?.contains(event.target))) return
-      event.preventDefault()
-      move(...delta)
-    }
-    window.addEventListener("keydown", onKeyDown)
-    return () => window.removeEventListener("keydown", onKeyDown)
-  }, [paused, move])
 
   useLayoutEffect(() => {
     const frame = dialog.current
@@ -221,7 +93,6 @@ export default function DiscoveryStage({
   }, [])
 
   useLayoutEffect(() => {
-    stopCoast()
     const sheet = dialog.current
     pageMotion.current?.cancel()
     const page = sheet.querySelector(".discovery-page")
@@ -266,63 +137,7 @@ export default function DiscoveryStage({
     }
     pendingFocus.current = null
     lastMenu.current = routeMenu
-  }, [routeMenu, workList, overlayOpen, stopCoast])
-
-  function onPointerDown(event) {
-    if (paused || !event.isPrimary || event.button !== 0 || gesture.current) return
-    suppressClick.current = false
-    gesture.current = {
-      id: event.pointerId, x: event.clientX, y: event.clientY, dragging: false,
-      time: event.timeStamp, vx: 0, vy: 0,
-    }
-  }
-
-  function onPointerMove(event) {
-    const active = gesture.current
-    if (paused || !active || event.pointerId !== active.id) return
-    const dx = event.clientX - active.x, dy = event.clientY - active.y
-    if (!active.dragging) {
-      if (Math.hypot(dx, dy) < 8) return
-      active.dragging = true
-      event.currentTarget.setPointerCapture(event.pointerId)
-      event.currentTarget.setAttribute("data-dragging", "")
-    }
-    const dt = Math.max(8, event.timeStamp - active.time)
-    active.vx = dx / dt
-    active.vy = dy / dt
-    active.time = event.timeStamp
-    active.x = event.clientX
-    active.y = event.clientY
-    move(dx, dy)
-  }
-
-  function coast({ vx, vy }) {
-    const speed = Math.hypot(vx, vy)
-    if (speed < 0.5 || document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    const distance = Math.min(32, speed * 28)
-    const { x, y } = pan.current
-    const dx = limit(x + vx / speed * distance, bounds.current.x) - x
-    const dy = limit(y + vy / speed * distance, bounds.current.y) - y
-    if (Math.hypot(dx, dy) < 1) return
-    const start = performance.now()
-    function tick(now) {
-      const t = Math.min(1, Math.max(0, (now - start) / 160))
-      const progress = 1 - (1 - t) ** 3
-      pan.current = { x: x + dx * progress, y: y + dy * progress }
-      paint()
-      coastFrame.current = t < 1 ? requestAnimationFrame(tick) : 0
-    }
-    coastFrame.current = requestAnimationFrame(tick)
-  }
-
-  function endGesture(event) {
-    const active = gesture.current
-    if (!active || event.pointerId !== active.id) return
-    if (active.dragging && event.type === "pointerup" && event.timeStamp - active.time < 60) coast(active)
-    suppressClick.current = active.dragging
-    gesture.current = null
-    event.currentTarget.removeAttribute("data-dragging")
-  }
+  }, [routeMenu, workList, overlayOpen])
 
   function selectArea(id) {
     if (id === "ai-lab") onOpenSection("ai-arsiv")
@@ -337,50 +152,11 @@ export default function DiscoveryStage({
   }
 
   return (
-    <main className="discovery-shell" data-stage-paused={paused ? "" : undefined} onPointerDownCapture={stopCoast} aria-label="Melih Şentürk portfolyosu" inert={overlayOpen ? "" : undefined}>
+    <main className="discovery-shell" data-stage-paused={paused ? "" : undefined} aria-label="Melih Şentürk portfolyosu" inert={overlayOpen ? "" : undefined}>
       <DiscoveryDock entryRef={dockEntry} onNavigate={onNavigate} />
       <header className="discovery-top"><ArchiveClock /></header>
-      <div
-        ref={stage}
-        className="discovery-sky is-discovered"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={endGesture}
-        onPointerCancel={endGesture}
-        onLostPointerCapture={event => {
-          if (event.target === event.currentTarget) endGesture(event)
-        }}
-        onPointerLeave={event => { if (!gesture.current?.dragging) endGesture(event) }}
-        onClickCapture={event => {
-          if (suppressClick.current && event.detail !== 0) {
-            event.stopPropagation()
-            suppressClick.current = false
-          }
-        }}
-      >
-        <div className="discovery-field" ref={field}>
-          {categories.map(category => (
-            <button
-              key={category.id}
-              type="button"
-              className={`discovery-place discovery-place--${category.id} discovery-place--${category.size}`}
-              style={{
-                "--area-x": `${category.x}%`,
-                "--area-y": `${category.y}%`,
-                "--area-tilt": `${category.rotation / 2}deg`,
-                "--area-accent": category.accentColor,
-              }}
-              data-accent={category.accentColor}
-              data-undiscovered={category.id === "playground" && !playgroundFound ? "" : undefined}
-              onFocus={category.id === "playground" ? () => setPlaygroundFound(true) : undefined}
-              onClick={() => selectArea(category.id)}
-            >
-              <GlowCard as="span" customSize trackPointer={false} className="discovery-place-glow" />
-              <span lang="en" className="discovery-place-word"><PortfolioText text={category.title} /></span>
-              <small lang="en">{category.tagline}</small>
-            </button>
-          ))}
-        </div>
+      <div className="discovery-sky">
+        <CategoryCarousel light={light} paused={paused} onSelect={selectArea} />
       </div>
       <footer className="discovery-bottom">
         <div className="discovery-signature">

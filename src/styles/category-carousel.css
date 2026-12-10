@@ -1,0 +1,161 @@
+.category-carousel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  padding-block: max(54px, env(safe-area-inset-top)) max(92px, calc(env(safe-area-inset-bottom) + 74px));
+  touch-action: pan-y pinch-zoom;
+}
+
+.category-deck {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  perspective: clamp(620px, 130vw, 1500px);
+}
+
+.category-card {
+  --card-width: min(46vw, 54vh, 480px);
+  --card-width: min(46vw, 54svh, 480px);
+  --card-radius: clamp(18px, 2.9vw, 32px);
+  --light-radius: clamp(158px, 23vw, 335px);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--card-width);
+  aspect-ratio: 4 / 4.7;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+  border: 1px solid color-mix(in srgb, var(--card-accent) 32%, #292734);
+  border-radius: var(--card-radius);
+  background: linear-gradient(146deg, color-mix(in srgb, var(--card-accent) 13%, #19171c), #141217 62%);
+  box-shadow: 0 20px 55px -26px #000c;
+  color: color-mix(in srgb, var(--card-accent) 22%, #fff);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.category-card-image,
+.category-card-reveal,
+.category-card-reveal img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.category-card-image,
+.category-card-reveal img {
+  object-fit: cover;
+  object-position: var(--card-image-position, center);
+}
+
+.category-card-image { opacity: .10; }
+
+.category-card-reveal {
+  opacity: var(--card-light, 0);
+  mask-image: radial-gradient(circle var(--light-radius) at var(--image-x, 50%) var(--image-y, 50%), #000 3%, #000e 28%, #0007 62%, transparent);
+}
+
+.category-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #0b0a11c9, transparent 42%);
+  pointer-events: none;
+}
+
+.category-card-label {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 4%;
+  bottom: 6.6%;
+  font: 340 clamp(18px, 10.25cqw, 53px) / 1.12 var(--ms-font, Manrope, sans-serif);
+  letter-spacing: -.048em;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 2px 15px #08080ac4;
+  pointer-events: none;
+}
+
+.category-card-label .animated-text__visual {
+  --breath-min: 255;
+  --breath-max: 505;
+}
+
+.category-card[data-position="side"] {
+  border-color: color-mix(in srgb, var(--card-accent) 21%, #292734);
+  color: color-mix(in srgb, var(--card-accent) 38%, #d8d6dc);
+}
+
+.category-card[data-position="side"] .category-card-label {
+  font-size: clamp(16px, 8cqw, 39px);
+}
+
+.category-carousel[data-dragging] .category-card { cursor: grabbing; }
+
+.discovery-shell .category-card:focus-visible {
+  outline: 2px solid var(--card-accent);
+  outline-offset: 5px;
+  border-radius: var(--card-radius);
+}
+
+.category-card:focus-visible .category-card-reveal {
+  opacity: .64;
+  mask-image: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .category-card-reveal { transition: opacity 160ms ease-out; }
+  .category-card-label { transition: font-size 180ms ease-out; }
+}
+
+@media (max-width: 640px) {
+  .category-carousel {
+    padding-block: max(72px, calc(env(safe-area-inset-top) + 50px)) max(84px, calc(env(safe-area-inset-bottom) + 72px));
+  }
+
+  .category-card {
+    --card-width: min(53vw, 50vh, 345px);
+    --card-width: min(53vw, 50svh, 345px);
+    aspect-ratio: 3 / 4.35;
+  }
+
+  .category-card[data-position="side"] .category-card-label {
+    inset-inline: 0;
+    width: 42%;
+    margin-inline: auto;
+    line-height: 1.05;
+    white-space: normal;
+  }
+
+  .category-card[data-position="side"] .animated-text__word {
+    white-space: nowrap;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .category-carousel { padding-block: 24px max(69px, calc(env(safe-area-inset-bottom) + 64px)); }
+  .category-card {
+    --card-width: min(38vw, 54vh, 250px);
+    --card-width: min(38vw, 54svh, 250px);
+    --card-radius: 18px;
+    aspect-ratio: 4 / 4.7;
+  }
+}
+
+@media (forced-colors: active) {
+  .category-card,
+  .category-card[data-position="side"] {
+    border: 2px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+  .category-card-label { background: ButtonFace; text-shadow: none; }
+  .discovery-shell .category-card:focus-visible { outline-color: Highlight; }
+}
