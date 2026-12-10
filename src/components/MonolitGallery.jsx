@@ -1,4 +1,4 @@
-import PortfolioTitle from "./PortfolioTitle"
+import PortfolioText from "./PortfolioText"
 import { useLayoutEffect, useRef, useState } from "react"
 import { ArrowLeft, ArrowUpRight, Play } from "lucide-react"
 import { monolitReels } from "../data/monolit"
@@ -36,19 +36,19 @@ function ReelPlayer({ reel, onBack, headingRef }) {
   return (
     <article className="monolit-player">
       <button className="monolit-back" type="button" onClick={onBack}>
-        <ArrowLeft size={17} aria-hidden="true" /> Monolit’e dön
+        <ArrowLeft size={17} aria-hidden="true" /> <PortfolioText text="Monolit’e dön" />
       </button>
       <header className="section-heading">
-        <h2 ref={headingRef} tabIndex={-1} id="section-title"><PortfolioTitle text={reel.title} /></h2>
+        <h2 ref={headingRef} tabIndex={-1} id="section-title"><PortfolioText text={reel.title} /></h2>
       </header>
       <video ref={videoRef} aria-label={reel.title} width={reel.width} height={reel.height}
         src={`/monolit/${reel.id}.mp4`} poster={`/monolit/${reel.id}.webp`}
         controls playsInline preload="metadata" onError={() => setFailed(true)} />
-      {failed && <p role="status" className="monolit-error">Video burada oynatılamadı.</p>}
+      {failed && <p role="status" className="monolit-error"><PortfolioText text="Video burada oynatılamadı." /></p>}
       <footer className="monolit-source">
-        <time dateTime={reel.date}>{dateFormat.format(new Date(reel.date))}</time>
+        <time dateTime={reel.date}><PortfolioText text={dateFormat.format(new Date(reel.date))} /></time>
         <a href={reel.sourceUrl} target="_blank" rel="noopener noreferrer">
-          Instagram’da izle <ArrowUpRight size={16} aria-hidden="true" />
+          <PortfolioText text="Instagram’da izle" /> <ArrowUpRight size={16} aria-hidden="true" />
         </a>
       </footer>
     </article>
@@ -79,8 +79,8 @@ export default function MonolitGallery({ archive, selected, onSelect, scrollRef 
     <>
       <div hidden={Boolean(selected)}>
         <header className="section-heading">
-          <p className="section-kicker">AI Lab</p>
-          <h2 id={selected ? undefined : "section-title"} tabIndex={-1}><PortfolioTitle text="Monolit" /></h2>
+          <p className="section-kicker"><PortfolioText text="AI Lab" /></p>
+          <h2 id={selected ? undefined : "section-title"} tabIndex={-1}><PortfolioText text="Monolit" /></h2>
         </header>
         <ul className="monolit-grid" aria-label="Monolit videoları">
           {monolitReels.map(reel => (
@@ -92,15 +92,20 @@ export default function MonolitGallery({ archive, selected, onSelect, scrollRef 
                     loading="lazy" decoding="async" />
                   <span className="monolit-play" aria-hidden="true"><Play size={14} /></span>
                 </span>
-                <span className="monolit-caption">{reel.title}</span>
+                <span className="monolit-caption"><PortfolioText text={reel.title} /></span>
               </button>
             </li>
           ))}
         </ul>
         <section className="section-block">
-          <h3 className="section-label">{archive.title}</h3>
+          <h3 className="section-label"><PortfolioText text={archive.title} /></h3>
           <ul className="section-index">
-            {archive.list.map(({ title, meta }) => <li key={title}><span>{title}</span><span>{meta}</span></li>)}
+            {archive.list.map(({ title, meta }) => (
+              <li key={title}>
+                <span><PortfolioText text={title} /></span>
+                <span><PortfolioText text={meta} /></span>
+              </li>
+            ))}
           </ul>
         </section>
       </div>

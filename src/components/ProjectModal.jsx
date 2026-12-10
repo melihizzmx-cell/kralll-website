@@ -1,4 +1,4 @@
-import PortfolioTitle from "./PortfolioTitle"
+import PortfolioText from "./PortfolioText"
 import { useLayoutEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { ArrowUpRight, Pause, Play, X } from "lucide-react"
@@ -90,19 +90,19 @@ function ProjectDialog({ project, projectList, initialChapter, openingStyle, acc
     >
       <article className="pd-frame">
         <div className="pd-bar">
-          <span className="pd-label">Seçili işler</span>
+          <span className="pd-label"><PortfolioText text="Seçili işler" /></span>
           <button type="button" className="pd-close" ref={closeRef} onClick={onClose} aria-label="Projeyi kapat">
-            Kapat <X size={17} aria-hidden="true" />
+            <PortfolioText text="Kapat" /> <X size={17} aria-hidden="true" />
           </button>
         </div>
         <div ref={scrollRef} className="pd-scroll" key={project.id}>
           <header className="pd-header">
-            {project.subtitle && project.subtitle !== project.campaignTitle && <p className="pd-kicker">{project.subtitle}</p>}
-            <h2 id="pd-title"><PortfolioTitle text={project.campaignTitle ?? project.title} /></h2>
+            {project.subtitle && project.subtitle !== project.campaignTitle && <p className="pd-kicker"><PortfolioText text={project.subtitle} /></p>}
+            <h2 id="pd-title"><PortfolioText text={project.campaignTitle ?? project.title} /></h2>
             <div className="pd-meta">
-              {project.brand && project.brand !== (project.campaignTitle ?? project.title) && <span>{project.brand}</span>}
-              {project.role && <span>{project.role}</span>}
-              {project.year && <span>{project.year}</span>}
+              {project.brand && project.brand !== (project.campaignTitle ?? project.title) && <span><PortfolioText text={project.brand} /></span>}
+              {project.role && <span><PortfolioText text={project.role} /></span>}
+              {project.year && <span><PortfolioText text={project.year} /></span>}
             </div>
           </header>
           {project.gallery ? (
@@ -118,13 +118,16 @@ function ProjectDialog({ project, projectList, initialChapter, openingStyle, acc
             <footer className="pd-footer">
               {next && onNavigate && (
                 <button type="button" className="pd-next" onClick={() => onNavigate(next)}>
-                  <span><small>Sıradaki proje</small><strong>{next.campaignTitle ?? next.title}</strong></span>
+                  <span>
+                    <small><PortfolioText text="Sıradaki proje" /></small>
+                    <strong><PortfolioText text={next.campaignTitle ?? next.title} /></strong>
+                  </span>
                   <ArrowUpRight aria-hidden="true" />
                 </button>
               )}
               {onOpenContact && (
                 <button type="button" className="pd-contact" onClick={onOpenContact}>
-                  İletişime geç <ArrowUpRight size={16} aria-hidden="true" />
+                  <PortfolioText text="İletişime geç" /> <ArrowUpRight size={16} aria-hidden="true" />
                 </button>
               )}
             </footer>
@@ -140,8 +143,8 @@ function CopyBlock({ label, text, feature = false }) {
   if (!text) return null
   return (
     <section className={feature ? "pd-copy pd-copy--feature" : "pd-copy"}>
-      <h3>{label}</h3>
-      <p>{text}</p>
+      <h3><PortfolioText text={label} /></h3>
+      <p><PortfolioText text={text} /></p>
     </section>
   )
 }
@@ -183,7 +186,7 @@ function EmbeddedFilm({ item }) {
         </button>
       )}
       <a className="pd-watch-link" href={item.watchUrl} target="_blank" rel="noopener noreferrer">
-        {item.watchLabel} <ArrowUpRight size={15} aria-hidden="true" />
+        <PortfolioText text={item.watchLabel} /> <ArrowUpRight size={15} aria-hidden="true" />
       </a>
     </div>
   )
@@ -224,9 +227,13 @@ function CampaignGallery({ gallery, scrollRef }) {
         ))}
       </div>
       <div className="pd-gallery-copy">
-        {gallery.description && <p>{gallery.description}</p>}
-        {gallery.note && <p>{gallery.note}</p>}
-        {gallery.sourceUrl && <a href={gallery.sourceUrl} target="_blank" rel="noopener noreferrer">Behance’te görüntüle ↗</a>}
+        {gallery.description && <p><PortfolioText text={gallery.description} /></p>}
+        {gallery.note && <p><PortfolioText text={gallery.note} /></p>}
+        {gallery.sourceUrl && (
+          <a href={gallery.sourceUrl} target="_blank" rel="noopener noreferrer">
+            <PortfolioText text="Behance’te görüntüle" /> ↗
+          </a>
+        )}
       </div>
     </>
   )

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react"
-import PortfolioTitle from "./PortfolioTitle"
+import PortfolioText from "./PortfolioText"
 import { ultrandGallery } from "../data/behanceUltrand"
 import { dailySignalContent } from "../data/dailySignal"
 import { monolitReels } from "../data/monolit"
@@ -94,7 +94,7 @@ export default function DiscoveryRail({ sections: links, paused, onSelect }) {
           }}
           onBlur={dismiss}
           onClick={() => { dismiss(); onSelect(target) }}>
-          <PortfolioTitle text={label} />
+          <PortfolioText text={label} />
         </button>
       ))}
       {preview && (
@@ -102,8 +102,8 @@ export default function DiscoveryRail({ sections: links, paused, onSelect }) {
           style={{ "--rail-accent": links.find(link => link.id === id).accentColor }}>
           {preview.image && <img src={preview.image} alt="" width="512" height="260" decoding="async" />}
           <div className="rail-preview-copy">
-            <p lang={preview.lang}>{preview.title}</p>
-            <small>{preview.caption}</small>
+            <p lang={preview.lang}><PortfolioText text={preview.title} /></p>
+            <small><PortfolioText text={preview.caption} /></small>
           </div>
         </div>
       )}

@@ -6,18 +6,6 @@
   --animated-text-play-state: paused;
 }
 
-.discovery-menu-link, .discovery-rail button {
-  --animated-text-animation: none;
-}
-.discovery-menu-link:is(:focus-visible, :active), .discovery-rail button:is(:focus-visible, :active) {
-  --animated-text-animation: animated-text-breathe;
-}
-@media (hover: hover) {
-  .discovery-menu-link:hover, .discovery-rail button:hover {
-    --animated-text-animation: animated-text-breathe;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .discovery-place > .discovery-place-word {
     --word-presence: 0;

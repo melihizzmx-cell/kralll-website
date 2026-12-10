@@ -204,7 +204,7 @@
     letter-spacing: .06em;
     line-height: 1.35;
   }
-  .discovery-clock span:last-child { color: #ab99ba; }
+  .discovery-clock > span:last-child { color: #ab99ba; }
   .discovery-rail {
     position: absolute;
     z-index: 1;

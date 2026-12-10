@@ -1,4 +1,4 @@
-import PortfolioTitle from "./PortfolioTitle"
+import PortfolioText from "./PortfolioText"
 import { useEffect, useMemo, useState } from "react"
 import { dailySignalContent } from "../data/dailySignal"
 import { generateDailySignal, getLocalDateKey, scheduleAtNextLocalMidnight } from "../lib/dailySignal"
@@ -16,15 +16,15 @@ export default function DailySignalContent({ data }) {
   return (
     <>
       <header className="section-heading">
-        <h2 tabIndex={-1} id="section-title"><PortfolioTitle text={data.title} /></h2>
+        <h2 tabIndex={-1} id="section-title"><PortfolioText text={data.title} /></h2>
       </header>
       <article className={`section-note daily-signal daily-signal--motion-${signal.motionVariant}`} style={{ "--signal-color": signal.color }}>
         <div className="section-note-meta">
-          <time dateTime={date}>{dateLabel}</time>
-          <span lang="en">Daily Signal №{signal.signalNumber}</span>
+          <time dateTime={date}><PortfolioText text={dateLabel} /></time>
+          <span lang="en"><PortfolioText text={`Daily Signal №${signal.signalNumber}`} /></span>
         </div>
         <div className="daily-signal__divider" aria-hidden="true" />
-        {(rare?.label || signal.word) && <h3 lang="en">{rare?.label ?? signal.word}</h3>}
+        {(rare?.label || signal.word) && <h3 lang="en"><PortfolioText text={rare?.label ?? signal.word} /></h3>}
         {rare ? (
           rare.media && rare.poster && failedImage !== rare.poster && (
             <img src={rare.poster} alt="" className="section-note-media" onError={() => setFailedImage(rare.poster)} />
@@ -33,15 +33,15 @@ export default function DailySignalContent({ data }) {
           <>
             {signal.shortLine && (
               <div>
-                <p className="section-label">Günün frekansı</p>
-                <p className="section-lead" lang="en">{signal.shortLine}</p>
+                <p className="section-label"><PortfolioText text="Günün frekansı" /></p>
+                <p className="section-lead" lang="en"><PortfolioText text={signal.shortLine} /></p>
               </div>
             )}
-            {signal.song && <p className="section-song">{signal.song.title}{signal.song.artist && ` — ${signal.song.artist}`}</p>}
+            {signal.song && <p className="section-song"><PortfolioText text={[signal.song.title, signal.song.artist].filter(Boolean).join(" — ")} /></p>}
             {signal.image && <img className="section-note-media" src={signal.image} alt="" loading="lazy" />}
           </>
         )}
-        <p className="section-note-caption">Melih’in kişisel arşivinden günlük seçki.</p>
+        <p className="section-note-caption"><PortfolioText text="Melih’in kişisel arşivinden günlük seçki." /></p>
       </article>
     </>
   )

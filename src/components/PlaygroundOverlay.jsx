@@ -1,4 +1,4 @@
-import PortfolioTitle from "./PortfolioTitle"
+import PortfolioText from "./PortfolioText"
 import { useEffect, useRef } from "react"
 import { X } from "lucide-react"
 import { notifyAudibleMediaStart, notifyAudibleMediaStop } from "../lib/ambientAudio"
@@ -48,7 +48,10 @@ export default function PlaygroundOverlay({ open, onClose, openingStyle, accentC
     >
       <div className="film-shell">
         <header className="film-header">
-          <div><p>Deneyler</p><h2 id="film-dialog-title"><PortfolioTitle text={item.title} /></h2></div>
+          <div>
+            <p><PortfolioText text="Deneyler" /></p>
+            <h2 id="film-dialog-title"><PortfolioText text={item.title} /></h2>
+          </div>
           <button type="button" onClick={onClose} aria-label="Kapat"><X size={20} /></button>
         </header>
         <video ref={videoRef} src={open ? item.media : undefined} poster={open ? item.poster : undefined}

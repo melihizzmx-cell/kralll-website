@@ -160,7 +160,7 @@ dialog.pd-dialog::backdrop {
   gap: 8px 0;
 }
 
-.pd-dialog .pd-meta span + span::before {
+.pd-dialog .pd-meta > span + span::before {
   content: " / ";
   padding-inline: 9px;
   color: #8e8199;

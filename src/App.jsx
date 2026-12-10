@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
-import { Volume2, VolumeX } from "lucide-react"
+import { Waves, Volume2, VolumeX } from "lucide-react"
 import Atmosphere from "./components/Atmosphere"
 import DiscoveryStage from "./components/DiscoveryStage"
 import ProjectModal from "./components/ProjectModal"
 import SectionPanel from "./components/SectionPanel"
 import PlaygroundOverlay from "./components/PlaygroundOverlay"
 import AmbientAudio from "./components/AmbientAudio"
+import PortfolioText from "./components/PortfolioText"
+import { useTextMotion } from "./lib/useTextMotion"
 import { setAmbientEnabled } from "./lib/ambientAudio"
 import { projects } from "./data/projects"
 import { sidebarSections } from "./data/sidebarSections"
@@ -43,6 +45,7 @@ export default function App() {
   const [page, setPage] = useState(readPage)
   const route = page.hash
   const [soundEnabled, setSoundEnabled] = useState(false)
+  const [textMotion, toggleTextMotion] = useTextMotion()
   const closing = useRef(null)
   const traversal = useRef(null)
   const activation = useRef(null)
@@ -218,11 +221,17 @@ export default function App() {
         onOpenSection={openSection}
         onOpenPlayground={openPlayground}
         overlayOpen={overlayOpen}
-        soundControl={
-          <button className="sound-toggle" type="button" aria-pressed={soundEnabled} onClick={toggleSound}>
-            {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
-            Ortam sesi <span>{soundEnabled ? "açık" : "kapalı"}</span>
-          </button>
+        settingsControls={
+          <div className="discovery-preferences">
+            <button className="sound-toggle" type="button" aria-label="Yazı hareketi" aria-pressed={textMotion} onClick={toggleTextMotion}>
+              <Waves size={18} aria-hidden="true" /><PortfolioText text="Yazı hareketi" />
+              <span className="preference-value"><PortfolioText text={textMotion ? "açık" : "kapalı"} /></span>
+            </button>
+            <button className="sound-toggle" type="button" aria-pressed={soundEnabled} onClick={toggleSound}>
+              {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
+              <PortfolioText text="Ortam sesi" /> <span className="preference-value"><PortfolioText text={soundEnabled ? "açık" : "kapalı"} /></span>
+            </button>
+          </div>
         }
       />
       <ProjectModal openingStyle={openingStyle} projectList={menuData?.brand?.projects} initialChapter={initialChapter} project={project ?? null} accentColor={projectAccent} onClose={close} onNavigate={openProject} onOpenContact={() => openSection("iletisim")} />

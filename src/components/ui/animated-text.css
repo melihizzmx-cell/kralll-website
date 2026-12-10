@@ -30,15 +30,15 @@
   position: absolute;
   inset-inline-start: 0;
   inset-block-start: 0;
+  animation: var(--breath-duration) cubic-bezier(.37, 0, .63, 1) var(--breath-delay) infinite alternate both var(--text-wave-animation, animated-text-breathe);
+  animation-play-state: var(--animated-text-play-state, running);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .animated-text__ink {
-    animation: var(--breath-duration) cubic-bezier(.37, 0, .63, 1) infinite alternate both var(--animated-text-animation, animated-text-breathe);
-    animation-delay: calc(var(--breath-index) * var(--breath-delay));
-    animation-play-state: var(--animated-text-play-state, running);
-  }
+@media (prefers-reduced-motion: reduce) {
+  :root { --text-wave-animation: none; }
 }
+:root[data-text-motion="on"] { --text-wave-animation: animated-text-breathe; }
+:root[data-text-motion="off"], .animated-text[data-text-offscreen] { --text-wave-animation: none; }
 
 @keyframes animated-text-breathe {
   from { font-weight: clamp(1, var(--breath-min), 1000); }

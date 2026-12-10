@@ -31,7 +31,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #afc9ff; outline-offs
   color: #e3e8f2;
   font: 500 15px var(--ms-font);
 }
-.sound-toggle span { color: #aebadb; }
+.discovery-preferences { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.sound-toggle > .preference-value { color: #aebadb; }
 .film-dialog {
   --film-radius: clamp(24px, 4vw, 34px);
   --film-ink: color-mix(in srgb, var(--film-accent) 55%, white);

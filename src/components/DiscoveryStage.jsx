@@ -5,7 +5,7 @@ import BrandMenuPage, { turknetMenu } from "./BrandMenuPage"
 import { categories, categoryColors } from "../data/categories"
 import EdgeGlow from "./EdgeGlow"
 import { GlowCard } from "./ui/spotlight-card"
-import PortfolioTitle from "./PortfolioTitle"
+import PortfolioText from "./PortfolioText"
 import { projects } from "../data/projects"
 import { brands, discoveryMenus, otherProjects } from "../data/discoveryMenus"
 import { sidebarSections } from "../data/sidebarSections"
@@ -38,8 +38,8 @@ function ArchiveClock() {
   }, [])
   return (
     <time className="discovery-clock" dateTime={now.toISOString()}>
-      <span>{now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", hour12: false })}</span>
-      <span>{now.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" }).replaceAll(".", "-")}</span>
+      <span><PortfolioText text={now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", hour12: false })} /></span>
+      <span><PortfolioText text={now.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" }).replaceAll(".", "-")} /></span>
     </time>
   )
 }
@@ -49,8 +49,8 @@ function MenuLink({ label, detail, accent, menuTarget, onClick }) {
     <button type="button" className="discovery-menu-link" data-menu-target={menuTarget}
       style={{ "--link-accent": accent }} onClick={onClick}>
       <span data-turknet-word={menuTarget === turknetMenu ? "" : undefined}>
-        <PortfolioTitle text={label} />
-        {detail && <small>{detail}</small>}
+        <PortfolioText text={label} />
+        {detail && <small><PortfolioText text={detail} /></small>}
       </span>
       <span className="discovery-link-arrow" aria-hidden="true">{menuTarget ? "→" : "↗"}</span>
     </button>
@@ -58,7 +58,7 @@ function MenuLink({ label, detail, accent, menuTarget, onClick }) {
 }
 
 export default function DiscoveryStage({
-  onOpenSection, onOpenProject, onOpenPlayground, overlayOpen, soundControl, menu: routeMenu,
+  onOpenSection, onOpenProject, onOpenPlayground, overlayOpen, settingsControls, menu: routeMenu,
   onOpenMenu, onMenuBack, onCloseMenu, light,
 }) {
   const [discovered, setDiscovered] = useState(false)
@@ -336,7 +336,7 @@ export default function DiscoveryStage({
       <header className="discovery-top">
         <button ref={indexButton} type="button" className="discovery-index" aria-haspopup="dialog"
           aria-controls="discovery-menu" onClick={() => onOpenMenu("#dizin")}>
-          <PortfolioTitle text="Dizin" /> <i aria-hidden="true" />
+          <PortfolioText text="Dizin" /> <i aria-hidden="true" />
         </button>
         {discovered && <ArchiveClock />}
       </header>
@@ -360,7 +360,7 @@ export default function DiscoveryStage({
       >
         {!discovered && (
           <button type="button" className="discovery-prompt" onClick={() => move(0, 0)}>
-            <PortfolioTitle text="Tut ve sürükle" />
+            <PortfolioText text="Tut ve sürükle" />
           </button>
         )}
         <div className="discovery-field" ref={field}>
@@ -381,8 +381,8 @@ export default function DiscoveryStage({
               onClick={() => selectArea(category.id)}
             >
               <GlowCard as="span" customSize trackPointer={false} className="discovery-place-glow" />
-              <span lang="en" className="discovery-place-word"><PortfolioTitle text={category.title} /></span>
-              <small lang="en">{category.tagline}</small>
+              <span lang="en" className="discovery-place-word"><PortfolioText text={category.title} /></span>
+              <small lang="en"><PortfolioText text={category.tagline} /></small>
             </button>
           ))}
         </div>
@@ -393,8 +393,8 @@ export default function DiscoveryStage({
       )}
       <footer className="discovery-bottom">
         <div className="discovery-signature">
-          <h1><PortfolioTitle text="Melih Şentürk" /></h1>
-          <span lang="en">Art Director &amp; AI Creative</span>
+          <h1><PortfolioText text="Melih Şentürk" /></h1>
+          <span lang="en"><PortfolioText text="Art Director & AI Creative" /></span>
         </div>
         <div className="discovery-arrows">
           <button type="button" onClick={() => move(-75, 0)} aria-label="Alanı sola taşı">←</button>
@@ -416,20 +416,20 @@ export default function DiscoveryStage({
           <div className="discovery-sheet-top">
             {menuInfo?.parent ? (
               <button type="button" className="discovery-back" onClick={() => onMenuBack(menuInfo.parent)}>
-                ← {discoveryMenus.get(menuInfo.parent).title}
+                ← <PortfolioText text={discoveryMenus.get(menuInfo.parent).title} />
               </button>
             ) : (
-              <span>Melih Şentürk</span>
+              <span><PortfolioText text="Melih Şentürk" /></span>
             )}
             <button ref={closeButton} type="button" className="discovery-close" aria-label="Paneli kapat" onClick={onCloseMenu}>
-              <span className="discovery-close-label">Kapat</span><span aria-hidden="true">×</span>
+              <span className="discovery-close-label"><PortfolioText text="Kapat" /></span><span aria-hidden="true">×</span>
             </button>
           </div>
           <div className="discovery-scroll">
             <BrandMenuPage ref={menuPage} route={overlayOpen ? null : routeMenu}>
               <h2 id="discovery-menu-title" tabIndex={-1}>
                 <span data-turknet-word={menu === turknetMenu ? "" : undefined}>
-                  {menuInfo && <PortfolioTitle text={menuInfo.title} />}
+                  {menuInfo && <PortfolioText text={menuInfo.title} />}
                 </span>
               </h2>
               <nav aria-label={menuInfo?.title}>
@@ -469,7 +469,7 @@ export default function DiscoveryStage({
                   <MenuLink key={project.id} label={project.title} detail={project.campaignTitle} onClick={event => openContent(event, () => onOpenProject(project, "visuals"))} />
                 ))}
               </nav>
-              {menu === "#dizin" && soundControl}
+              {menu === "#dizin" && settingsControls}
             </BrandMenuPage>
           </div>
         </div>
