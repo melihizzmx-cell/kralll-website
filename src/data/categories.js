@@ -1,7 +1,4 @@
-// Ana sayfadaki yaratıcı giriş noktaları. Yeni bir kategori eklemek
-// için yalnızca yeni bir obje eklemen yeterli — accentColor tanımlarsan
-// cursor glow, ambient glow, grid ve hover renkleri otomatik olarak
-// o rengi kullanır (bkz. src/context/ThemeEngine.jsx).
+// Keşif sahnesi, dizin ve paneller kategori renklerini buradan alır.
 //
 // x / y     : ekrana göre yüzde konumu (0-100)
 // rotation  : derece cinsinden hafif eğim
@@ -13,7 +10,7 @@ export const categories = [
     id: "selected-works",
     title: "Selected Works",
     tagline: "Ideas made public.",
-    accentColor: "#9B4DFF",
+    accentColor: "#AD82EF",
     x: 30,
     y: 22,
     rotation: -5,
@@ -23,7 +20,7 @@ export const categories = [
     id: "ai-lab",
     title: "AI Lab",
     tagline: "Experiments with machines.",
-    accentColor: "#55D7FF",
+    accentColor: "#56C7CB",
     x: 75,
     y: 16,
     rotation: 4,
@@ -33,7 +30,7 @@ export const categories = [
     id: "motion",
     title: "Motion",
     tagline: "Thinking in time.",
-    accentColor: "#5267FF",
+    accentColor: "#E57AA6",
     x: 64,
     y: 45,
     rotation: -6,
@@ -43,7 +40,7 @@ export const categories = [
     id: "image-direction",
     title: "Image Direction",
     tagline: "Images with intent.",
-    accentColor: "#F37121",
+    accentColor: "#EBA15F",
     x: 17,
     y: 55,
     rotation: 5,
@@ -53,7 +50,7 @@ export const categories = [
     id: "playground",
     title: "Playground",
     tagline: "No brief. No rules.",
-    accentColor: "#B7D65C",
+    accentColor: "#B9CC68",
     x: 55,
     y: 72,
     rotation: -4,
@@ -63,10 +60,12 @@ export const categories = [
     id: "about",
     title: "About",
     tagline: "The story behind the work.",
-    accentColor: "#E6E6E6",
+    accentColor: "#CDBFAF",
     x: 13,
     y: 82,
     rotation: 6,
     size: "small",
   },
 ]
+
+export const categoryColors = Object.fromEntries(categories.map(({ id, accentColor }) => [id, accentColor]))

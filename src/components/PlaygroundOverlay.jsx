@@ -4,7 +4,7 @@ import { notifyAudibleMediaStart, notifyAudibleMediaStop } from "../lib/ambientA
 import { playgroundItems } from "../data/playground"
 import EdgeGlow from "./EdgeGlow"
 
-export default function PlaygroundOverlay({ open, onClose }) {
+export default function PlaygroundOverlay({ open, onClose, accentColor }) {
   const dialogRef = useRef(null)
   const videoRef = useRef(null)
   const item = playgroundItems[0]
@@ -40,6 +40,7 @@ export default function PlaygroundOverlay({ open, onClose }) {
     <dialog
       ref={dialogRef}
       className="film-dialog"
+      style={{ "--film-accent": accentColor }}
       aria-labelledby="film-dialog-title"
       onCancel={(event) => { event.preventDefault(); onClose() }}
       onClick={(event) => { if (event.target === dialogRef.current) onClose() }}
@@ -51,7 +52,7 @@ export default function PlaygroundOverlay({ open, onClose }) {
         </header>
         <video ref={videoRef} src={open ? item.media : undefined} poster={open ? item.poster : undefined}
           aria-label="Little Melih kısa filmi" playsInline controls preload="none" />
-        <EdgeGlow active={open} radius="var(--film-radius)" />
+        <EdgeGlow active={open} radius="var(--film-radius)" accentColor="var(--film-accent)" />
       </div>
     </dialog>
   )

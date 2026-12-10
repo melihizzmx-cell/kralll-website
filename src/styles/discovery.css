@@ -17,7 +17,7 @@
   font: 400 16px/1.4 var(--ms-font, "Manrope", Arial, sans-serif);
 }
 .discovery-shell button:focus-visible {
-  outline: 2px solid var(--discovery-light);
+  outline: 2px solid var(--area-accent, var(--link-accent, var(--discovery-light)));
   outline-offset: 3px;
   border-radius: 3px;
 }
@@ -64,10 +64,13 @@
   pointer-events: auto;
 }
 .discovery-place, .discovery-rail button {
+  --ink-tint: calc((var(--light-opacity, .10) - .10) * 90%);
+  color: color-mix(in srgb, var(--area-accent) var(--ink-tint), #d7cfdf);
   opacity: var(--light-opacity, .10);
   transition: opacity 130ms ease-out;
 }
 .discovery-place:focus-visible, .discovery-rail button:focus-visible {
+  --ink-tint: 81%;
   opacity: 1;
   transition: none;
 }
@@ -96,11 +99,11 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .discovery-place:hover > span, .discovery-place:focus-visible > span {
-    color: #fff;
     text-shadow: 0 0 18px color-mix(in srgb, var(--area-accent) 65%, transparent);
   }
   .discovery-place:hover small, .discovery-place:focus-visible small { opacity: 1; }
-  .discovery-menu-link:hover > span:first-child, .discovery-index:hover { color: var(--discovery-light); }
+  .discovery-menu-link:hover > span:first-child { color: var(--link-accent, var(--discovery-light)); }
+  .discovery-index:hover { color: var(--discovery-light); }
 }
 .discovery-top, .discovery-bottom {
   position: absolute;
@@ -189,7 +192,6 @@
     gap: 8px;
     min-height: 34px;
     padding: 3px 8px 3px 0;
-    color: #c4b7ce;
     font-size: 14px;
     font-weight: 400;
     letter-spacing: .03em;
@@ -200,16 +202,17 @@
     width: 3px;
     height: 3px;
     border-radius: 50%;
-    background: var(--rail-accent);
+    background: var(--area-accent);
     opacity: .6;
   }
-  .discovery-rail button:is(:hover, :focus-visible) { color: var(--discovery-ink); }
   .discovery-rail button:is(:hover, :focus-visible)::before { opacity: 1; }
   .discovery-field { inset-inline-start: calc(var(--discovery-gutter) + 146px); }
 }
 
 .discovery-dialog {
   --discovery-radius: 34px;
+  --menu-accent: #bf8aed;
+  --discovery-light: color-mix(in srgb, var(--menu-accent) 78%, white);
   position: fixed;
   inset: 0;
   width: min(490px, calc(100% - 32px));
@@ -218,12 +221,12 @@
   max-height: calc(100dvh - max(40px, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
   margin: auto;
   padding: 0;
-  border: 1px solid #54485c;
+  border: 1px solid color-mix(in srgb, var(--menu-accent) 27%, #322d37);
   border-radius: var(--discovery-radius);
   overflow: hidden;
   color: var(--discovery-ink);
   cursor: auto;
-  background: radial-gradient(110% 95% at 98% 0%, #24192c, transparent 66%), #120f16;
+  background: radial-gradient(110% 95% at 98% 0%, color-mix(in srgb, var(--menu-accent) 12%, #120f16), transparent 66%), #120f16;
   box-shadow: 0 20px 80px #02040980;
 }
 .discovery-dialog::backdrop { background: #030409ae; backdrop-filter: none; }
@@ -283,7 +286,7 @@
   font-weight: 390;
   letter-spacing: 0;
 }
-.discovery-link-arrow { color: var(--discovery-light); font-size: 19px; }
+.discovery-link-arrow { color: var(--link-accent, var(--discovery-light)); font-size: 19px; }
 
 @media (max-width: 659px) and (orientation: portrait) {
   .discovery-field { inset: 61px 3% 78px; }

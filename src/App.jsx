@@ -9,15 +9,17 @@ import AmbientAudio from "./components/AmbientAudio"
 import { setAmbientEnabled } from "./lib/ambientAudio"
 import { projects } from "./data/projects"
 import { sidebarSections } from "./data/sidebarSections"
+import { categoryColors } from "./data/categories"
 
 const projectRoutes = new Map(projects.map((project) => [`#proje/${project.id}`, project]))
 const sectionRoutes = new Map(sidebarSections.filter(({ id }) => id !== "isler")
   .map(({ id }) => [`#bolum/${id}`, id]))
 const playgroundRoute = "#deney/little-melih"
+const chapterCategories = { film: "motion", visuals: "image-direction" }
 
 export default function App() {
   const [route, setRoute] = useState(() => window.location.hash)
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [activeMenu, setActiveMenu] = useState(null)
   const [soundEnabled, setSoundEnabled] = useState(false)
   const closing = useRef(null)
   const light = useRef({ point: null, onChange: null })
@@ -27,6 +29,9 @@ export default function App() {
   const sectionId = sectionRoutes.get(route)
   const playgroundOpen = route === playgroundRoute
   const overlayOpen = Boolean(project || sectionId || playgroundOpen)
+  const section = sidebarSections.find(({ id }) => id === sectionId)
+  const projectAccent = project && (categoryColors[chapterCategories[initialChapter]] ?? project.accentColor)
+  const overlayAccent = projectAccent ?? section?.accentColor ?? (playgroundOpen ? categoryColors.playground : undefined)
 
   useEffect(() => {
     const sync = () => setRoute(window.location.hash)
@@ -100,11 +105,11 @@ export default function App() {
   }, [openPlayground, overlayOpen])
 
   useEffect(() => {
-    const label = project?.campaignTitle ?? project?.title ?? sidebarSections.find(({ id }) => id === sectionId)?.label
+    const label = project?.campaignTitle ?? project?.title ?? section?.label
     document.title = label || playgroundOpen
       ? `${label ?? "Little Melih"} · Melih Şentürk`
       : "Melih Şentürk — Art Director & AI Creative"
-  }, [project, sectionId, playgroundOpen])
+  }, [project, section, playgroundOpen])
 
   function toggleSound() {
     setAmbientEnabled(!soundEnabled)
@@ -114,10 +119,10 @@ export default function App() {
   return (
     <>
       <AmbientAudio />
-      <Atmosphere light={light} paused={overlayOpen || menuOpen} accent={project?.accentColor ?? sidebarSections.find(({ id }) => id === sectionId)?.accentColor} />
+      <Atmosphere light={light} paused={overlayOpen || Boolean(activeMenu)} accent={overlayAccent ?? categoryColors[activeMenu]} />
       <DiscoveryStage
         light={light}
-        onMenuChange={setMenuOpen}
+        onMenuChange={setActiveMenu}
         onOpenProject={openProject}
         onOpenSection={openSection}
         onOpenPlayground={openPlayground}
@@ -129,9 +134,9 @@ export default function App() {
           </button>
         }
       />
-      <ProjectModal initialChapter={initialChapter} project={project ?? null} onClose={close} onNavigate={openProject} onOpenContact={() => openSection("iletisim")} />
+      <ProjectModal initialChapter={initialChapter} project={project ?? null} accentColor={projectAccent} onClose={close} onNavigate={openProject} onOpenContact={() => openSection("iletisim")} />
       <SectionPanel sectionId={sectionId ?? null} onClose={close} onNavigate={openSection} />
-      <PlaygroundOverlay open={playgroundOpen} onClose={close} />
+      <PlaygroundOverlay open={playgroundOpen} accentColor={categoryColors.playground} onClose={close} />
     </>
   )
 }

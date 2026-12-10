@@ -395,12 +395,13 @@ body.modal-open .case-backdrop a {
   border-radius: 50%;
   pointer-events: none;
   z-index: 40;
+  color: rgb(var(--accent-r), var(--accent-g), var(--accent-b));
   background: radial-gradient(
     circle,
-    rgba(255, 241, 231, 0.28) 0%,
-    rgba(255, 226, 235, 0.2) 24%,
-    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.13) 46%,
-    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.07) 68%,
+    color-mix(in srgb, currentColor 25%, rgb(255 250 246 / 13%)) 0%,
+    color-mix(in srgb, currentColor 22%, transparent) 24%,
+    color-mix(in srgb, currentColor 13%, transparent) 46%,
+    color-mix(in srgb, currentColor 7%, transparent) 68%,
     transparent 84%
   );
   filter: blur(36px);

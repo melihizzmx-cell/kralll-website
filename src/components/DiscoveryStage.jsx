@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import SurpriseMe from "./SurpriseMe"
-import { categories } from "../data/categories"
+import { categories, categoryColors } from "../data/categories"
 import EdgeGlow from "./EdgeGlow"
 import { projects } from "../data/projects"
 import { sidebarSections } from "../data/sidebarSections"
@@ -37,9 +37,9 @@ function ArchiveClock() {
   )
 }
 
-function MenuLink({ label, detail, onClick }) {
+function MenuLink({ label, detail, accent, onClick }) {
   return (
-    <button type="button" className="discovery-menu-link" onClick={onClick}>
+    <button type="button" className="discovery-menu-link" style={{ "--link-accent": accent }} onClick={onClick}>
       <span>{label}{detail && <small>{detail}</small>}</span>
       <span className="discovery-link-arrow" aria-hidden="true">↗</span>
     </button>
@@ -65,8 +65,8 @@ export default function DiscoveryStage({
   const frame = useRef(0)
   const coastFrame = useRef(0)
   const paused = Boolean(overlayOpen || menu)
-  const menuOpen = Boolean(menu && !overlayOpen)
-  useEffect(() => { onMenuChange?.(menuOpen) }, [menuOpen, onMenuChange])
+  const visibleMenu = overlayOpen ? null : menu
+  useEffect(() => { onMenuChange?.(visibleMenu) }, [visibleMenu, onMenuChange])
 
   useLayoutEffect(() => {
     // Read the hit boxes together, then write opacity. The beam and dragging
@@ -74,13 +74,21 @@ export default function DiscoveryStage({
     const targets = [...shell.current.querySelectorAll(".discovery-place, .discovery-rail button")]
     function illuminate() {
       const point = light.current.point
+      const radius = point?.touch ? 120 : 220
+      let closestDistance = radius
+      let closestAccent
       const levels = targets.map((target) => {
         if (!point) return "0.10"
         const rect = target.getBoundingClientRect()
+        if (!rect.width || !rect.height) return "0.10"
         const dx = Math.max(rect.left - point.x, point.x - rect.right, 0)
         const dy = Math.max(rect.top - point.y, point.y - rect.bottom, 0)
-        const radius = point.touch ? 120 : 220
-        const t = Math.max(0, Math.min(1, (radius - Math.hypot(dx, dy)) / (radius - 14)))
+        const distance = Math.hypot(dx, dy)
+        if (distance < closestDistance) {
+          closestDistance = distance
+          closestAccent = target.dataset.accent
+        }
+        const t = Math.max(0, Math.min(1, (radius - distance) / (radius - 14)))
         return (0.1 + 0.9 * t * t * (3 - 2 * t)).toFixed(2)
       })
       targets.forEach((target, index) => {
@@ -88,6 +96,7 @@ export default function DiscoveryStage({
           target.style.setProperty("--light-opacity", levels[index])
         }
       })
+      light.current.setAccent?.(closestAccent)
     }
     light.current.onChange = illuminate
     illuminate()
@@ -304,7 +313,7 @@ export default function DiscoveryStage({
               key={id}
               type="button"
               data-accent={accentColor}
-              style={{ "--rail-accent": accentColor }}
+              style={{ "--area-accent": accentColor }}
               onClick={() => id === "isler" ? setMenu("selected-works") : onOpenSection(id)}
             >
               {label}
@@ -326,6 +335,7 @@ export default function DiscoveryStage({
       <dialog
         ref={dialog}
         className="discovery-dialog"
+        style={{ "--menu-accent": categoryColors[menu] }}
         aria-labelledby="discovery-menu-title"
         onCancel={event => { event.preventDefault(); setMenu(null) }}
         onClick={event => { if (event.target === event.currentTarget) setMenu(null) }}
@@ -341,12 +351,12 @@ export default function DiscoveryStage({
           <h2 id="discovery-menu-title">{menuTitles[menu]}</h2>
           <nav aria-label={menuTitles[menu]}>
             {menu === "index" && <>
-              <MenuLink label="İşler" onClick={() => setMenu("selected-works")} />
-              <MenuLink label="Motion" onClick={() => setMenu("motion")} />
-              <MenuLink label="Image Direction" onClick={() => setMenu("image-direction")} />
-              <MenuLink label="Little Melih" onClick={event => openContent(event, onOpenPlayground)} />
-              {sidebarSections.filter(({ id }) => id !== "isler").map(({ id, label }) => (
-                <MenuLink key={id} label={label} onClick={event => openContent(event, () => onOpenSection(id))} />
+              <MenuLink label="İşler" accent={categoryColors["selected-works"]} onClick={() => setMenu("selected-works")} />
+              <MenuLink label="Motion" accent={categoryColors.motion} onClick={() => setMenu("motion")} />
+              <MenuLink label="Image Direction" accent={categoryColors["image-direction"]} onClick={() => setMenu("image-direction")} />
+              <MenuLink label="Little Melih" accent={categoryColors.playground} onClick={event => openContent(event, onOpenPlayground)} />
+              {sidebarSections.filter(({ id }) => id !== "isler").map(({ id, label, accentColor }) => (
+                <MenuLink key={id} label={label} accent={accentColor} onClick={event => openContent(event, () => onOpenSection(id))} />
               ))}
             </>}
             {menu === "selected-works" && projects.map(project => (
@@ -364,7 +374,7 @@ export default function DiscoveryStage({
           </nav>
           {menu === "index" && soundControl}
         </div>
-        <EdgeGlow active={Boolean(menu) && !overlayOpen} radius="var(--discovery-radius)" accentColor="#bf8aed" />
+        <EdgeGlow active={Boolean(visibleMenu)} radius="var(--discovery-radius)" accentColor="var(--menu-accent)" />
       </dialog>
     </main>
   )

@@ -15,16 +15,16 @@ const chapters = [
   { id: "process", label: "Üretim süreci" },
 ]
 
-export default function ProjectModal({ project, initialChapter, onClose, onNavigate, onOpenContact }) {
+export default function ProjectModal({ project, initialChapter, accentColor, onClose, onNavigate, onOpenContact }) {
   if (!project) return null
   return createPortal(
-    <ProjectDialog project={project} initialChapter={initialChapter}
+    <ProjectDialog project={project} initialChapter={initialChapter} accentColor={accentColor ?? project.accentColor}
       onClose={onClose} onNavigate={onNavigate} onOpenContact={onOpenContact} />,
     document.body,
   )
 }
 
-function ProjectDialog({ project, initialChapter, onClose, onNavigate, onOpenContact }) {
+function ProjectDialog({ project, initialChapter, accentColor, onClose, onNavigate, onOpenContact }) {
   const dialogRef = useRef(null)
   const scrollRef = useRef(null)
   const closeRef = useRef(null)
@@ -89,7 +89,7 @@ function ProjectDialog({ project, initialChapter, onClose, onNavigate, onOpenCon
     <dialog
       ref={dialogRef}
       className="pd-dialog"
-      style={{ "--pd-project": project.accentColor }}
+      style={{ "--pd-project": accentColor }}
       aria-labelledby="pd-title"
       onCancel={(event) => { event.preventDefault(); onClose() }}
       onClick={(event) => { if (event.target === event.currentTarget) onClose() }}
@@ -137,7 +137,7 @@ function ProjectDialog({ project, initialChapter, onClose, onNavigate, onOpenCon
             </footer>
           )}
         </div>
-        <EdgeGlow active radius="var(--pd-radius)" accentColor="var(--pd-glint)" />
+        <EdgeGlow active radius="var(--pd-radius)" accentColor="var(--pd-project)" />
       </article>
     </dialog>
   )

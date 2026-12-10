@@ -34,6 +34,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #afc9ff; outline-offs
 .sound-toggle span { color: #aebadb; }
 .film-dialog {
   --film-radius: clamp(24px, 4vw, 34px);
+  --film-ink: color-mix(in srgb, var(--film-accent) 55%, white);
+  --film-rule: color-mix(in srgb, var(--film-accent) 32%, #39313e);
   margin: auto;
   background: transparent;
   padding: 0;
@@ -47,15 +49,16 @@ button:focus-visible, a:focus-visible { outline: 2px solid #afc9ff; outline-offs
   position: relative;
   overflow: hidden;
   border-radius: var(--film-radius);
-  background: #14171e;
-  border: 1px solid #475168;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--film-accent) 9%, #161219), #100e14 70%);
+  border: 1px solid var(--film-rule);
   padding: clamp(15px, 3.5vw, 24px);
 }
 .film-dialog[open] .film-shell { animation: film-enter 230ms cubic-bezier(.22,.8,.26,1) both; }
 .film-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.film-header p { color: #a7b9e4; font-size: 13px; margin: 0 0 5px; }
+.film-header p { color: var(--film-ink); font-size: 13px; margin: 0 0 5px; }
 .film-header h2 { font: 390 clamp(26px,5vw,38px)/1.1 var(--ms-font); letter-spacing: -.015em; margin: 0; }
-.film-header button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #495367; color: white; }
+.film-header button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--film-rule); color: white; }
+.film-header button:is(:hover, :focus-visible) { border-color: var(--film-ink); outline-color: var(--film-ink); }
 .film-shell video { width: 100%; display: block; max-height: min(65dvh, 560px); aspect-ratio: 4/5; object-fit: contain; background: #07080a; border-radius: calc(var(--film-radius) - 10px); }
 @keyframes film-enter { from { opacity: 0; transform: translateY(7px) scale(.987); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .film-dialog[open] .film-shell { animation: none; } }
@@ -70,7 +73,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #afc9ff; outline-offs
   -webkit-mask-image: radial-gradient(ellipse closest-side, black, transparent 95%);
 }
 .original-atmosphere :is(.bg-grid, .cursor-dot, .cursor-glow) { transform: translate3d(-1000px, -1000px, 0); }
-.original-atmosphere .cursor-glow { transition: transform 160ms ease-out; }
+.original-atmosphere .cursor-glow { transition: transform 160ms ease-out, color 160ms ease-out; }
 .original-atmosphere[data-paused] .wave-field__band { animation-play-state: paused; }
 .original-atmosphere[data-paused] :is(.cursor-glow, .cursor-dot, .bg-grid) { visibility: hidden; }
 @media (pointer: coarse) { .original-atmosphere .cursor-dot { display: none; } }

@@ -13,7 +13,7 @@ export default function Atmosphere({ paused, accent, light }) {
   useEffect(() => {
     const surface = layer.current
     let currentColor
-    function setColor(hex) {
+    function setColor(hex = violet) {
       if (hex === currentColor) return
       currentColor = hex
       const rgb = parseInt(hex.slice(1), 16)
@@ -23,6 +23,7 @@ export default function Atmosphere({ paused, accent, light }) {
     }
     setColor(accent || violet)
     if (paused) return
+    light.current.setAccent = setColor
 
     let frame = 0
     let releaseTimer = 0
@@ -48,13 +49,11 @@ export default function Atmosphere({ paused, accent, light }) {
       if (!event.isPrimary) return
       clearTimeout(releaseTimer)
       point = { x: event.clientX, y: event.clientY, touch: event.pointerType === "touch" }
-      setColor(event.target.closest?.("[data-accent]")?.dataset.accent || violet)
       schedule()
     }
     function reset() {
       clearTimeout(releaseTimer)
       point = null
-      setColor(violet)
       schedule()
     }
     function onRelease(event) {
@@ -63,7 +62,7 @@ export default function Atmosphere({ paused, accent, light }) {
         releaseTimer = setTimeout(reset, 520)
       }
     }
-    function onFocus(event) { setColor(event.target.closest?.("[data-accent]")?.dataset.accent || violet) }
+    function onFocus(event) { setColor(event.target.closest?.("[data-accent]")?.dataset.accent) }
     window.addEventListener("pointermove", follow, { passive: true })
     window.addEventListener("pointerdown", follow, { passive: true })
     window.addEventListener("pointerup", onRelease, { passive: true })
@@ -75,6 +74,7 @@ export default function Atmosphere({ paused, accent, light }) {
     return () => {
       cancelAnimationFrame(frame)
       clearTimeout(releaseTimer)
+      light.current.setAccent = null
       light.current.point = null
       light.current.onChange?.()
       surface.removeAttribute("data-lit")
