@@ -288,6 +288,63 @@
 }
 .discovery-link-arrow { color: var(--link-accent, var(--discovery-light)); font-size: 19px; }
 
+.discovery-works h2 {
+  margin: 10px 0 18px;
+  font-size: clamp(34px, 4vw, 42px);
+  font-weight: 370;
+}
+.discovery-works h2:focus { outline: none; }
+.discovery-works .discovery-close { border: 0; }
+.discovery-works .discovery-close:focus-visible { border-radius: 50%; }
+.discovery-works .discovery-menu-link {
+  min-height: 66px;
+  padding: 8px 0;
+  border: 0;
+  font-size: clamp(22px, 2.3vw, 26px);
+  font-weight: 390;
+}
+.discovery-works .discovery-menu-link small { color: #b6adbd; }
+.discovery-works .discovery-link-arrow { opacity: 0; }
+.discovery-works .discovery-menu-link:focus-visible .discovery-link-arrow { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .discovery-works .discovery-menu-link:hover .discovery-link-arrow { opacity: 1; }
+}
+.discovery-other-works {
+  margin-top: 16px;
+  border-top: 1px solid #3a323f;
+}
+.discovery-other-works summary,
+.discovery-other-works button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  color: var(--discovery-muted);
+  cursor: pointer;
+}
+.discovery-other-works summary {
+  justify-content: space-between;
+  list-style: none;
+  font-size: 15px;
+}
+.discovery-other-works summary::-webkit-details-marker { display: none; }
+.discovery-other-works summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-right: 1px solid;
+  border-bottom: 1px solid;
+  transform: rotate(45deg);
+}
+.discovery-other-works[open] summary::after { transform: rotate(225deg); }
+.discovery-other-works summary:focus-visible {
+  outline: 2px solid var(--discovery-light);
+  outline-offset: 2px;
+}
+.discovery-other-works button { font-size: 16px; text-align: start; }
+.discovery-other-works :is(summary, button):hover { color: var(--discovery-light); }
+
 @media (max-width: 659px) and (orientation: portrait) {
   .discovery-field { inset: 61px 3% 78px; }
   .discovery-place { font-size: clamp(20px, 5.4vw, 31px); }

@@ -7,6 +7,8 @@ import { sidebarSections } from "../data/sidebarSections"
 import "../styles/discovery.css"
 
 const menuTitles = { index: "Dizin", "selected-works": "İşler", motion: "Motion", "image-direction": "Image Direction" }
+const campaignProjects = projects.filter(project => project.gallery?.items.length)
+const otherProjects = projects.filter(project => !project.gallery?.items.length)
 const filmProjects = projects.filter(project => project.gallery?.items.some(item => item.type === "film"))
 const visualProjects = projects.filter(project => project.gallery?.items.some(item => item.type === "image"))
 const directions = {
@@ -43,6 +45,27 @@ function MenuLink({ label, detail, accent, onClick }) {
       <span>{label}{detail && <small>{detail}</small>}</span>
       <span className="discovery-link-arrow" aria-hidden="true">↗</span>
     </button>
+  )
+}
+
+function WorksMenu({ onSelect }) {
+  return (
+    <>
+      {campaignProjects.map(project => (
+        <MenuLink key={project.id} label={project.title} detail={project.campaignTitle}
+          onClick={event => onSelect(event, project)} />
+      ))}
+      {otherProjects.length > 0 && (
+        <details className="discovery-other-works">
+          <summary>Diğer işler</summary>
+          {otherProjects.map(project => (
+            <button type="button" key={project.id} onClick={event => onSelect(event, project)}>
+              {project.title}
+            </button>
+          ))}
+        </details>
+      )}
+    </>
   )
 }
 
@@ -181,7 +204,8 @@ export default function DiscoveryStage({
       pendingFocus.current.focus({ preventScroll: true })
       pendingFocus.current = null
     } else {
-      closeButton.current?.focus({ preventScroll: true })
+      const initialFocus = menu === "selected-works" ? sheet.querySelector("h2") : closeButton.current
+      initialFocus?.focus({ preventScroll: true })
       sheet.querySelector(".discovery-sheet").scrollTop = 0
     }
   }, [menu, overlayOpen, stopCoast])
@@ -341,14 +365,14 @@ export default function DiscoveryStage({
         onClick={event => { if (event.target === event.currentTarget) setMenu(null) }}
         onKeyDown={event => { if (event.key.toLowerCase() === "r") event.stopPropagation() }}
       >
-        <div className="discovery-sheet">
+        <div className={menu === "selected-works" ? "discovery-sheet discovery-works" : "discovery-sheet"}>
           <div className="discovery-sheet-top">
             {menu === "index" ? <span>Melih Şentürk</span> : (
               <button type="button" className="discovery-back" onClick={() => setMenu("index")}>← Dizin</button>
             )}
             <button ref={closeButton} type="button" className="discovery-close" aria-label="Paneli kapat" onClick={() => setMenu(null)}>×</button>
           </div>
-          <h2 id="discovery-menu-title">{menuTitles[menu]}</h2>
+          <h2 id="discovery-menu-title" tabIndex={-1}>{menuTitles[menu]}</h2>
           <nav aria-label={menuTitles[menu]}>
             {menu === "index" && <>
               <MenuLink label="İşler" accent={categoryColors["selected-works"]} onClick={() => setMenu("selected-works")} />
@@ -359,9 +383,9 @@ export default function DiscoveryStage({
                 <MenuLink key={id} label={label} accent={accentColor} onClick={event => openContent(event, () => onOpenSection(id))} />
               ))}
             </>}
-            {menu === "selected-works" && projects.map(project => (
-              <MenuLink key={project.id} label={project.title} detail={project.campaignTitle ?? project.subtitle} onClick={event => openContent(event, () => onOpenProject(project))} />
-            ))}
+            {menu === "selected-works" && (
+              <WorksMenu onSelect={(event, project) => openContent(event, () => onOpenProject(project))} />
+            )}
             {menu === "motion" && <>
               {filmProjects.map(project => (
                 <MenuLink key={project.id} label={project.title} detail={project.campaignTitle} onClick={event => openContent(event, () => onOpenProject(project, "film"))} />
