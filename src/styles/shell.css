@@ -84,6 +84,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid #afc9ff; outline-offs
 }
 
 .original-atmosphere { position: fixed; inset: 0; isolation: isolate; overflow: hidden; pointer-events: none; background: var(--bg); }
+.aurora-surface {
+  position: absolute;
+  inset: 0;
+  background: #030305 url("/backgrounds/aurora.webp") center / cover no-repeat;
+}
+@media (orientation: portrait) {
+  .aurora-surface { background-image: url("/backgrounds/aurora-portrait.webp"); }
+}
 .original-atmosphere .bg-grid {
   inset: 0 auto auto 0;
   width: 510px;
@@ -94,7 +102,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #afc9ff; outline-offs
 }
 .original-atmosphere :is(.bg-grid, .cursor-glow) { transform: translate3d(-1000px, -1000px, 0); }
 .original-atmosphere .cursor-glow { transition: transform 160ms ease-out, color 160ms ease-out; }
-.original-atmosphere[data-paused] .wave-field__band { animation-play-state: paused; }
 .original-atmosphere[data-paused] :is(.cursor-glow, .bg-grid) { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .original-atmosphere .cursor-glow { transition: none; } }
 .original-atmosphere:not([data-lit]) :is(.cursor-glow, .bg-grid) { visibility: hidden; }

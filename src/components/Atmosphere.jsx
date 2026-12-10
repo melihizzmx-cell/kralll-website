@@ -1,9 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react"
-import WaveField from "./WaveField"
-import FiberAmbience from "./FiberAmbience"
 import "../styles/drag-light.css"
 
 const violet = "#9b4dff"
+const Aurora = lazy(() => import("./ui/animated-shader-background")
+  .catch(() => ({ default: () => null })))
 const CursorCharacter = lazy(() => import("./ui/shader-svg")
   .then(module => ({ default: module.MeshGradientSVG }))
   .catch(() => ({ default: () => null })))
@@ -133,9 +133,10 @@ export default function Atmosphere({ paused, accent, light }) {
   return (
     <>
       <div ref={layer} className="original-atmosphere" data-paused={paused || undefined} aria-hidden="true">
+        <div className="aurora-surface">
+          <Suspense fallback={null}><Aurora paused={paused} /></Suspense>
+        </div>
         <div className="bg-vignette" />
-        <WaveField />
-        <FiberAmbience paused={paused} />
         <div ref={grid} className="bg-grid" />
         <div className="bg-noise" />
         <div ref={glow} className="cursor-glow" />
