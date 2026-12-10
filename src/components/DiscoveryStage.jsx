@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import SurpriseMe from "./SurpriseMe"
 import DiscoveryRail from "./DiscoveryRail"
 import SheetGrip from "./SheetGrip"
+import BrandMenuPage, { turknetMenu } from "./BrandMenuPage"
 import { categories, categoryColors } from "../data/categories"
 import EdgeGlow from "./EdgeGlow"
 import { projects } from "../data/projects"
@@ -45,7 +46,7 @@ function MenuLink({ label, detail, accent, menuTarget, onClick }) {
   return (
     <button type="button" className="discovery-menu-link" data-menu-target={menuTarget}
       style={{ "--link-accent": accent }} onClick={onClick}>
-      <span>{label}{detail && <small>{detail}</small>}</span>
+      <span data-turknet-word={menuTarget === turknetMenu ? "" : undefined}>{label}{detail && <small>{detail}</small>}</span>
       <span className="discovery-link-arrow" aria-hidden="true">{menuTarget ? "→" : "↗"}</span>
     </button>
   )
@@ -69,6 +70,7 @@ export default function DiscoveryStage({
   const closeButton = useRef(null)
   const pendingFocus = useRef(null)
   const pageMotion = useRef(null)
+  const menuPage = useRef(null)
   const returningToStage = useRef(false)
   const gesture = useRef(null)
   const suppressClick = useRef(false)
@@ -196,6 +198,8 @@ export default function DiscoveryStage({
     stopCoast()
     const sheet = dialog.current
     pageMotion.current?.cancel()
+    const page = sheet.querySelector(".discovery-page")
+    delete page.dataset.wordFlight
     if (routeMenu || overlayOpen) returningToStage.current = true
     if (!routeMenu || overlayOpen) {
       if (sheet.open) sheet.close()
@@ -229,7 +233,7 @@ export default function DiscoveryStage({
       scroller.scrollTop = 0
     }
     if (previousMenu && previousMenu !== routeMenu && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      pageMotion.current = sheet.querySelector(".discovery-page").animate([
+      pageMotion.current = menuPage.current.animateWord() ?? page.animate([
         { opacity: 0.2, transform: `translateX(${back ? -18 : 18}px)` },
         { opacity: 1, transform: "translateX(0)" },
       ], { duration: 230, easing: "cubic-bezier(.2,.75,.25,1)" })
@@ -399,8 +403,10 @@ export default function DiscoveryStage({
             </button>
           </div>
           <div className="discovery-scroll">
-            <div className="discovery-page">
-              <h2 id="discovery-menu-title" tabIndex={-1}>{menuInfo?.title}</h2>
+            <BrandMenuPage ref={menuPage} route={overlayOpen ? null : routeMenu}>
+              <h2 id="discovery-menu-title" tabIndex={-1}>
+                <span data-turknet-word={menu === turknetMenu ? "" : undefined}>{menuInfo?.title}</span>
+              </h2>
               <nav aria-label={menuInfo?.title}>
                 {menu === "#dizin" && <>
                   {["#isler", "#motion", "#image-direction", "#diger-isler"].map(hash => (
@@ -439,7 +445,7 @@ export default function DiscoveryStage({
                 ))}
               </nav>
               {menu === "#dizin" && soundControl}
-            </div>
+            </BrandMenuPage>
           </div>
         </div>
         <EdgeGlow active={Boolean(menu) && !overlayOpen} radius="var(--discovery-radius)" accentColor="var(--menu-accent)" />
