@@ -1,0 +1,76 @@
+.discovery-dock {
+  position: absolute;
+  z-index: 2;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px;
+  border: 1px solid #ffffff26;
+  border-radius: 23px;
+  background: linear-gradient(160deg, #242029f5, #121015f5);
+  box-shadow: inset 0 1px #ffffff0d, 0 8px 22px #0005;
+}
+.discovery-dock button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 3px;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 3px;
+  touch-action: manipulation;
+}
+.dock-tile {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  color: color-mix(in srgb, var(--dock-accent) 82%, white);
+  border: 1px solid color-mix(in srgb, var(--dock-accent) 29%, transparent);
+  border-radius: 13px;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--dock-accent) 24%, #211c25), color-mix(in srgb, var(--dock-accent) 8%, #151318));
+  box-shadow: inset 0 1px #ffffff0c;
+}
+.dock-label {
+  color: #e9e2eb;
+  font-size: 11px;
+  font-weight: 450;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.discovery-shell .discovery-dock button:focus-visible {
+  border-radius: 14px;
+  outline-color: var(--dock-accent);
+  outline-offset: 0;
+}
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .discovery-dock button { min-width: 47px; min-height: 47px; }
+  .dock-label {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    padding: 4px 10px;
+    border: 1px solid #ffffff22;
+    border-radius: 99px;
+    background: #1c1821;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .discovery-dock button:is(:hover, :focus-visible) .dock-label { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .dock-tile { transition: transform 200ms cubic-bezier(.2,.8,.25,1); }
+    .dock-label { transition: opacity 130ms ease; }
+    .discovery-dock button:has(+ button:is(:hover, :focus-visible)) .dock-tile,
+    .discovery-dock button:is(:hover, :focus-visible) + button .dock-tile {
+      transform: translateY(-2px) scale(1.035);
+    }
+    .discovery-dock button:is(:hover, :focus-visible) .dock-tile {
+      transform: translateY(-6px) scale(1.12);
+    }
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .discovery-dock { bottom: max(5px, env(safe-area-inset-bottom)); }
+}

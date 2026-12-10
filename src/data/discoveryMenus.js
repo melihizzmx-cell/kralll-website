@@ -14,8 +14,8 @@ for (const project of projects) {
 export const brands = [...brandsById.values()]
 export const otherProjects = projects.filter(project => !project.brandId)
 export const discoveryMenus = new Map([
-  ["#dizin", { title: "Dizin" }],
-  ["#isler", { title: "İşler", parent: "#dizin", accentColor: categoryColors["selected-works"] }],
+  ["#dizin", { title: "Diğer" }],
+  ["#isler", { title: "İşler", accentColor: categoryColors["selected-works"] }],
   ["#markalar", { title: "Markalar", parent: "#isler", accentColor: categoryColors["selected-works"] }],
   ["#diger-isler", { title: "Diğer işler", parent: "#dizin" }],
   ["#motion", { title: "Motion", parent: "#dizin", accentColor: categoryColors.motion }],

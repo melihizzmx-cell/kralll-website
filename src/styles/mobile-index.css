@@ -1,24 +1,10 @@
 .discovery-grip, .discovery-close-label { display: none; }
 
 @media (max-width: 767px), (max-width: 960px) and (max-height: 500px) {
-  .discovery-top {
-    top: auto;
-    bottom: max(14px, env(safe-area-inset-bottom));
-    justify-content: flex-start;
-    z-index: 2;
+  .discovery-bottom {
+    top: max(16px, env(safe-area-inset-top));
+    bottom: auto;
   }
-  .discovery-index {
-    flex-direction: row-reverse;
-    min-height: 46px;
-    padding: 0 17px;
-    gap: 9px;
-    border: 1px solid #5d506b;
-    border-radius: 999px;
-    background: #17131dde;
-    color: #ece5f3;
-  }
-  .discovery-index i { width: 13px; }
-  .discovery-bottom { min-height: 44px; bottom: max(14px, env(safe-area-inset-bottom)); }
 
   .discovery-dialog {
     --discovery-radius: 26px;

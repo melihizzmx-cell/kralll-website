@@ -240,7 +240,7 @@ export default function App() {
         focusOnEntry={enteredFromOpener.current}
         light={light}
         menu={menu}
-        onOpenMenu={navigate}
+        onNavigate={navigate}
         onMenuBack={backToMenu}
         onCloseMenu={closeMenus}
         onOpenProject={openProject}

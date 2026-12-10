@@ -122,7 +122,6 @@
   }
   .discovery-place:hover small, .discovery-place:focus-visible small { opacity: 1; }
   .discovery-menu-link:hover > span:first-child { color: var(--link-accent, var(--discovery-light)); }
-  .discovery-index:hover { color: var(--discovery-light); }
 }
 .discovery-top, .discovery-bottom {
   position: absolute;
@@ -135,7 +134,6 @@
 }
 .discovery-top { top: max(16px, env(safe-area-inset-top)); justify-content: flex-end; }
 .discovery-bottom { bottom: max(18px, env(safe-area-inset-bottom)); justify-content: flex-end; }
-.discovery-top button { pointer-events: auto; }
 .discovery-signature h1 {
   margin: 0;
   font-size: clamp(15px, 1.18vw, 20px);
@@ -151,23 +149,10 @@
   font-weight: 340;
   letter-spacing: .045em;
 }
-.discovery-index {
-  min-height: 44px;
-  padding: 0 0 0 12px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #d5cadd;
-  font-size: 14px;
-  letter-spacing: .04em;
-}
-.discovery-index i { width: 16px; height: 6px; border-block: 1px solid currentColor; }
 .discovery-clock, .discovery-rail { display: none; }
 .discovery-signature { text-align: right; }
 
 @media (min-width: 900px) and (min-height: 510px) {
-  .discovery-top { justify-content: space-between; }
-  .discovery-index { padding: 0 12px 0 0; }
   .discovery-clock {
     display: grid;
     gap: 2px;

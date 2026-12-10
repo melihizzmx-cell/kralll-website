@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import DiscoveryRail from "./DiscoveryRail"
+import DiscoveryDock from "./DiscoveryDock"
 import SheetGrip from "./SheetGrip"
 import BrandMenuPage, { turknetMenu } from "./BrandMenuPage"
 import { categories, categoryColors } from "../data/categories"
@@ -68,7 +69,7 @@ function ProjectMenuLink({ project, showBrand = false, accent, onClick }) {
 
 export default function DiscoveryStage({
   onOpenSection, onOpenProject, onOpenPlayground, overlayOpen, settingsControls, menu: routeMenu, focusOnEntry,
-  onOpenMenu, onMenuBack, onCloseMenu, light,
+  onNavigate, onMenuBack, onCloseMenu, light,
 }) {
   const [playgroundFound, setPlaygroundFound] = useState(false)
   const distanceTravelled = useRef(0)
@@ -81,7 +82,7 @@ export default function DiscoveryStage({
   const stage = useRef(null)
   const field = useRef(null)
   const dialog = useRef(null)
-  const indexButton = useRef(null)
+  const dockEntry = useRef(null)
   const closeButton = useRef(null)
   const pendingFocus = useRef(null)
   const pageMotion = useRef(null)
@@ -96,7 +97,7 @@ export default function DiscoveryStage({
   const paused = Boolean(overlayOpen || routeMenu)
 
   useLayoutEffect(() => {
-    if (focusOnEntry) indexButton.current?.focus({ preventScroll: true })
+    if (focusOnEntry) dockEntry.current?.focus({ preventScroll: true })
   }, [focusOnEntry])
 
   useLayoutEffect(() => {
@@ -200,6 +201,7 @@ export default function DiscoveryStage({
     }
     function onKeyDown(event) {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
+      if (event.target.closest?.(".discovery-dock")) return
       const delta = directions[event.key]
       if (!delta || (event.target !== document.body && !stage.current?.parentElement?.contains(event.target))) return
       event.preventDefault()
@@ -233,7 +235,7 @@ export default function DiscoveryStage({
       if (!overlayOpen) {
         pendingFocus.current = null
         if (returningToStage.current && document.activeElement === document.body) {
-          indexButton.current?.focus({ preventScroll: true })
+          dockEntry.current?.focus({ preventScroll: true })
         }
         returningToStage.current = false
       }
@@ -328,7 +330,7 @@ export default function DiscoveryStage({
   function selectArea(id) {
     if (id === "ai-lab") onOpenSection("ai-arsiv")
     else if (id === "playground") onOpenPlayground()
-    else onOpenMenu("#isler")
+    else onNavigate("#isler")
   }
 
   function openContent(event, callback) {
@@ -339,13 +341,8 @@ export default function DiscoveryStage({
 
   return (
     <main ref={shell} className="discovery-shell" data-stage-paused={paused ? "" : undefined} onPointerDownCapture={stopCoast} aria-label="Melih Şentürk portfolyosu" inert={overlayOpen ? "" : undefined}>
-      <header className="discovery-top">
-        <button ref={indexButton} type="button" className="discovery-index" aria-haspopup="dialog"
-          aria-controls="discovery-menu" onClick={() => onOpenMenu("#dizin")}>
-          Dizin <i aria-hidden="true" />
-        </button>
-        <ArchiveClock />
-      </header>
+      <DiscoveryDock entryRef={dockEntry} onNavigate={onNavigate} />
+      <header className="discovery-top"><ArchiveClock /></header>
       <div
         ref={stage}
         className="discovery-sky is-discovered"
@@ -389,7 +386,7 @@ export default function DiscoveryStage({
         </div>
       </div>
       <DiscoveryRail sections={railSections} paused={paused}
-        onSelect={id => id === "isler" ? onOpenMenu("#isler") : onOpenSection(id)} />
+        onSelect={id => id === "isler" ? onNavigate("#isler") : onOpenSection(id)} />
       <footer className="discovery-bottom">
         <div className="discovery-signature">
           <h1><PortfolioText text="Melih Şentürk" /></h1>
@@ -429,22 +426,22 @@ export default function DiscoveryStage({
               </h2>
               <nav aria-label={menuInfo?.title}>
                 {menu === "#dizin" && <>
-                  {["#isler", "#motion", "#image-direction", "#diger-isler"].map(hash => (
+                  {["#motion", "#image-direction", "#diger-isler"].map(hash => (
                     <MenuLink key={hash} label={discoveryMenus.get(hash).title} menuTarget={hash}
-                      accent={discoveryMenus.get(hash).accentColor} onClick={() => onOpenMenu(hash)} />
+                      accent={discoveryMenus.get(hash).accentColor} onClick={() => onNavigate(hash)} />
                   ))}
                   <MenuLink label={<PortfolioText text="Little Melih" />} accent={categoryColors.playground} onClick={event => openContent(event, onOpenPlayground)} />
-                  {sidebarSections.filter(({ id }) => id !== "isler").map(({ id, label, accentColor }) => (
+                  {sidebarSections.filter(({ id }) => !["isler", "ai-arsiv", "iletisim"].includes(id)).map(({ id, label, accentColor }) => (
                     <MenuLink key={id} label={label} accent={accentColor} onClick={event => openContent(event, () => onOpenSection(id))} />
                   ))}
                 </>}
                 {menu === "#isler" && (
                   <MenuLink label={discoveryMenus.get("#markalar").title} menuTarget="#markalar"
-                    onClick={() => onOpenMenu("#markalar")} />
+                    onClick={() => onNavigate("#markalar")} />
                 )}
                 {menu === "#markalar" && brands.map(brand => (
                   <MenuLink key={brand.id} label={brand.name} accent={brand.accentColor}
-                    menuTarget={`#marka/${brand.id}`} onClick={() => onOpenMenu(`#marka/${brand.id}`)} />
+                    menuTarget={`#marka/${brand.id}`} onClick={() => onNavigate(`#marka/${brand.id}`)} />
                 ))}
                 {menuInfo?.brand?.projects.map(project => (
                   <ProjectMenuLink key={project.id} project={project} accent={menuInfo.accentColor}
