@@ -3,12 +3,10 @@ import SurpriseMe from "./SurpriseMe"
 import { categories, categoryColors } from "../data/categories"
 import EdgeGlow from "./EdgeGlow"
 import { projects } from "../data/projects"
+import { brands, discoveryMenus, otherProjects } from "../data/discoveryMenus"
 import { sidebarSections } from "../data/sidebarSections"
 import "../styles/discovery.css"
 
-const menuTitles = { index: "Dizin", "selected-works": "İşler", motion: "Motion", "image-direction": "Image Direction" }
-const campaignProjects = projects.filter(project => project.gallery?.items.length)
-const otherProjects = projects.filter(project => !project.gallery?.items.length)
 const filmProjects = projects.filter(project => project.gallery?.items.some(item => item.type === "film"))
 const visualProjects = projects.filter(project => project.gallery?.items.some(item => item.type === "image"))
 const directions = {
@@ -39,47 +37,32 @@ function ArchiveClock() {
   )
 }
 
-function MenuLink({ label, detail, accent, onClick }) {
+function MenuLink({ label, detail, accent, menuTarget, onClick }) {
   return (
-    <button type="button" className="discovery-menu-link" style={{ "--link-accent": accent }} onClick={onClick}>
+    <button type="button" className="discovery-menu-link" data-menu-target={menuTarget}
+      style={{ "--link-accent": accent }} onClick={onClick}>
       <span>{label}{detail && <small>{detail}</small>}</span>
-      <span className="discovery-link-arrow" aria-hidden="true">↗</span>
+      <span className="discovery-link-arrow" aria-hidden="true">{menuTarget ? "→" : "↗"}</span>
     </button>
   )
 }
 
-function WorksMenu({ onSelect }) {
-  return (
-    <>
-      {campaignProjects.map(project => (
-        <MenuLink key={project.id} label={project.title} detail={project.campaignTitle}
-          onClick={event => onSelect(event, project)} />
-      ))}
-      {otherProjects.length > 0 && (
-        <details className="discovery-other-works">
-          <summary>Diğer işler</summary>
-          {otherProjects.map(project => (
-            <button type="button" key={project.id} onClick={event => onSelect(event, project)}>
-              {project.title}
-            </button>
-          ))}
-        </details>
-      )}
-    </>
-  )
-}
-
 export default function DiscoveryStage({
-  onOpenSection, onOpenProject, onOpenPlayground, overlayOpen, soundControl, onMenuChange, light,
+  onOpenSection, onOpenProject, onOpenPlayground, overlayOpen, soundControl, menu,
+  onOpenMenu, onMenuBack, onCloseMenu, light,
 }) {
   const [discovered, setDiscovered] = useState(false)
-  const [menu, setMenu] = useState(null)
+  const menuInfo = discoveryMenus.get(menu)
+  const workList = Boolean(menuInfo?.brand) || menu === "#isler" || menu === "#diger-isler"
   const shell = useRef(null)
   const stage = useRef(null)
   const field = useRef(null)
   const dialog = useRef(null)
+  const indexButton = useRef(null)
   const closeButton = useRef(null)
   const pendingFocus = useRef(null)
+  const lastMenu = useRef(null)
+  const returningToStage = useRef(false)
   const gesture = useRef(null)
   const suppressClick = useRef(false)
   const found = useRef(false)
@@ -89,7 +72,6 @@ export default function DiscoveryStage({
   const coastFrame = useRef(0)
   const paused = Boolean(overlayOpen || menu)
   const visibleMenu = overlayOpen ? null : menu
-  useEffect(() => { onMenuChange?.(visibleMenu) }, [visibleMenu, onMenuChange])
 
   useLayoutEffect(() => {
     // Read the hit boxes together, then write opacity. The beam and dragging
@@ -195,20 +177,36 @@ export default function DiscoveryStage({
   useLayoutEffect(() => {
     stopCoast()
     const sheet = dialog.current
+    if (menu || overlayOpen) returningToStage.current = true
     if (!menu || overlayOpen) {
       if (sheet.open) sheet.close()
+      if (!overlayOpen) {
+        lastMenu.current = null
+        pendingFocus.current = null
+        if (returningToStage.current && document.activeElement === document.body) {
+          indexButton.current?.focus({ preventScroll: true })
+        }
+        returningToStage.current = false
+      }
       return
     }
     if (!sheet.open) sheet.showModal()
-    if (pendingFocus.current?.isConnected) {
-      pendingFocus.current.focus({ preventScroll: true })
-      pendingFocus.current = null
+    const previousMenu = lastMenu.current
+    const returnLink = discoveryMenus.get(previousMenu)?.parent === menu
+      ? sheet.querySelector(`[data-menu-target="${previousMenu}"]`)
+      : null
+    const focusTarget = pendingFocus.current?.isConnected ? pendingFocus.current : returnLink
+    if (focusTarget) {
+      focusTarget.focus({ preventScroll: true })
+      focusTarget.scrollIntoView({ block: "nearest" })
     } else {
-      const initialFocus = menu === "selected-works" ? sheet.querySelector("h2") : closeButton.current
+      const initialFocus = workList ? sheet.querySelector("h2") : closeButton.current
       initialFocus?.focus({ preventScroll: true })
       sheet.querySelector(".discovery-sheet").scrollTop = 0
     }
-  }, [menu, overlayOpen, stopCoast])
+    pendingFocus.current = null
+    lastMenu.current = menu
+  }, [menu, workList, overlayOpen, stopCoast])
 
   function onPointerDown(event) {
     if (paused || !event.isPrimary || event.button !== 0 || gesture.current) return
@@ -271,7 +269,7 @@ export default function DiscoveryStage({
     if (id === "about") onOpenSection("hakkimda")
     else if (id === "ai-lab") onOpenSection("ai-arsiv")
     else if (id === "playground") onOpenPlayground()
-    else setMenu(id)
+    else onOpenMenu(id === "selected-works" ? "#isler" : `#${id}`)
   }
 
   function openContent(event, callback) {
@@ -325,7 +323,7 @@ export default function DiscoveryStage({
         </div>
       </div>
       <header className="discovery-top">
-        <button type="button" className="discovery-index" aria-haspopup="dialog" onClick={() => setMenu("index")}>
+        <button ref={indexButton} type="button" className="discovery-index" aria-haspopup="dialog" onClick={() => onOpenMenu("#dizin")}>
           Dizin <i aria-hidden="true" />
         </button>
         {discovered && <ArchiveClock />}
@@ -338,7 +336,7 @@ export default function DiscoveryStage({
               type="button"
               data-accent={accentColor}
               style={{ "--area-accent": accentColor }}
-              onClick={() => id === "isler" ? setMenu("selected-works") : onOpenSection(id)}
+              onClick={() => id === "isler" ? onOpenMenu("#isler") : onOpenSection(id)}
             >
               {label}
             </button>
@@ -359,44 +357,58 @@ export default function DiscoveryStage({
       <dialog
         ref={dialog}
         className="discovery-dialog"
-        style={{ "--menu-accent": categoryColors[menu] }}
+        style={{ "--menu-accent": menuInfo?.accentColor }}
         aria-labelledby="discovery-menu-title"
-        onCancel={event => { event.preventDefault(); setMenu(null) }}
-        onClick={event => { if (event.target === event.currentTarget) setMenu(null) }}
+        onCancel={event => { event.preventDefault(); onCloseMenu() }}
+        onClick={event => { if (event.target === event.currentTarget) onCloseMenu() }}
         onKeyDown={event => { if (event.key.toLowerCase() === "r") event.stopPropagation() }}
       >
-        <div className={menu === "selected-works" ? "discovery-sheet discovery-works" : "discovery-sheet"}>
+        <div className={workList ? "discovery-sheet discovery-works" : "discovery-sheet"}>
           <div className="discovery-sheet-top">
-            {menu === "index" ? <span>Melih Şentürk</span> : (
-              <button type="button" className="discovery-back" onClick={() => setMenu("index")}>← Dizin</button>
+            {menuInfo?.parent ? (
+              <button type="button" className="discovery-back" onClick={() => onMenuBack(menuInfo.parent)}>
+                ← {menuInfo.brand ? "Markalar" : discoveryMenus.get(menuInfo.parent).title}
+              </button>
+            ) : (
+              <span>Melih Şentürk</span>
             )}
-            <button ref={closeButton} type="button" className="discovery-close" aria-label="Paneli kapat" onClick={() => setMenu(null)}>×</button>
+            <button ref={closeButton} type="button" className="discovery-close" aria-label="Paneli kapat" onClick={onCloseMenu}>×</button>
           </div>
-          <h2 id="discovery-menu-title" tabIndex={-1}>{menuTitles[menu]}</h2>
-          <nav aria-label={menuTitles[menu]}>
-            {menu === "index" && <>
-              <MenuLink label="İşler" accent={categoryColors["selected-works"]} onClick={() => setMenu("selected-works")} />
-              <MenuLink label="Motion" accent={categoryColors.motion} onClick={() => setMenu("motion")} />
-              <MenuLink label="Image Direction" accent={categoryColors["image-direction"]} onClick={() => setMenu("image-direction")} />
+          <h2 id="discovery-menu-title" tabIndex={-1}>{menuInfo?.title}</h2>
+          <nav aria-label={menuInfo?.title}>
+            {menu === "#dizin" && <>
+              {["#isler", "#motion", "#image-direction", "#diger-isler"].map(hash => (
+                <MenuLink key={hash} label={discoveryMenus.get(hash).title} menuTarget={hash}
+                  accent={discoveryMenus.get(hash).accentColor} onClick={() => onOpenMenu(hash)} />
+              ))}
               <MenuLink label="Little Melih" accent={categoryColors.playground} onClick={event => openContent(event, onOpenPlayground)} />
               {sidebarSections.filter(({ id }) => id !== "isler").map(({ id, label, accentColor }) => (
                 <MenuLink key={id} label={label} accent={accentColor} onClick={event => openContent(event, () => onOpenSection(id))} />
               ))}
             </>}
-            {menu === "selected-works" && (
-              <WorksMenu onSelect={(event, project) => openContent(event, () => onOpenProject(project))} />
-            )}
-            {menu === "motion" && <>
+            {menu === "#isler" && brands.map(brand => (
+              <MenuLink key={brand.id} label={brand.name} accent={brand.accentColor}
+                menuTarget={`#marka/${brand.id}`} onClick={() => onOpenMenu(`#marka/${brand.id}`)} />
+            ))}
+            {menuInfo?.brand?.projects.map(project => (
+              <MenuLink key={project.id} label={project.campaignTitle ?? project.title} accent={menuInfo.accentColor}
+                onClick={event => openContent(event, () => onOpenProject(project))} />
+            ))}
+            {menu === "#diger-isler" && otherProjects.map(project => (
+              <MenuLink key={project.id} label={project.title}
+                onClick={event => openContent(event, () => onOpenProject(project))} />
+            ))}
+            {menu === "#motion" && <>
               {filmProjects.map(project => (
                 <MenuLink key={project.id} label={project.title} detail={project.campaignTitle} onClick={event => openContent(event, () => onOpenProject(project, "film"))} />
               ))}
               <MenuLink label="Little Melih" onClick={event => openContent(event, onOpenPlayground)} />
             </>}
-            {menu === "image-direction" && visualProjects.map(project => (
+            {menu === "#image-direction" && visualProjects.map(project => (
               <MenuLink key={project.id} label={project.title} detail={project.campaignTitle} onClick={event => openContent(event, () => onOpenProject(project, "visuals"))} />
             ))}
           </nav>
-          {menu === "index" && soundControl}
+          {menu === "#dizin" && soundControl}
         </div>
         <EdgeGlow active={Boolean(visibleMenu)} radius="var(--discovery-radius)" accentColor="var(--menu-accent)" />
       </dialog>

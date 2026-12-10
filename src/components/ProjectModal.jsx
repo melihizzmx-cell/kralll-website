@@ -7,21 +7,21 @@ import EdgeGlow from "./EdgeGlow"
 import CaseChapterNav from "./CaseChapterNav"
 import "../styles/project-detail.css"
 
-export default function ProjectModal({ project, initialChapter, accentColor, onClose, onNavigate, onOpenContact }) {
+export default function ProjectModal({ project, projectList = projects, initialChapter, accentColor, onClose, onNavigate, onOpenContact }) {
   if (!project) return null
   return createPortal(
-    <ProjectDialog project={project} initialChapter={initialChapter} accentColor={accentColor ?? project.accentColor}
+    <ProjectDialog project={project} projectList={projectList} initialChapter={initialChapter} accentColor={accentColor ?? project.accentColor}
       onClose={onClose} onNavigate={onNavigate} onOpenContact={onOpenContact} />,
     document.body,
   )
 }
 
-function ProjectDialog({ project, initialChapter, accentColor, onClose, onNavigate, onOpenContact }) {
+function ProjectDialog({ project, projectList, initialChapter, accentColor, onClose, onNavigate, onOpenContact }) {
   const dialogRef = useRef(null)
   const scrollRef = useRef(null)
   const closeRef = useRef(null)
-  const nextIndex = projects.findIndex((item) => item.id === project.id) + 1
-  const next = projects[nextIndex % projects.length]
+  const index = projectList.findIndex((item) => item.id === project.id)
+  const next = index >= 0 && projectList.length > 1 ? projectList[(index + 1) % projectList.length] : null
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current
@@ -96,7 +96,7 @@ function ProjectDialog({ project, initialChapter, accentColor, onClose, onNaviga
         </div>
         <div ref={scrollRef} className="pd-scroll" key={project.id}>
           <header className="pd-header">
-            {project.subtitle && <p className="pd-kicker">{project.subtitle}</p>}
+            {project.subtitle && project.subtitle !== project.campaignTitle && <p className="pd-kicker">{project.subtitle}</p>}
             <h2 id="pd-title">{project.campaignTitle ?? project.title}</h2>
             <div className="pd-meta">
               {project.brand && project.brand !== (project.campaignTitle ?? project.title) && <span>{project.brand}</span>}
@@ -117,7 +117,7 @@ function ProjectDialog({ project, initialChapter, accentColor, onClose, onNaviga
             <footer className="pd-footer">
               {next && onNavigate && (
                 <button type="button" className="pd-next" onClick={() => onNavigate(next)}>
-                  <span><small>Sıradaki proje</small><strong>{next.title}</strong></span>
+                  <span><small>Sıradaki proje</small><strong>{next.campaignTitle ?? next.title}</strong></span>
                   <ArrowUpRight aria-hidden="true" />
                 </button>
               )}

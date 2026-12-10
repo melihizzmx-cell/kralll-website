@@ -10,6 +10,7 @@ import { setAmbientEnabled } from "./lib/ambientAudio"
 import { projects } from "./data/projects"
 import { sidebarSections } from "./data/sidebarSections"
 import { categoryColors } from "./data/categories"
+import { discoveryMenus } from "./data/discoveryMenus"
 
 const projectRoutes = new Map(projects.map((project) => [`#proje/${project.id}`, project]))
 const sectionRoutes = new Map(sidebarSections.filter(({ id }) => id !== "isler")
@@ -17,11 +18,33 @@ const sectionRoutes = new Map(sidebarSections.filter(({ id }) => id !== "isler")
 const playgroundRoute = "#deney/little-melih"
 const chapterCategories = { film: "motion", visuals: "image-direction" }
 
+// Only traverse entries that this page pushed. A shared URL can be the first
+// visit, with an unrelated website immediately behind it in browser history.
+function readPage() {
+  const hash = window.location.hash
+  const saved = window.history.state?.portfolio
+  if (saved?.hash === hash && Array.isArray(saved.trail)) return saved
+  return { hash, trail: window.history.state?.fromDiscovery ? [""] : [] }
+}
+
+function replacePage(hash, trail) {
+  const page = { hash, trail }
+  window.history.replaceState({ portfolio: page }, "", window.location.pathname + window.location.search + hash)
+  return page
+}
+
+function pushPage(hash, previous) {
+  const page = { hash, trail: [...previous.trail, previous.hash] }
+  window.history.pushState({ portfolio: page }, "", hash)
+  return page
+}
+
 export default function App() {
-  const [route, setRoute] = useState(() => window.location.hash)
-  const [activeMenu, setActiveMenu] = useState(null)
+  const [page, setPage] = useState(readPage)
+  const route = page.hash
   const [soundEnabled, setSoundEnabled] = useState(false)
   const closing = useRef(null)
+  const traversal = useRef(null)
   const light = useRef({ point: null, onChange: null })
   const [projectPath, chapter] = route.split("?bolum=")
   const project = projectRoutes.get(projectPath)
@@ -29,12 +52,30 @@ export default function App() {
   const sectionId = sectionRoutes.get(route)
   const playgroundOpen = route === playgroundRoute
   const overlayOpen = Boolean(project || sectionId || playgroundOpen)
+  const originMenu = overlayOpen ? page.trail.at(-1) : null
+  const menu = discoveryMenus.has(route) ? route : discoveryMenus.has(originMenu) ? originMenu : null
+  const menuData = discoveryMenus.get(menu)
   const section = sidebarSections.find(({ id }) => id === sectionId)
   const projectAccent = project && (categoryColors[chapterCategories[initialChapter]] ?? project.accentColor)
   const overlayAccent = projectAccent ?? section?.accentColor ?? (playgroundOpen ? categoryColors.playground : undefined)
 
   useEffect(() => {
-    const sync = () => setRoute(window.location.hash)
+    const sync = () => {
+      const current = readPage()
+      const pending = traversal.current
+      traversal.current = null
+      // When a menu was opened from a shared menu URL, close the full chain
+      // at that first same-site entry and leave the preceding website intact.
+      if (pending?.destination === "" && current.hash !== "") {
+        setPage(replacePage("", []))
+      } else if (pending?.destination && current.hash !== pending.destination) {
+        // Forward can revisit a child after X replaced its original shared
+        // parent with the stage. The labelled Back still opens that parent.
+        setPage(pushPage(pending.destination, current))
+      } else {
+        setPage(current)
+      }
+    }
     window.addEventListener("popstate", sync)
     window.addEventListener("hashchange", sync)
     return () => {
@@ -43,38 +84,56 @@ export default function App() {
     }
   }, [])
 
-  // A selection from the stage creates one history entry. Moving between details
-  // replaces that entry, so Back returns to the same position in the stage.
   const navigate = useCallback((hash) => {
-    if (window.location.hash === hash) return
+    const current = readPage()
+    if (current.hash === hash || traversal.current) return
     if (overlayOpen) {
-      window.history.replaceState(window.history.state, "", hash)
+      // The next project and contact CTA share their opener's return path.
+      setPage(replacePage(hash, current.trail))
     } else {
-      window.history.pushState({ fromDiscovery: true }, "", hash)
+      setPage(pushPage(hash, current))
     }
-    setRoute(hash)
   }, [overlayOpen])
+
+  const goBack = useCallback((steps, destination) => {
+    if (traversal.current) return
+    traversal.current = { destination }
+    window.history.go(-steps)
+  }, [])
+
+  const closeDetail = useCallback(() => {
+    const { trail } = readPage()
+    if (trail.length) goBack(1)
+    else setPage(replacePage("", []))
+  }, [goBack])
+
+  function backToMenu(parent) {
+    if (traversal.current) return
+    const { trail } = readPage()
+    const index = trail.lastIndexOf(parent)
+    if (index >= 0) goBack(trail.length - index, parent)
+    else setPage(replacePage(parent, trail))
+  }
+
+  function closeMenus() {
+    if (traversal.current) return
+    const { trail } = readPage()
+    const stage = trail.lastIndexOf("")
+    if (trail.length) goBack(stage >= 0 ? trail.length - stage : trail.length, "")
+    else setPage(replacePage("", []))
+  }
 
   useEffect(() => () => {
     closing.current?.cancel()
     closing.current = null
   }, [route])
 
-  const returnToStage = useCallback(() => {
-    if (window.history.state?.fromDiscovery) {
-      window.history.back()
-    } else {
-      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search)
-      setRoute("")
-    }
-  }, [])
-
   const close = useCallback(() => {
     if (closing.current) return
     const dialog = document.querySelector("dialog[open]:not(.discovery-dialog)")
     const panel = dialog?.firstElementChild
     if (!panel?.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      returnToStage()
+      closeDetail()
       return
     }
     const hash = window.location.hash
@@ -84,9 +143,9 @@ export default function App() {
     )
     closing.current = animation
     animation.onfinish = () => {
-      if (window.location.hash === hash && dialog.open) returnToStage()
+      if (window.location.hash === hash && dialog.open) closeDetail()
     }
-  }, [returnToStage])
+  }, [closeDetail])
 
   const openProject = (item, chapter) => navigate(`#proje/${item.id}${chapter ? `?bolum=${chapter}` : ""}`)
   const openSection = (id) => navigate(`#bolum/${id}`)
@@ -105,11 +164,9 @@ export default function App() {
   }, [openPlayground, overlayOpen])
 
   useEffect(() => {
-    const label = project?.campaignTitle ?? project?.title ?? section?.label
-    document.title = label || playgroundOpen
-      ? `${label ?? "Little Melih"} · Melih Şentürk`
-      : "Melih Şentürk — Art Director & AI Creative"
-  }, [project, section, playgroundOpen])
+    const label = project?.campaignTitle ?? project?.title ?? section?.label ?? (playgroundOpen ? "Little Melih" : menuData?.title)
+    document.title = label ? `${label} · Melih Şentürk` : "Melih Şentürk — Art Director & AI Creative"
+  }, [project, section, playgroundOpen, menuData])
 
   function toggleSound() {
     setAmbientEnabled(!soundEnabled)
@@ -119,10 +176,13 @@ export default function App() {
   return (
     <>
       <AmbientAudio />
-      <Atmosphere light={light} paused={overlayOpen || Boolean(activeMenu)} accent={overlayAccent ?? categoryColors[activeMenu]} />
+      <Atmosphere light={light} paused={overlayOpen || Boolean(menu)} accent={overlayAccent ?? menuData?.accentColor} />
       <DiscoveryStage
         light={light}
-        onMenuChange={setActiveMenu}
+        menu={menu}
+        onOpenMenu={navigate}
+        onMenuBack={backToMenu}
+        onCloseMenu={closeMenus}
         onOpenProject={openProject}
         onOpenSection={openSection}
         onOpenPlayground={openPlayground}
@@ -134,7 +194,7 @@ export default function App() {
           </button>
         }
       />
-      <ProjectModal initialChapter={initialChapter} project={project ?? null} accentColor={projectAccent} onClose={close} onNavigate={openProject} onOpenContact={() => openSection("iletisim")} />
+      <ProjectModal projectList={menuData?.brand?.projects} initialChapter={initialChapter} project={project ?? null} accentColor={projectAccent} onClose={close} onNavigate={openProject} onOpenContact={() => openSection("iletisim")} />
       <SectionPanel sectionId={sectionId ?? null} onClose={close} onNavigate={openSection} />
       <PlaygroundOverlay open={playgroundOpen} accentColor={categoryColors.playground} onClose={close} />
     </>

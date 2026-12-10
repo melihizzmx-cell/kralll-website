@@ -5,6 +5,7 @@ import { milliPiyangoGallery } from "./behanceMilliPiyango"
 export const projects = [
   {
     id: "turknet",
+    brandId: "turknet",
     title: "TurkNet",
     campaignTitle: turknetGallery.title,
     subtitle: "Reklam kampanyası",
@@ -15,6 +16,7 @@ export const projects = [
   },
   {
     id: "ultrand",
+    brandId: "ultrand",
     title: "ULTRAND",
     campaignTitle: ultrandGallery.title,
     subtitle: "Marka ve lansman iletişimi",
@@ -29,6 +31,7 @@ export const projects = [
   },
   {
     id: "milli-piyango-yilbasi",
+    brandId: "milli-piyango",
     title: "Milli Piyango",
     campaignTitle: milliPiyangoGallery.title,
     subtitle: "Yılbaşı kampanyası",
@@ -39,7 +42,9 @@ export const projects = [
   },
   {
     id: "pidem",
+    brandId: "pidem",
     title: "Pidem",
+    campaignTitle: "Dijital Ürün Deneyimi",
     subtitle: "Dijital Ürün Deneyimi",
     year: "2025",
     brand: "Pidem",
