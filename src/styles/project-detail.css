@@ -181,6 +181,35 @@ dialog.pd-dialog::backdrop {
 }
 
 .pd-presentation a { cursor: zoom-in; }
+.pd-film-player { display: block; width: 100%; height: auto; border: 0; background: #08070a; }
+.pd-embedded-film { background: #100d13; }
+.pd-film-cover { position: relative; display: block; width: 100%; padding: 0; border: 0; cursor: pointer; }
+.pd-film-cover span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin: auto;
+  border: 1px solid #ffffff8a;
+  border-radius: 50%;
+  color: #fff;
+  background: #100c16c9;
+}
+.pd-film-cover:focus-visible { outline-offset: -4px; }
+.pd-presentation .pd-watch-link {
+  display: flex;
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+  gap: 5px;
+  margin-inline: auto;
+  padding-inline: 12px;
+  color: #eee8f3;
+  font-size: .875rem;
+  cursor: pointer;
+}
 
 .pd-loop { position: relative; }
 .pd-loop button {
@@ -204,6 +233,7 @@ dialog.pd-dialog::backdrop {
 }
 
 .pd-gallery-copy p { margin: 0 0 1em; }
+.pd-gallery-copy a { color: var(--pd-accent); text-underline-offset: .2em; }
 
 .pd-dialog .pd-nav {
   position: sticky;

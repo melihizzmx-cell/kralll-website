@@ -1,0 +1,41 @@
+const panels = [
+  { height: 912, alt: "Şehir manzarasına bakan çalışma masasında eski bir bilgisayar. Ekranda “Melih Şentürk – Portfolio Loading” yazıyor." },
+  { height: 912, alt: "“Merhaba. Ben Melih” başlıklı tanıtım sayfası. Portre, kısa biyografi ve iletişim bağlantıları masaüstü pencerelerine yerleştirilmiş." },
+  { height: 912, alt: "Üst üste açılmış medya oynatıcılarında portfolyonun konu başlıkları yer alıyor. Öndeki pencerede “social media” yazıyor." },
+  { height: 912, alt: "BinBin’in sosyal medya paylaşımları altı küçük pencerede. Scooter kullanan insanları sokakta ve şehir manzarası önünde görüyoruz." },
+  { height: 912, alt: "Lenovo ve Legion için hazırlanan sosyal medya görsellerinde dizüstü bilgisayarlar, oyun sahneleri ve illüstrasyonlar." },
+  { height: 912, alt: "Lenovo paylaşımlarının ardından Selpak ürünleri seyahat çantasında, mutfakta ve spor temalı bir görselde gösteriliyor." },
+  { height: 912, alt: "Selpak’ın piknik, tuvalet kâğıdı ve cep mendili paylaşımları. Sayfanın altında “Filo Kiralama” başlığı açılıyor." },
+  { height: 912, alt: "Filo kiralama paylaşımlarında kırmızı otomobil, elektrikli araç, kış lastiği ve ilk yardım çantası. Altta İş GYO başlığı var." },
+  { height: 912, alt: "İş GYO’nun bina ve konut projelerinden fotoğraflar, sosyal medya paylaşımı biçiminde yan yana dizilmiş. Altta masaüstü klasörleri var." },
+  { height: 912, alt: "“Key visuals” penceresini Fiat’ın iki yatay kampanya görseli izliyor. Mavi ve turuncu otomobiller bakım ve LPG dönüşüm ilanlarında yer alıyor." },
+  { height: 912, alt: "Sarı ve mavi Opet Mobil ve Let’s Win görseli. Altında Turkcell’in ödül ve sonsuzluk simgesi kullanılan kampanya panoları var." },
+  { height: 1231, alt: "Turkcell’in “Halı Sahaya Kadın Lazım” kampanyasında kadın futbolcular sahada. Yanında Mavi Gri ve liselilere yönelik kampanya görselleri var." },
+  { height: 1073, alt: "Oyuncak bloklardan yapılmış bir şehirde BinBin scooter kullanıcıları. Alt sırada yaz kampanyası için çizilmiş ödül afişleri yer alıyor." },
+  { height: 1073, alt: "BinBin’in Avrupa kampanyasında Pisa, Paris ve Londra simgeleri. Alt sırada üniversiteye giriş temalı renkli afişler var." },
+  { height: 1073, alt: "Koyu zeminlerde iki dizüstü bilgisayar görseli. Altlarında “Kariyerini ateşle” başlıklı Fuel Up portre afişleri sıralanıyor." },
+  { height: 1073, alt: "Fuel Up afişlerinin altında ahşap çocuk mobilyaları ve oyuncaklarla döşenmiş bir oda. Görselde “oyunun her hali” yazıyor." },
+  { height: 1073, alt: "Anneler Günü ve doğal gaz kampanyalarının altında “Richland Corn Flakes Packaging Design” başlığı, piksel kalpleriyle çerçevelenmiş." },
+  { height: 1073, alt: "Resimli bir mutfak masasında Richland’ın dört renkli kahvaltılık gevrek kutusu, bir kâse, kaşık ve süt." },
+  { height: 975, alt: "Klasör simgeleri ve üst üste açılmış masaüstü pencereleri arasında piksel harflerle “thank you.” yazan kapanış sayfası." },
+]
+
+export const portfolioProject = {
+  id: "portfolyo-24-25",
+  title: "Portfolyo 2024–2025",
+  subtitle: "Grafik tasarım seçkisi",
+  year: "2024–2025",
+  accentColor: "#B696DA",
+  gallery: {
+    title: "Portfolyo 2024–2025",
+    description: "Melih Şentürk’ün 2024–2025 döneminden sosyal medya tasarımları, kampanya görselleri ve ambalaj çalışmaları.",
+    sourceUrl: "https://www.behance.net/gallery/224498123/PORTFOLIO-24-2025",
+    items: panels.map(({ alt, height }, index) => ({
+      type: "image",
+      src: `/behance/portfolyo-24-25/${String(index + 1).padStart(2, "0")}.webp`,
+      alt,
+      width: 1400,
+      height,
+    })),
+  },
+}

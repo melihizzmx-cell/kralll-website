@@ -1,6 +1,9 @@
 import { ultrandGallery } from "./behanceUltrand"
 import { turknetGallery } from "./behanceTurknet"
 import { milliPiyangoGallery } from "./behanceMilliPiyango"
+import { binbinProject } from "./behanceBinbin"
+import { filmBrandProjects } from "./behanceFilmProjects"
+import { portfolioProject } from "./behancePortfolio"
 
 export const projects = [
   {
@@ -61,6 +64,9 @@ export const projects = [
     execution:
       "Bileşen kütüphanesi ve etkileşim dili baştan kuruldu, ekranlar arası ritim yeniden yazıldı.",
   },
+  ...filmBrandProjects,
+  binbinProject,
+  portfolioProject,
   {
     id: "ai-denemeleri",
     title: "AI Denemeleri",

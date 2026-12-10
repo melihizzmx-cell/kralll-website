@@ -7,7 +7,7 @@ import { brands, discoveryMenus, otherProjects } from "../data/discoveryMenus"
 import { sidebarSections } from "../data/sidebarSections"
 import "../styles/discovery.css"
 
-const filmProjects = projects.filter(project => project.gallery?.items.some(item => item.type === "film"))
+const filmProjects = projects.filter(project => project.gallery?.items.some(item => item.type === "film" || item.type === "embed"))
 const visualProjects = projects.filter(project => project.gallery?.items.some(item => item.type === "image"))
 const directions = {
   ArrowLeft: [-75, 0],

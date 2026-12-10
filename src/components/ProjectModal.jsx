@@ -65,7 +65,7 @@ function ProjectDialog({ project, projectList, initialChapter, accentColor, onCl
 
   function handleTab(event) {
     if (event.key !== "Tab") return
-    const controls = event.currentTarget.querySelectorAll("button:not(:disabled), video[controls], a[href]")
+    const controls = event.currentTarget.querySelectorAll("button:not(:disabled), video[controls], iframe, a[href]")
     const first = controls[0]
     const last = controls[controls.length - 1]
     if (event.shiftKey && document.activeElement === first) {
@@ -167,9 +167,43 @@ function GalleryVideo({ item }) {
   )
 }
 
+function EmbeddedFilm({ item }) {
+  const [started, setStarted] = useState(false)
+  return (
+    <div className="pd-embedded-film">
+      {started ? (
+        <iframe className="pd-film-player" src={item.src} title={item.alt} autoFocus
+          style={{ aspectRatio: `${item.width} / ${item.height}` }}
+          allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen />
+      ) : (
+        <button className="pd-film-cover" type="button" onClick={() => setStarted(true)} aria-label={`Oynat: ${item.alt}`}>
+          <img src={item.poster} alt="" width={item.width} height={item.height} loading="lazy" />
+          <span><Play size={22} aria-hidden="true" /></span>
+        </button>
+      )}
+      <a className="pd-watch-link" href={item.watchUrl} target="_blank" rel="noopener noreferrer">
+        {item.watchLabel} <ArrowUpRight size={15} aria-hidden="true" />
+      </a>
+    </div>
+  )
+}
+
+function GalleryMedia({ item, first }) {
+  if (item.type === "embed") return <EmbeddedFilm item={item} />
+  if (item.type === "image") {
+    return (
+      <a href={item.src} target="_blank" rel="noopener noreferrer">
+        <img src={item.src} alt={item.alt} width={item.width} height={item.height}
+          loading={first ? "eager" : "lazy"} decoding="async" />
+      </a>
+    )
+  }
+  return <GalleryVideo item={item} />
+}
+
 function CampaignGallery({ gallery, scrollRef }) {
   const { items } = gallery
-  const filmIndex = items.findIndex(item => item.type === "film")
+  const filmIndex = items.findIndex(item => item.type === "film" || item.type === "embed")
   const groups = filmIndex < 0 ? [
     { id: "visuals", label: "Görsel dünya", media: items },
   ] : [
@@ -184,18 +218,14 @@ function CampaignGallery({ gallery, scrollRef }) {
       <div className="pd-presentation">
         {groups.map(group => (
           <section key={group.id} id={`pd-${group.id}`} aria-label={group.label}>
-            {group.media.map(item => item.type === "image" ? (
-              <a key={item.src} href={item.src} target="_blank" rel="noopener noreferrer">
-                <img src={item.src} alt={item.alt} width={item.width} height={item.height}
-                  loading={item === items[0] ? "eager" : "lazy"} decoding="async" />
-              </a>
-            ) : <GalleryVideo key={item.src} item={item} />)}
+            {group.media.map(item => <GalleryMedia key={item.src} item={item} first={item === items[0]} />)}
           </section>
         ))}
       </div>
       <div className="pd-gallery-copy">
-        <p>{gallery.description}</p>
+        {gallery.description && <p>{gallery.description}</p>}
         {gallery.note && <p>{gallery.note}</p>}
+        {gallery.sourceUrl && <a href={gallery.sourceUrl} target="_blank" rel="noopener noreferrer">Behance’te görüntüle ↗</a>}
       </div>
     </>
   )
