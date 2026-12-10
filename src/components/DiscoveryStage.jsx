@@ -1,0 +1,342 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import SurpriseMe from "./SurpriseMe"
+import { categories } from "../data/categories"
+import EdgeGlow from "./EdgeGlow"
+import { projects } from "../data/projects"
+import { sidebarSections } from "../data/sidebarSections"
+import "../styles/discovery.css"
+
+const menuTitles = { index: "Dizin", "selected-works": "İşler", motion: "Motion", "image-direction": "Image Direction" }
+const filmProjects = projects.filter(project => project.media?.film)
+const visualProjects = projects.filter(project => project.media?.art?.length || project.media?.campaignVisuals?.length)
+const directions = {
+  ArrowLeft: [-75, 0],
+  ArrowRight: [75, 0],
+  ArrowUp: [0, -55],
+  ArrowDown: [0, 55],
+}
+const limit = (value, max) => Math.max(-max, Math.min(max, value))
+
+function ArchiveClock() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    let timer
+    function update() {
+      const current = new Date()
+      setNow(current)
+      timer = window.setTimeout(update, 60000 - current.getTime() % 60000)
+    }
+    update()
+    return () => window.clearTimeout(timer)
+  }, [])
+  return (
+    <time className="discovery-clock" dateTime={now.toISOString()}>
+      <span>{now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", hour12: false })}</span>
+      <span>{now.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" }).replaceAll(".", "-")}</span>
+    </time>
+  )
+}
+
+function MenuLink({ label, detail, onClick }) {
+  return (
+    <button type="button" className="discovery-menu-link" onClick={onClick}>
+      <span>{label}{detail && <small>{detail}</small>}</span>
+      <span className="discovery-link-arrow" aria-hidden="true">↗</span>
+    </button>
+  )
+}
+
+export default function DiscoveryStage({
+  onOpenSection, onOpenProject, onOpenPlayground, overlayOpen, soundControl, onMenuChange,
+}) {
+  const [discovered, setDiscovered] = useState(false)
+  const [menu, setMenu] = useState(null)
+  const stage = useRef(null)
+  const field = useRef(null)
+  const dialog = useRef(null)
+  const closeButton = useRef(null)
+  const pendingFocus = useRef(null)
+  const gesture = useRef(null)
+  const suppressClick = useRef(false)
+  const found = useRef(false)
+  const pan = useRef({ x: 0, y: 0 })
+  const bounds = useRef({ x: 0, y: 0 })
+  const frame = useRef(0)
+  const coastFrame = useRef(0)
+  const paused = Boolean(overlayOpen || menu)
+  const menuOpen = Boolean(menu && !overlayOpen)
+  useEffect(() => { onMenuChange?.(menuOpen) }, [menuOpen, onMenuChange])
+
+  const paint = useCallback(() => {
+    frame.current = 0
+    const { x, y } = pan.current
+    field.current.style.transform = `translate3d(${x}px, ${y}px, 0)`
+  }, [])
+
+  const stopCoast = useCallback(() => {
+    cancelAnimationFrame(coastFrame.current)
+    coastFrame.current = 0
+  }, [])
+
+  useLayoutEffect(() => {
+    const resize = () => {
+      stopCoast()
+      const { clientWidth: width, clientHeight: height } = stage.current
+      bounds.current = { x: width * (width < 660 ? 0.07 : 0.08), y: height * 0.07 }
+      pan.current.x = limit(pan.current.x, bounds.current.x)
+      pan.current.y = limit(pan.current.y, bounds.current.y)
+      paint()
+    }
+    resize()
+    const observer = new ResizeObserver(resize)
+    observer.observe(stage.current)
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)")
+    motionPreference.addEventListener("change", stopCoast)
+    document.addEventListener("visibilitychange", stopCoast)
+    return () => {
+      motionPreference.removeEventListener("change", stopCoast)
+      document.removeEventListener("visibilitychange", stopCoast)
+      stopCoast()
+      observer.disconnect()
+      cancelAnimationFrame(frame.current)
+      frame.current = 0
+    }
+  }, [paint, stopCoast])
+
+  const move = useCallback((dx, dy) => {
+    if (paused) return
+    stopCoast()
+    if (!found.current) {
+      found.current = true
+      setDiscovered(true)
+    }
+    pan.current.x = limit(pan.current.x + dx, bounds.current.x)
+    pan.current.y = limit(pan.current.y + dy, bounds.current.y)
+    if (!frame.current) frame.current = requestAnimationFrame(paint)
+  }, [paused, paint, stopCoast])
+
+  useEffect(() => {
+    if (paused) {
+      gesture.current = null
+      stage.current?.classList.remove("is-dragging")
+      return
+    }
+    function onKeyDown(event) {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
+      const delta = directions[event.key]
+      if (!delta || (event.target !== document.body && !stage.current?.parentElement?.contains(event.target))) return
+      event.preventDefault()
+      move(...delta)
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [paused, move])
+
+  useLayoutEffect(() => {
+    stopCoast()
+    const sheet = dialog.current
+    if (!menu || overlayOpen) {
+      if (sheet.open) sheet.close()
+      return
+    }
+    if (!sheet.open) sheet.showModal()
+    if (pendingFocus.current?.isConnected) {
+      pendingFocus.current.focus({ preventScroll: true })
+      pendingFocus.current = null
+    } else {
+      closeButton.current?.focus({ preventScroll: true })
+      sheet.querySelector(".discovery-sheet").scrollTop = 0
+    }
+  }, [menu, overlayOpen, stopCoast])
+
+  function onPointerDown(event) {
+    if (paused || !event.isPrimary || event.button !== 0 || gesture.current) return
+    suppressClick.current = false
+    gesture.current = {
+      id: event.pointerId, x: event.clientX, y: event.clientY, dragging: false,
+      time: event.timeStamp, vx: 0, vy: 0,
+    }
+  }
+
+  function onPointerMove(event) {
+    const active = gesture.current
+    if (paused || !active || event.pointerId !== active.id) return
+    const dx = event.clientX - active.x, dy = event.clientY - active.y
+    if (!active.dragging) {
+      if (Math.hypot(dx, dy) < 8) return
+      active.dragging = true
+      event.currentTarget.setPointerCapture(event.pointerId)
+      event.currentTarget.classList.add("is-dragging")
+    }
+    const dt = Math.max(8, event.timeStamp - active.time)
+    active.vx = dx / dt
+    active.vy = dy / dt
+    active.time = event.timeStamp
+    active.x = event.clientX
+    active.y = event.clientY
+    move(dx, dy)
+  }
+
+  function coast({ vx, vy }) {
+    const speed = Math.hypot(vx, vy)
+    if (speed < 0.5 || document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const distance = Math.min(32, speed * 28)
+    const { x, y } = pan.current
+    const dx = limit(x + vx / speed * distance, bounds.current.x) - x
+    const dy = limit(y + vy / speed * distance, bounds.current.y) - y
+    if (Math.hypot(dx, dy) < 1) return
+    const start = performance.now()
+    function tick(now) {
+      const t = Math.min(1, Math.max(0, (now - start) / 160))
+      const progress = 1 - (1 - t) ** 3
+      pan.current = { x: x + dx * progress, y: y + dy * progress }
+      paint()
+      coastFrame.current = t < 1 ? requestAnimationFrame(tick) : 0
+    }
+    coastFrame.current = requestAnimationFrame(tick)
+  }
+
+  function endGesture(event) {
+    const active = gesture.current
+    if (!active || event.pointerId !== active.id) return
+    if (active.dragging && event.type === "pointerup" && event.timeStamp - active.time < 60) coast(active)
+    suppressClick.current = active.dragging
+    gesture.current = null
+    event.currentTarget.classList.remove("is-dragging")
+  }
+
+  function selectArea(id) {
+    if (id === "about") onOpenSection("hakkimda")
+    else if (id === "ai-lab") onOpenSection("ai-arsiv")
+    else if (id === "playground") onOpenPlayground()
+    else setMenu(id)
+  }
+
+  function openContent(event, callback) {
+    pendingFocus.current = event.currentTarget
+    dialog.current.close()
+    callback()
+  }
+
+  return (
+    <main className="discovery-shell" onPointerDownCapture={stopCoast} aria-label="Melih Şentürk portfolyosu" inert={overlayOpen ? "" : undefined}>
+      <div
+        ref={stage}
+        className={`discovery-sky${discovered ? " is-discovered" : ""}`}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endGesture}
+        onPointerCancel={endGesture}
+        onLostPointerCapture={event => {
+          if (event.target === event.currentTarget) endGesture(event)
+        }}
+        onPointerLeave={event => { if (!gesture.current?.dragging) endGesture(event) }}
+        onClickCapture={event => {
+          if (suppressClick.current && event.detail !== 0) {
+            event.stopPropagation()
+            suppressClick.current = false
+          }
+        }}
+      >
+        {!discovered && (
+          <button type="button" className="discovery-prompt" onClick={() => move(0, 0)}>Tut ve sürükle</button>
+        )}
+        <div className="discovery-field" ref={field} hidden={!discovered}>
+          {categories.map(category => (
+            <button
+              key={category.id}
+              type="button"
+              className={`discovery-place discovery-place--${category.id} discovery-place--${category.size}`}
+              style={{
+                "--area-x": `${category.x}%`,
+                "--area-y": `${category.y}%`,
+                "--area-tilt": `${category.rotation / 2}deg`,
+                "--area-accent": category.accentColor,
+              }}
+              data-accent={category.accentColor}
+              onClick={() => selectArea(category.id)}
+            >
+              <span lang="en">{category.title}</span>
+              <small lang="en">{category.tagline}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+      <header className="discovery-top">
+        <button type="button" className="discovery-index" aria-haspopup="dialog" onClick={() => setMenu("index")}>
+          Dizin <i aria-hidden="true" />
+        </button>
+        {discovered && <ArchiveClock />}
+      </header>
+      {discovered && (
+        <nav className="discovery-rail" aria-label="Portfolyo bölümleri">
+          {sidebarSections.map(({ id, label, accentColor }) => (
+            <button
+              key={id}
+              type="button"
+              data-accent={accentColor}
+              style={{ "--rail-accent": accentColor }}
+              onClick={() => id === "isler" ? setMenu("selected-works") : onOpenSection(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+      )}
+      <footer className="discovery-bottom">
+        <div className="discovery-signature">
+          <h1>Melih Şentürk</h1>
+          <span lang="en">Art Director &amp; AI Creative</span>
+        </div>
+        <div className="discovery-easter-egg"><SurpriseMe onOpen={onOpenPlayground} /></div>
+        <div className="discovery-arrows">
+          <button type="button" onClick={() => move(-75, 0)} aria-label="Alanı sola taşı">←</button>
+          <button type="button" onClick={() => move(75, 0)} aria-label="Alanı sağa taşı">→</button>
+        </div>
+      </footer>
+      <dialog
+        ref={dialog}
+        className="discovery-dialog"
+        aria-labelledby="discovery-menu-title"
+        onCancel={event => { event.preventDefault(); setMenu(null) }}
+        onClick={event => { if (event.target === event.currentTarget) setMenu(null) }}
+        onKeyDown={event => { if (event.key.toLowerCase() === "r") event.stopPropagation() }}
+      >
+        <div className="discovery-sheet">
+          <div className="discovery-sheet-top">
+            {menu === "index" ? <span>Melih Şentürk</span> : (
+              <button type="button" className="discovery-back" onClick={() => setMenu("index")}>← Dizin</button>
+            )}
+            <button ref={closeButton} type="button" className="discovery-close" aria-label="Paneli kapat" onClick={() => setMenu(null)}>×</button>
+          </div>
+          <h2 id="discovery-menu-title">{menuTitles[menu]}</h2>
+          <nav aria-label={menuTitles[menu]}>
+            {menu === "index" && <>
+              <MenuLink label="İşler" onClick={() => setMenu("selected-works")} />
+              <MenuLink label="Motion" onClick={() => setMenu("motion")} />
+              <MenuLink label="Image Direction" onClick={() => setMenu("image-direction")} />
+              <MenuLink label="Little Melih" onClick={event => openContent(event, onOpenPlayground)} />
+              {sidebarSections.filter(({ id }) => id !== "isler").map(({ id, label }) => (
+                <MenuLink key={id} label={label} onClick={event => openContent(event, () => onOpenSection(id))} />
+              ))}
+            </>}
+            {menu === "selected-works" && projects.map(project => (
+              <MenuLink key={project.id} label={project.title} detail={project.subtitle} onClick={event => openContent(event, () => onOpenProject(project))} />
+            ))}
+            {menu === "motion" && <>
+              {filmProjects.map(project => (
+                <MenuLink key={project.id} label={project.title} detail="Kampanya filmi" onClick={event => openContent(event, () => onOpenProject(project, "film"))} />
+              ))}
+              <MenuLink label="Little Melih" onClick={event => openContent(event, onOpenPlayground)} />
+            </>}
+            {menu === "image-direction" && visualProjects.map(project => (
+              <MenuLink key={project.id} label={project.title} detail="Kampanya görselleri" onClick={event => openContent(event, () => onOpenProject(project, "visuals"))} />
+            ))}
+          </nav>
+          {menu === "index" && soundControl}
+        </div>
+        <EdgeGlow active={Boolean(menu) && !overlayOpen} radius="var(--discovery-radius)" accentColor="#bf8aed" />
+      </dialog>
+    </main>
+  )
+}

@@ -1,152 +1,104 @@
-import { useEffect, useRef } from "react"
-import { AnimatePresence, motion } from "framer-motion"
+import { useLayoutEffect, useRef } from "react"
+import { createPortal } from "react-dom"
 import { X } from "lucide-react"
 import { sections } from "../data/sections"
 import { sidebarSections } from "../data/sidebarSections"
-import { hexToRgb, setPanelAccentOverride } from "../context/ThemeEngine"
 import AboutPanelContent from "./AboutPanelContent"
 import ContactPanelContent from "./ContactPanelContent"
 import DailySignalContent from "./DailySignalContent"
 import EdgeGlow from "./EdgeGlow"
+import "../styles/section-detail.css"
 
-export default function SectionPanel({ sectionId, onClose, onNavigate }) {
-  const panelScrollRef = useRef(null)
-  const backdropRef = useRef(null)
-  const data = sectionId ? sections[sectionId] : null
-  const accentColor = sectionId
-    ? sidebarSections.find((s) => s.id === sectionId)?.accentColor
-    : null
+function ArchiveContent({ data }) {
+  return (
+    <>
+      <header className="section-heading">
+        <h2 tabIndex={-1} id="section-title">{data.title}</h2>
+      </header>
+      {data.body?.map((paragraph) => <p className="section-lead" key={paragraph}>{paragraph}</p>)}
+      {data.quotes && (
+        <div className="section-quotes">
+          {data.quotes.map(({ text, meta }) => (
+            <figure key={text}>
+              <blockquote>“{text}”</blockquote>
+              <figcaption>{meta}</figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
+      {data.list && (
+        <div className="section-block">
+          <ul className="section-index">
+            {data.list.map(({ title, meta }) => (
+              <li key={title}><span>{title}</span><span>{meta}</span></li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
+  )
+}
 
-  useEffect(() => {
-    if (!data) return
-    const handleKey = (e) => {
-      if (e.key === "Escape") onClose()
-    }
-    document.addEventListener("keydown", handleKey)
+function SectionDialog({ sectionId, data, onClose, onNavigate }) {
+  const dialogRef = useRef(null)
+  const scrollerRef = useRef(null)
+  const accent = sidebarSections.find(({ id }) => id === sectionId)?.accentColor
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current
+    const overflow = document.body.style.overflow
+    dialog.showModal()
     document.body.style.overflow = "hidden"
-    document.body.classList.add("modal-open")
     return () => {
-      document.removeEventListener("keydown", handleKey)
-      document.body.style.overflow = ""
-      document.body.classList.remove("modal-open")
+      dialog.close()
+      document.body.style.overflow = overflow
     }
-  }, [data, onClose])
+  }, [])
 
-  // Panel açıkken accent en yüksek öncelikli kaynak olarak kilitlenir
-  // (bkz. ThemeEngine.jsx öncelik sırası); kapanınca 400-700ms içinde
-  // sakin biçimde serbest bırakılır — imleç hâlâ bir kaynağa yakınsa
-  // resolveAndApply() doğrudan oraya yönelir, önce nötr'e sıçramaz.
-  useEffect(() => {
-    setPanelAccentOverride(data ? accentColor : null)
-    return () => setPanelAccentOverride(null)
-  }, [data, accentColor])
-
-  const [panelAccentR, panelAccentG, panelAccentB] = accentColor
-    ? hexToRgb(accentColor)
-    : []
+  useLayoutEffect(() => {
+    scrollerRef.current.scrollTop = 0
+    scrollerRef.current.querySelector("h2")?.focus({ preventScroll: true })
+  }, [sectionId])
 
   return (
-    <AnimatePresence>
-      {data && (
-        <motion.div
-          ref={backdropRef}
-          className="modal-backdrop"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          onClick={onClose}
-        >
-          <motion.div
-            ref={panelScrollRef}
-            className={`modal-panel ${sectionId === "hakkimda" ? "modal-panel--about" : ""}`}
-            role="dialog"
-            aria-modal="true"
-            aria-label={data.title}
-            initial={{ opacity: 0, y: 24, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.98 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              "--panel-accent": accentColor,
-              "--panel-accent-rgb": `${panelAccentR}, ${panelAccentG}, ${panelAccentB}`,
-            }}
-          >
-            <button
-              type="button"
-              className="modal-close"
-              onClick={onClose}
-              aria-label="Kapat"
-            >
-              <X size={18} strokeWidth={1.5} />
-            </button>
+    <dialog
+      ref={dialogRef}
+      className="section-dialog"
+      aria-labelledby="section-title"
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
+      <div className={`section-sheet section-sheet--${sectionId}`} style={{ "--section-accent": accent }}>
+        <button type="button" className="section-close" onClick={onClose} aria-label="Kapat">
+          <X size={19} strokeWidth={1.6} aria-hidden="true" />
+        </button>
+        <div ref={scrollerRef} className="section-scroll" key={sectionId}>
+          {sectionId === "hakkimda" ? (
+            <AboutPanelContent data={data} onOpenContact={onNavigate} />
+          ) : sectionId === "iletisim" ? (
+            <ContactPanelContent data={data} />
+          ) : sectionId === "notlar" ? (
+            <DailySignalContent data={data} />
+          ) : (
+            <ArchiveContent data={data} />
+          )}
+        </div>
+        <EdgeGlow active accentColor="var(--section-accent)" radius="var(--section-radius)" />
+      </div>
+    </dialog>
+  )
+}
 
-            {sectionId === "hakkimda" ? (
-              <AboutPanelContent data={data} onOpenContact={onNavigate} scrollRootRef={panelScrollRef} />
-            ) : sectionId === "iletisim" ? (
-              <ContactPanelContent data={data} />
-            ) : sectionId === "notlar" ? (
-              <DailySignalContent />
-            ) : (
-              <>
-                <span className="modal-eyebrow" lang={data.eyebrowLang}>
-                  {data.eyebrow}
-                </span>
-                <h2 className="modal-title modal-title--sm">{data.title}</h2>
-
-                {data.body?.map((paragraph, i) => (
-                  <p className="modal-body" key={i}>
-                    {paragraph}
-                  </p>
-                ))}
-
-                {data.list && (
-                  <ul className="modal-list">
-                    {data.list.map((item, i) => (
-                      <li key={i} className="modal-list__item">
-                        <span>{item.title}</span>
-                        <span className="modal-list__meta">{item.meta}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                {data.timeline && (
-                  <div className="modal-timeline">
-                    {data.timeline.map((item, i) => (
-                      <div className="modal-timeline__row" key={i}>
-                        <span className="modal-timeline__year">{item.year}</span>
-                        <span className="modal-timeline__text">{item.text}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {data.quotes && (
-                  <div className="modal-quotes">
-                    {data.quotes.map((quote, i) => (
-                      <blockquote key={i} className="modal-quote">
-                        “{quote.text}”
-                        <cite>{quote.meta}</cite>
-                      </blockquote>
-                    ))}
-                  </div>
-                )}
-              </>
-            )}
-          </motion.div>
-
-          <EdgeGlow
-            containerRef={panelScrollRef}
-            backdropRef={backdropRef}
-            accentColor={accentColor}
-            radius={2}
-            active={!!data}
-            triggerKey={sectionId}
-          />
-        </motion.div>
-      )}
-    </AnimatePresence>
+export default function SectionPanel({ sectionId, onClose, onNavigate }) {
+  const data = sections[sectionId]
+  if (!data) return null
+  return createPortal(
+    <SectionDialog sectionId={sectionId} data={data} onClose={onClose} onNavigate={onNavigate} />,
+    document.body
   )
 }

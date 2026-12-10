@@ -1,386 +1,227 @@
-import { useEffect, useRef } from "react"
-import { AnimatePresence, motion } from "framer-motion"
-import { useCaseVideoAutoplay } from "../lib/useCaseVideoAutoplay"
-import { ArrowRight, X } from "lucide-react"
+import { useLayoutEffect, useRef } from "react"
+import { createPortal } from "react-dom"
+import { ArrowUpRight, X } from "lucide-react"
 import { projects } from "../data/projects"
+import { useCaseVideoAutoplay } from "../lib/useCaseVideoAutoplay"
 import EdgeGlow from "./EdgeGlow"
 import CaseChapterNav from "./CaseChapterNav"
-import {
-  casePanelVariants,
-  reducedCasePanelVariants,
-  heroTitleVariants,
-  reducedHeroTitleVariants,
-  heroGlowVariants,
-  prefersReducedMotion,
-  ACCENT_RELEASE_DELAY_MS,
-} from "../lib/caseTransition"
-import { setThemeAccentOverride } from "../context/ThemeEngine"
+import "../styles/project-detail.css"
 
-const titleFont = {
-  serif: { fontFamily: "'Fraunces', serif", fontWeight: 500 },
-  hand: { fontFamily: "'Caveat', cursive", fontWeight: 600 },
+const chapters = [
+  { id: "overview", label: "Kampanya" },
+  { id: "idea", label: "Fikir" },
+  { id: "visuals", label: "Görsel dünya" },
+  { id: "film", label: "Film" },
+  { id: "process", label: "Üretim süreci" },
+]
+
+export default function ProjectModal({ project, initialChapter, onClose, onNavigate, onOpenContact }) {
+  if (!project) return null
+  return createPortal(
+    <ProjectDialog project={project} initialChapter={initialChapter}
+      onClose={onClose} onNavigate={onNavigate} onOpenContact={onOpenContact} />,
+    document.body,
+  )
 }
 
-export default function ProjectModal({ project, onClose, onNavigate }) {
+function ProjectDialog({ project, initialChapter, onClose, onNavigate, onOpenContact }) {
+  const dialogRef = useRef(null)
   const scrollRef = useRef(null)
+  const closeRef = useRef(null)
+  const nextIndex = projects.findIndex((item) => item.id === project.id) + 1
+  const next = projects[nextIndex % projects.length]
 
-  useEffect(() => {
-    if (!project) return
-    const handleKey = (e) => {
-      if (e.key === "Escape") onClose()
-    }
-    document.addEventListener("keydown", handleKey)
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current
+    const trigger = document.activeElement
+    const bodyOverflow = document.body.style.overflow
+    dialog.showModal()
     document.body.style.overflow = "hidden"
     document.body.classList.add("modal-open")
     return () => {
-      document.removeEventListener("keydown", handleKey)
-      document.body.style.overflow = ""
+      dialog.close()
+      document.body.style.overflow = bodyOverflow
       document.body.classList.remove("modal-open")
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true })
     }
-  }, [project, onClose])
+  }, [])
 
-  useEffect(() => {
-    scrollRef.current?.scrollTo(0, 0)
-  }, [project?.id])
-
-  // Case study açıkken (veya "Sıradaki Proje" ile geçişte) o projenin
-  // accentColor'ı ThemeEngine'de kilitli kalır. Kapandığında bağlamı kısa
-  // süre korur, ardından imleç konumuna göre normal analog davranışa
-  // (ProjectCloud üzerindeki proximity) geri bırakır.
-  useEffect(() => {
-    if (project?.accentColor) {
-      setThemeAccentOverride(project.accentColor)
+  useLayoutEffect(() => {
+    const scroll = scrollRef.current
+    closeRef.current.focus({ preventScroll: true })
+    const target = (initialChapter === "film" || initialChapter === "visuals")
+      ? scroll.querySelector(`#pd-${initialChapter}`)
+      : null
+    if (!target) {
+      scroll.scrollTop = 0
       return
     }
-    const releaseTimer = window.setTimeout(() => {
-      setThemeAccentOverride(null)
-    }, ACCENT_RELEASE_DELAY_MS)
-    return () => window.clearTimeout(releaseTimer)
-  }, [project])
 
-  const currentIndex = project ? projects.findIndex((p) => p.id === project.id) : -1
-  const nextProject = currentIndex === -1 ? null : projects[(currentIndex + 1) % projects.length]
-  const reduced = prefersReducedMotion()
+    function alignChapter() {
+      const navHeight = scroll.querySelector(".pd-nav").offsetHeight
+      scroll.scrollTop += target.getBoundingClientRect().top - scroll.getBoundingClientRect().top - navHeight - 12
+    }
+    alignChapter()
+    const initialTop = scroll.scrollTop
+    let mounted = true
+    document.fonts.ready.then(() => {
+      // Allow a late font swap to settle without undoing a visitor's scroll.
+      if (mounted && Math.abs(scroll.scrollTop - initialTop) < 2) alignChapter()
+    })
+    return () => { mounted = false }
+  }, [project.id, initialChapter])
+
+  function handleTab(event) {
+    if (event.key !== "Tab") return
+    const controls = event.currentTarget.querySelectorAll("button:not(:disabled), video[controls]")
+    const first = controls[0]
+    const last = controls[controls.length - 1]
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault()
+      last?.focus()
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault()
+      first?.focus()
+    }
+  }
 
   return (
-    <>
-      <AnimatePresence>
-        {project && (
-          <motion.div
-            ref={scrollRef}
-            className="case-backdrop"
-            role="dialog"
-            aria-modal="true"
-            aria-label={project.title}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            onClick={onClose}
-          >
-            <button type="button" className="case-close" onClick={onClose} aria-label="Kapat">
-              <X size={18} strokeWidth={1.5} />
-            </button>
-
-            <motion.div
-              key={project.id}
-              className="case-panel"
-              variants={reduced ? reducedCasePanelVariants : casePanelVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {project.caseStudy ? (
-                <FullCaseStudy
-                  project={project}
-                  font={titleFont[project.style] ?? titleFont.hand}
-                  nextProject={nextProject}
-                  onNavigate={onNavigate}
-                  reduced={reduced}
-                  scrollRootRef={scrollRef}
-                />
-              ) : (
-                <CompactCaseStudy
-                  project={project}
-                  font={titleFont[project.style] ?? titleFont.hand}
-                  reduced={reduced}
-                />
-              )}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <EdgeGlow
-        fullscreen
-        accentColor={project?.accentColor}
-        radius={0}
-        active={!!project}
-        triggerKey={project?.id}
-      />
-    </>
-  )
-}
-
-// Kategori bulutunda odaklanan proje adıyla hero başlığını görsel olarak
-// bağlayan ortak bileşen. Tüm case study türleri aynısını kullanır.
-// campaignTitle varsa (örn. gerçek bir kampanya adı) title yerine onu
-// gösterir; yoksa mevcut davranış (project.title) hiç değişmez.
-function HeroTitle({ project, font, reduced }) {
-  return (
-    <motion.h2
-      className="study-title"
-      style={font}
-      variants={reduced ? reducedHeroTitleVariants : heroTitleVariants}
-      initial="initial"
-      animate="animate"
+    <dialog
+      ref={dialogRef}
+      className="pd-dialog"
+      style={{ "--pd-project": project.accentColor }}
+      aria-labelledby="pd-title"
+      onCancel={(event) => { event.preventDefault(); onClose() }}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose() }}
+      onKeyDown={handleTab}
     >
-      {project.campaignTitle ?? project.title}
-      {!reduced && (
-        <motion.span
-          className="study-title__glow"
-          aria-hidden="true"
-          variants={heroGlowVariants}
-          initial="initial"
-          animate="animate"
-        />
-      )}
-    </motion.h2>
+      <article className="pd-frame">
+        <div className="pd-bar">
+          <span className="pd-label">Seçili işler</span>
+          <button type="button" className="pd-close" ref={closeRef} onClick={onClose} aria-label="Projeyi kapat">
+            Kapat <X size={17} aria-hidden="true" />
+          </button>
+        </div>
+        <div ref={scrollRef} className="pd-scroll" key={project.id}>
+          <header className="pd-header">
+            {project.subtitle && <p className="pd-kicker">{project.subtitle}</p>}
+            <h2 id="pd-title">{project.campaignTitle ?? project.title}</h2>
+            <div className="pd-meta">
+              {project.brand && project.brand !== project.title && <span>{project.brand}</span>}
+              {project.role && <span>{project.role}</span>}
+              {project.year && <span>{project.year}</span>}
+            </div>
+          </header>
+          {project.caseStudy ? (
+            <Campaign project={project} scrollRef={scrollRef} />
+          ) : (
+            <div className="pd-notes">
+              <CopyBlock label="Fikir" text={project.idea} feature />
+              <CopyBlock label="İçgörü" text={project.insight} />
+              <CopyBlock label="Uygulama" text={project.execution} />
+            </div>
+          )}
+          {(onNavigate || onOpenContact) && (
+            <footer className="pd-footer">
+              {next && onNavigate && (
+                <button type="button" className="pd-next" onClick={() => onNavigate(next)}>
+                  <span><small>Sıradaki proje</small><strong>{next.title}</strong></span>
+                  <ArrowUpRight aria-hidden="true" />
+                </button>
+              )}
+              {onOpenContact && (
+                <button type="button" className="pd-contact" onClick={onOpenContact}>
+                  İletişime geç <ArrowUpRight size={16} aria-hidden="true" />
+                </button>
+              )}
+            </footer>
+          )}
+        </div>
+        <EdgeGlow active radius="var(--pd-radius)" accentColor="var(--pd-glint)" />
+      </article>
+    </dialog>
   )
 }
 
-// Full ve Compact case study'nin paylaştığı masthead — marka, başlık,
-// alt satır ve meta. İkisi arasında birebir aynıydı, tekrarı kaldırmak
-// için ortak bileşene taşındı.
-function CaseHeader({ project, font, reduced }) {
+function CopyBlock({ label, text, feature = false }) {
+  if (!text) return null
   return (
-    <div className="study-header">
-      <span className="case-eyebrow">{project.brand}</span>
-      <HeroTitle project={project} font={font} reduced={reduced} />
-      {project.subtitle && <p className="case-subtitle">{project.subtitle}</p>}
-      <div className="case-meta">
-        <span>{project.year}</span>
-        <span className="case-meta-dot">·</span>
-        <span>{project.role}</span>
-      </div>
-    </div>
-  )
-}
-
-function ContentNeeded({ label, aspect }) {
-  return (
-    <div className="study-empty" style={aspect ? { aspectRatio: aspect } : undefined}>
-      {label && <span className="study-empty__label">{label}</span>}
-      <span className="study-empty__flag">content needed</span>
-    </div>
+    <section className={feature ? "pd-copy pd-copy--feature" : "pd-copy"}>
+      <h3>{label}</h3>
+      <p>{text}</p>
+    </section>
   )
 }
 
 function CaseVideo({ src, poster }) {
-  const videoRef = useCaseVideoAutoplay()
+  const autoplayRef = useCaseVideoAutoplay()
   return (
-    <div className="study-video">
-      <video
-        ref={videoRef}
-        className="study-video__el"
-        src={src}
-        poster={poster}
-        muted
-        loop
-        playsInline
-        controls
-        preload="none"
-      />
-    </div>
+    <video ref={autoplayRef} aria-label="Kampanya filmi"
+      src={src} poster={poster} controls muted playsInline loop preload="none" />
   )
 }
 
-function FullCaseStudy({ project, font, nextProject, onNavigate, reduced, scrollRootRef }) {
-  const { media } = project
-
+function Campaign({ project, scrollRef }) {
+  const { media = {} } = project
+  const hasVisuals = project.charactersText?.length || media.art?.length || media.campaignVisuals?.length
+  const visibleChapters = chapters.filter(({ id }) => (
+    (id !== "film" || media.film) && (id !== "process" || project.aiProcess) &&
+    (id !== "visuals" || hasVisuals)
+  ))
   return (
     <>
-      <div className="study-hero study-hero--media">
-        <picture>
-          <source media="(max-width: 720px)" srcSet={media.heroMobile} />
-          <img
-            className="study-hero__image"
-            src={media.heroDesktop}
-            alt={`${project.campaignTitle ?? project.title} — kampanya anahtar görseli`}
-            loading="eager"
-          />
+      {media.heroDesktop && (
+        <picture className="pd-hero">
+          {media.heroMobile && <source media="(max-width: 640px)" srcSet={media.heroMobile} width="1080" height="1350" />}
+          <img decoding="async" src={media.heroDesktop} alt={`${project.campaignTitle ?? project.title} kampanya afişi`} width="1920" height="1080" />
         </picture>
-      </div>
-
-      <CaseHeader project={project} font={font} reduced={reduced} />
-
-      <CaseChapterNav scrollRootRef={scrollRootRef} reduced={reduced} />
-
-      {/* 2. Campaign in One Sentence + My Role */}
-      <div className="study-body" id="overview">
-        <div className="case-section case-section--flush">
-          <span className="case-section__label" lang="en">
-            The Campaign
-          </span>
-          <p className="case-section__text">{project.campaignSummary}</p>
-        </div>
-
-        <div className="case-section">
-          <span className="case-section__label" lang="en">
-            My Role
-          </span>
-          <p className="case-section__text">{project.myRole}</p>
-        </div>
-
-        {/* 3. Challenge & Insight */}
-        <div className="case-section">
-          <span className="case-section__label" lang="en">
-            Challenge
-          </span>
-          <p className="case-section__text">{project.challenge}</p>
-        </div>
-
-        <div className="case-section">
-          <span className="case-section__label" lang="en">
-            Insight
-          </span>
-          <p className="case-section__text">{project.insight}</p>
-        </div>
-      </div>
-
-      {/* 4. Big Idea */}
-      <div className="study-body study-body--wide study-body--bigidea" id="idea">
-        <div className="case-section case-section--center case-section--flush">
-          <span className="case-section__label" lang="en">
-            Big Idea
-          </span>
-          <p className="case-statement">
-            <span className="case-statement__line">{project.bigIdeaStatement}</span>
-            <span className="case-statement__line case-statement__line--tagline">
-              {project.bigIdeaTagline}
-            </span>
-          </p>
-        </div>
-      </div>
-
-      {/* 5. Characters & Art Direction */}
-      <div className="study-body" id="visual-world">
-        <div className="case-section case-section--flush">
-          <span className="case-section__label" lang="en">
-            Characters &amp; Art Direction
-          </span>
-          {project.charactersText.map((paragraph, i) => (
-            <p className="case-section__text" key={i}>
-              {paragraph}
-            </p>
-          ))}
-        </div>
-      </div>
-
-      <div className="study-outputs">
-        <div className="study-outputs__grid">
-          {media.art.map((src) => (
-            <div className="study-output" key={src}>
-              <img
-                src={src}
-                alt="TurkNet luchador karakter ve art direction detayı"
-                loading="lazy"
-              />
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* 6. Campaign Visuals & Messages */}
-      <div className="study-outputs" id="activation">
-        <span className="study-outputs__label" lang="en">
-          Campaign Visuals
-        </span>
-        <div className="study-outputs__grid">
-          {media.campaignVisuals.map((src) => (
-            <div className="study-output" key={src}>
-              <img src={src} alt="TurkNet kampanya anahtar görseli" loading="lazy" />
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="study-body study-body--wide study-body--messages">
-        <div className="case-section case-section--flush">
-          <span className="case-section__label" lang="en">
-            Messages
-          </span>
-          <ol className="case-messages">
-            {project.campaignMessages.map((message, i) => (
-              <li className="case-messages__item" key={message}>
-                <span className="case-messages__index">0{i + 1}</span>
-                {message}
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
-
-      {/* 7. Film / Motion */}
-      <div className="study-outputs" id="film">
-        <span className="study-outputs__label" lang="en">
-          Film / Motion
-        </span>
-        <CaseVideo src={media.film} poster={media.filmPoster} />
-      </div>
-
-      {/* 8. Extensions + Process */}
-      <div className="study-body study-body--wide" id="credits">
-        <div className="case-section case-section--flush study-copy">
-          <span className="case-section__label" lang="en">
-            AI in the Process
-          </span>
-          <p className="case-section__text">{project.aiProcess}</p>
-        </div>
-      </div>
-
-      {/* Credits kısa ve sayfanın en altına yakın olduğu için, normal
-          rootMargin'li aktif-bölüm alanına hiç girmeden sayfanın sonuna
-          ulaşılabiliyor — bu sentinel, en alta gelindiğinde CaseChapterNav'ın
-          son bölümü (Credits) zorla aktif işaretlemesi için. */}
-      <div id="case-chapter-nav-end" aria-hidden="true" />
-
-      {nextProject && (
-        <button type="button" className="study-next" onClick={() => onNavigate?.(nextProject)}>
-          <span className="study-next__label">Sıradaki Proje</span>
-          <span className="study-next__title">
-            {nextProject.title}
-            <ArrowRight size={20} strokeWidth={1.5} />
-          </span>
-        </button>
       )}
-    </>
-  )
-}
-
-function CompactCaseStudy({ project, font, reduced }) {
-  return (
-    <>
-      <div className="study-hero">
-        <ContentNeeded label="Görsel / Video Alanı" />
-      </div>
-
-      <CaseHeader project={project} font={font} reduced={reduced} />
-
-      <div className="study-body">
-        <div className="case-section case-section--flush">
-          <span className="case-section__label">İçgörü</span>
-          <p className="case-section__text">{project.insight}</p>
-        </div>
-        <div className="case-section">
-          <span className="case-section__label">Fikir</span>
-          <p className="case-section__text">{project.idea}</p>
-        </div>
-        <div className="case-section">
-          <span className="case-section__label">Uygulama</span>
-          <p className="case-section__text">{project.execution}</p>
-        </div>
+      <CaseChapterNav chapters={visibleChapters} scrollRootRef={scrollRef} />
+      <div className="pd-campaign">
+        <section className="pd-chapter" id="pd-overview">
+          <h3>Kampanya</h3>
+          <p className="pd-lead">{project.campaignSummary}</p>
+          <CopyBlock label="Rolüm" text={project.myRole} />
+          <CopyBlock label="Problem" text={project.challenge} />
+          <CopyBlock label="İçgörü" text={project.insight} />
+        </section>
+        <section className="pd-chapter pd-idea" id="pd-idea">
+          <h3>Fikir</h3>
+          <p className="pd-statement">{project.bigIdeaTagline}</p>
+          <p>{project.bigIdeaStatement}</p>
+        </section>
+        {!!hasVisuals && (
+          <section className="pd-chapter" id="pd-visuals">
+            <h3>Görsel dünya</h3>
+            {project.charactersText?.map((text) => <p key={text}>{text}</p>)}
+            <div className="pd-gallery">
+              {media.art?.map((src) => (
+                <img key={src} decoding="async" src={src} alt={`${project.title} kampanyasının karakter tasarımı`} width="1920" height="1080" loading="lazy" />
+              ))}
+              {media.campaignVisuals?.map((src, index) => (
+                <img key={src} decoding="async" src={src} alt={`${project.title} kampanya görseli ${index + 1}`} width="1920" height="1080" loading="lazy" />
+              ))}
+            </div>
+            {project.campaignMessages?.length > 0 && (
+              <div className="pd-messages">
+                <h4>Kampanya mesajları</h4>
+                <ul>{project.campaignMessages.map((message) => <li key={message}>{message}</li>)}</ul>
+              </div>
+            )}
+          </section>
+        )}
+        {media.film && (
+          <section className="pd-chapter" id="pd-film">
+            <h3>Film</h3>
+            <CaseVideo src={media.film} poster={media.filmPoster} />
+          </section>
+        )}
+        {project.aiProcess && (
+          <section className="pd-chapter" id="pd-process">
+            <h3>Üretim süreci</h3>
+            <p>{project.aiProcess}</p>
+          </section>
+        )}
       </div>
     </>
   )

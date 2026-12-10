@@ -1,294 +1,135 @@
-import { useEffect, useRef, useState } from "react"
-import { motion } from "framer-motion"
-import { MouseProvider } from "./context/MouseContext"
-import ThemeEngine from "./context/ThemeEngine"
-import CursorGlow from "./components/CursorGlow"
-import WaveField from "./components/WaveField"
-import FiberAmbience from "./components/FiberAmbience"
-import Sidebar from "./components/Sidebar"
-import CategoryCloud from "./components/CategoryCloud"
-import ProjectCloud from "./components/ProjectCloud"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { Volume2, VolumeX } from "lucide-react"
+import Atmosphere from "./components/Atmosphere"
+import DiscoveryStage from "./components/DiscoveryStage"
 import ProjectModal from "./components/ProjectModal"
 import SectionPanel from "./components/SectionPanel"
-import IntroOverlay from "./components/IntroOverlay"
-import SurpriseMe from "./components/SurpriseMe"
 import PlaygroundOverlay from "./components/PlaygroundOverlay"
 import AmbientAudio from "./components/AmbientAudio"
+import { setAmbientEnabled } from "./lib/ambientAudio"
+import { projects } from "./data/projects"
+import { sidebarSections } from "./data/sidebarSections"
 
-const HINT_STORAGE_KEY = "kralll:hint-seen"
-const HINT_DELAY_MS = 10000
-const HINT_HOLD_MS = 3850
-
-// "R — surprise me" ipucu, yalnızca yukarıdaki fısıltı tamamen kaybolduktan
-// sonra ve oturum başına yalnızca bir kez belirir (bkz. SURPRISE_HINT_KEY,
-// sessionStorage — mevcut HINT_STORAGE_KEY'in localStorage/kalıcı
-// davranışından bilinçli olarak farklı). Sabit gecikme, iki mesajın asla
-// aynı anda görünmemesini garanti eder: HINT_DELAY_MS + HINT_HOLD_MS
-// (13850ms) her koşulda geçmiş oluyor.
-const SURPRISE_HINT_STORAGE_KEY = "kralll:surprise-hint-seen"
-const SURPRISE_HINT_DELAY_MS = 15200
-const SURPRISE_HINT_HOLD_MS = 3200
-
-function useClock() {
-  const [now, setNow] = useState(new Date())
-
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 30000)
-    return () => clearInterval(id)
-  }, [])
-
-  return now
-}
-
-function formatTime(date) {
-  return date.toLocaleTimeString("tr-TR", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  })
-}
-
-function prefersReducedMotion() {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  )
-}
-
-function formatDate(date) {
-  return date
-    .toLocaleDateString("tr-TR", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    })
-    .replaceAll(".", "-")
-}
+const projectRoutes = new Map(projects.map((project) => [`#proje/${project.id}`, project]))
+const sectionRoutes = new Map(sidebarSections.filter(({ id }) => id !== "isler")
+  .map(({ id }) => [`#bolum/${id}`, id]))
+const playgroundRoute = "#deney/little-melih"
 
 export default function App() {
-  const [selectedProject, setSelectedProject] = useState(null)
-  const [activeSection, setActiveSection] = useState("isler")
-  const [homeView, setHomeView] = useState("categories") // "categories" | "works"
-  const [hasMoved, setHasMoved] = useState(false)
-  const [hintVisible, setHintVisible] = useState(false)
-  const [surpriseHintVisible, setSurpriseHintVisible] = useState(false)
-  const [playgroundOpen, setPlaygroundOpen] = useState(false)
-  const hintTimers = useRef([])
-  const surpriseHintTimers = useRef([])
-  const avatarBtnRef = useRef(null)
-  const now = useClock()
+  const [route, setRoute] = useState(() => window.location.hash)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [soundEnabled, setSoundEnabled] = useState(false)
+  const closing = useRef(null)
+  const [projectPath, chapter] = route.split("?bolum=")
+  const project = projectRoutes.get(projectPath)
+  const initialChapter = chapter === "film" || chapter === "visuals" ? chapter : undefined
+  const sectionId = sectionRoutes.get(route)
+  const playgroundOpen = route === playgroundRoute
+  const overlayOpen = Boolean(project || sectionId || playgroundOpen)
 
   useEffect(() => {
-    const reveal = () => setHasMoved(true)
-    window.addEventListener("pointermove", reveal, { once: true })
-    window.addEventListener("touchstart", reveal, { once: true })
+    const sync = () => setRoute(window.location.hash)
+    window.addEventListener("popstate", sync)
+    window.addEventListener("hashchange", sync)
     return () => {
-      window.removeEventListener("pointermove", reveal)
-      window.removeEventListener("touchstart", reveal)
+      window.removeEventListener("popstate", sync)
+      window.removeEventListener("hashchange", sync)
     }
   }, [])
 
-  useEffect(() => {
-    if (typeof window === "undefined") return
-    if (window.localStorage.getItem(HINT_STORAGE_KEY)) return
-
-    const showTimer = setTimeout(() => {
-      setHintVisible(true)
-      window.localStorage.setItem(HINT_STORAGE_KEY, "1")
-      const hideTimer = setTimeout(() => setHintVisible(false), HINT_HOLD_MS)
-      hintTimers.current.push(hideTimer)
-    }, HINT_DELAY_MS)
-    hintTimers.current.push(showTimer)
-
-    return () => {
-      hintTimers.current.forEach(clearTimeout)
-      hintTimers.current = []
-    }
-  }, [])
-
-  useEffect(() => {
-    if (typeof window === "undefined") return
-    if (window.sessionStorage.getItem(SURPRISE_HINT_STORAGE_KEY)) return
-
-    const showTimer = setTimeout(() => {
-      setSurpriseHintVisible(true)
-      window.sessionStorage.setItem(SURPRISE_HINT_STORAGE_KEY, "1")
-      const hideTimer = setTimeout(() => setSurpriseHintVisible(false), SURPRISE_HINT_HOLD_MS)
-      surpriseHintTimers.current.push(hideTimer)
-    }, SURPRISE_HINT_DELAY_MS)
-    surpriseHintTimers.current.push(showTimer)
-
-    return () => {
-      surpriseHintTimers.current.forEach(clearTimeout)
-      surpriseHintTimers.current = []
-    }
-  }, [])
-
-  const handleOpenPlayground = () => {
-    // ProjectModal veya SectionPanel açıkken (klavye kısayolu için asıl
-    // koruma; buton zaten bunlar açıkken backdrop'un altında kalıp
-    // tıklanamaz hâle geliyor) sessizce yok say.
-    if (selectedProject || activeSection !== "isler" || playgroundOpen) return
-    setPlaygroundOpen(true)
-  }
-
-  const handleClosePlayground = () => {
-    setPlaygroundOpen(false)
-    avatarBtnRef.current?.focus()
-  }
-
-  useEffect(() => {
-    const onKeyDown = (e) => {
-      if (e.key.toLowerCase() !== "r") return
-      if (e.metaKey || e.ctrlKey || e.altKey) return
-      const target = e.target
-      const tag = target?.tagName
-      if (tag === "INPUT" || tag === "TEXTAREA" || target?.isContentEditable) return
-      if (selectedProject || activeSection !== "isler" || playgroundOpen) return
-      e.preventDefault()
-      handleOpenPlayground()
-    }
-    window.addEventListener("keydown", onKeyDown)
-    return () => window.removeEventListener("keydown", onKeyDown)
-  }, [selectedProject, activeSection, playgroundOpen])
-
-  const handleSelectSection = (id) => {
-    setActiveSection(id)
-    if (id === "isler") setHomeView("categories")
-  }
-
-  const handleSelectCategory = (category) => {
-    if (category.id === "selected-works") {
-      setHomeView("works")
-    } else if (category.id === "about") {
-      setActiveSection("hakkimda")
-    } else if (category.id === "ai-lab") {
-      setActiveSection("ai-arsiv")
+  // A selection from the stage creates one history entry. Moving between details
+  // replaces that entry, so Back returns to the same position in the stage.
+  const navigate = useCallback((hash) => {
+    if (window.location.hash === hash) return
+    if (overlayOpen) {
+      window.history.replaceState(window.history.state, "", hash)
     } else {
-      // Motion / Image Direction / Playground: henüz gerçek içerikleri
-      // yok, mevcut SectionPanel üzerinden "Still taking shape." durumu
-      // gösteriliyor (bkz. src/data/sections.js).
-      setActiveSection(category.id)
+      window.history.pushState({ fromDiscovery: true }, "", hash)
     }
+    setRoute(hash)
+  }, [overlayOpen])
+
+  useEffect(() => () => {
+    closing.current?.cancel()
+    closing.current = null
+  }, [route])
+
+  const returnToStage = useCallback(() => {
+    if (window.history.state?.fromDiscovery) {
+      window.history.back()
+    } else {
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search)
+      setRoute("")
+    }
+  }, [])
+
+  const close = useCallback(() => {
+    if (closing.current) return
+    const dialog = document.querySelector("dialog[open]:not(.discovery-dialog)")
+    const panel = dialog?.firstElementChild
+    if (!panel?.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      returnToStage()
+      return
+    }
+    const hash = window.location.hash
+    const animation = panel.animate(
+      [{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(5px)" }],
+      { duration: 120, easing: "ease-in", fill: "forwards" },
+    )
+    closing.current = animation
+    animation.onfinish = () => {
+      if (window.location.hash === hash && dialog.open) returnToStage()
+    }
+  }, [returnToStage])
+
+  const openProject = (item, chapter) => navigate(`#proje/${item.id}${chapter ? `?bolum=${chapter}` : ""}`)
+  const openSection = (id) => navigate(`#bolum/${id}`)
+  const openPlayground = useCallback(() => navigate(playgroundRoute), [navigate])
+
+  useEffect(() => {
+    const handleShortcut = (event) => {
+      if (overlayOpen || event.defaultPrevented || event.repeat || event.key.toLowerCase() !== "r") return
+      if (event.altKey || event.ctrlKey || event.metaKey || document.querySelector("dialog[open]")) return
+      if (event.target.closest?.("input, textarea, select, [contenteditable=true]")) return
+      event.preventDefault()
+      openPlayground()
+    }
+    window.addEventListener("keydown", handleShortcut)
+    return () => window.removeEventListener("keydown", handleShortcut)
+  }, [openPlayground, overlayOpen])
+
+  useEffect(() => {
+    const label = project?.campaignTitle ?? project?.title ?? sidebarSections.find(({ id }) => id === sectionId)?.label
+    document.title = label || playgroundOpen
+      ? `${label ?? "Little Melih"} · Melih Şentürk`
+      : "Melih Şentürk — Art Director & AI Creative"
+  }, [project, sectionId, playgroundOpen])
+
+  function toggleSound() {
+    setAmbientEnabled(!soundEnabled)
+    setSoundEnabled(!soundEnabled)
   }
 
   return (
-    <MouseProvider>
-      <ThemeEngine />
+    <>
       <AmbientAudio />
-      <div className="app">
-        <div className="bg-vignette" aria-hidden="true" />
-        <WaveField />
-        <FiberAmbience paused={!!selectedProject || activeSection !== "isler" || playgroundOpen} />
-        <div className="bg-grid" aria-hidden="true" />
-        <div className="bg-noise" aria-hidden="true" />
-
-        <CursorGlow />
-
-        <Sidebar
-          activeSection={activeSection}
-          onSelectSection={handleSelectSection}
-          revealed={hasMoved}
-        />
-
-        <main className="stage">
-          <h1 className="sr-only">
-            Melih Şentürk — Art Director & AI Creative, kişisel fikir evreni
-          </h1>
-
-          {homeView === "works" && (
-            <button
-              type="button"
-              className="home-back"
-              onClick={() => setHomeView("categories")}
-            >
-              ← Kategoriler
-            </button>
-          )}
-
-          {homeView === "categories" ? (
-            <CategoryCloud onSelectCategory={handleSelectCategory} revealed={hasMoved} />
-          ) : (
-            <ProjectCloud onSelectProject={setSelectedProject} revealed={hasMoved} />
-          )}
-        </main>
-
-        <motion.header
-          className="hud hud--top"
-          aria-hidden="true"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: hasMoved ? 1 : 0 }}
-          transition={{ duration: 1.2, delay: hasMoved ? 0.2 : 0, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <span className="hud-time">{formatTime(now)}</span>
-          <span className="hud-date">{formatDate(now)}</span>
-        </motion.header>
-
-        <motion.footer
-          className="hud hud--bottom"
-          aria-hidden="true"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: hasMoved ? 1 : 0 }}
-          transition={{ duration: 1.2, delay: hasMoved ? 0.2 : 0, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <span className="identity">
-            <span className="identity-name">Melih Şentürk</span>
-            <span className="identity-role">Art Director &amp; AI Creative</span>
-          </span>
-          <span className="hud-line">
-            <span className="hud-dot" /> archive open
-          </span>
-        </motion.footer>
-
-        <motion.p
-          className="editorial-hint"
-          aria-hidden="true"
-          initial={false}
-          animate={{ opacity: hintVisible ? 1 : 0 }}
-          transition={{
-            duration: prefersReducedMotion() ? 0 : hintVisible ? 0.85 : 0.9,
-            ease: [0.16, 1, 0.3, 1],
-          }}
-        >
-          Good work takes curiosity.
-        </motion.p>
-
-        <motion.p
-          className="discovery-hint"
-          aria-hidden="true"
-          initial={false}
-          animate={{ opacity: surpriseHintVisible ? 1 : 0 }}
-          transition={{
-            duration: prefersReducedMotion() ? 0 : surpriseHintVisible ? 0.85 : 0.9,
-            ease: [0.16, 1, 0.3, 1],
-          }}
-        >
-          R — surprise me
-        </motion.p>
-
-        <motion.div
-          className="discovery-layer"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: hasMoved ? 1 : 0 }}
-          transition={{ duration: 1.2, delay: hasMoved ? 0.2 : 0, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <SurpriseMe onOpen={handleOpenPlayground} buttonRef={avatarBtnRef} />
-        </motion.div>
-
-        <ProjectModal
-          project={selectedProject}
-          onClose={() => setSelectedProject(null)}
-          onNavigate={setSelectedProject}
-        />
-        <SectionPanel
-          sectionId={activeSection === "isler" ? null : activeSection}
-          onClose={() => setActiveSection("isler")}
-          onNavigate={setActiveSection}
-        />
-        <PlaygroundOverlay open={playgroundOpen} onClose={handleClosePlayground} />
-
-        <IntroOverlay visible={!hasMoved} />
-      </div>
-    </MouseProvider>
+      <Atmosphere paused={overlayOpen || menuOpen} accent={project?.accentColor ?? sidebarSections.find(({ id }) => id === sectionId)?.accentColor} />
+      <DiscoveryStage
+        onMenuChange={setMenuOpen}
+        onOpenProject={openProject}
+        onOpenSection={openSection}
+        onOpenPlayground={openPlayground}
+        overlayOpen={overlayOpen}
+        soundControl={
+          <button className="sound-toggle" type="button" aria-pressed={soundEnabled} onClick={toggleSound}>
+            {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
+            Ortam sesi <span>{soundEnabled ? "açık" : "kapalı"}</span>
+          </button>
+        }
+      />
+      <ProjectModal initialChapter={initialChapter} project={project ?? null} onClose={close} onNavigate={openProject} onOpenContact={() => openSection("iletisim")} />
+      <SectionPanel sectionId={sectionId ?? null} onClose={close} onNavigate={openSection} />
+      <PlaygroundOverlay open={playgroundOpen} onClose={close} />
+    </>
   )
 }

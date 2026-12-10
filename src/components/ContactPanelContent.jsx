@@ -1,63 +1,56 @@
 import { useEffect, useRef, useState } from "react"
+import { ArrowUpRight, Check, Copy } from "lucide-react"
 
-// İletişim paneli de (Hakkımda gibi) generic body/contact render'ı yerine
-// kendi bileşeninde yaşıyor — gerçek e-posta/sosyal linkler ve "Copy
-// email" etkileşimi burada. İçerik src/data/sections.js -> sections.
-// iletisim üzerinden yönetiliyor, hiçbir adres/URL bu dosyada hardcode
-// edilmiyor.
 export default function ContactPanelContent({ data }) {
-  const [copied, setCopied] = useState(false)
-  const timerRef = useRef(null)
+  const [copyState, setCopyState] = useState("idle")
+  const emailRef = useRef(null)
+  const resetTimer = useRef(null)
+  useEffect(() => () => clearTimeout(resetTimer.current), [])
 
-  useEffect(() => () => clearTimeout(timerRef.current), [])
-
-  const handleCopy = async () => {
+  const copyEmail = async () => {
     try {
-      if (!navigator.clipboard?.writeText) return
       await navigator.clipboard.writeText(data.email)
-      setCopied(true)
-      clearTimeout(timerRef.current)
-      timerRef.current = setTimeout(() => setCopied(false), 1800)
+      setCopyState("copied")
+      clearTimeout(resetTimer.current)
+      resetTimer.current = setTimeout(() => setCopyState("idle"), 1800)
     } catch {
-      // Clipboard API kullanılamıyorsa (izin reddi, güvenli olmayan
-      // bağlam vb.) sessizce hiçbir şey yapmıyoruz — mailto linki ayrı
-      // bir eleman olduğu için bundan etkilenmiyor, konsola hata da
-      // yazılmıyor.
+      const selection = window.getSelection()
+      if (selection && emailRef.current) {
+        const range = document.createRange()
+        range.selectNodeContents(emailRef.current)
+        selection.removeAllRanges()
+        selection.addRange(range)
+      }
+      setCopyState("manual")
     }
   }
 
   return (
-    <div className="contact-panel">
-      <span className="modal-eyebrow">{data.eyebrow}</span>
-      <h2 className="modal-title modal-title--sm">{data.title}</h2>
-      <p className="contact-panel__description">{data.description}</p>
-
-      <div className="contact-panel__email-block">
-        <a className="contact-panel__email" href={`mailto:${data.email}`}>
-          {data.email}
-        </a>
-        <button
-          type="button"
-          className={`contact-panel__copy ${copied ? "contact-panel__copy--success" : ""}`}
-          onClick={handleCopy}
-        >
-          {copied ? data.copyLabels.success : data.copyLabels.idle}
+    <>
+      <header className="section-heading">
+        <h2 tabIndex={-1} id="section-title">{data.title}</h2>
+        <p className="section-lead">{data.description}</p>
+      </header>
+      <div className="section-email">
+        <a ref={emailRef} href={`mailto:${data.email}`}>{data.email}</a>
+        <button type="button" className="section-action" onClick={copyEmail}>
+          {copyState === "copied" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+          {copyState === "copied" ? data.copyLabels.success : data.copyLabels.idle}
         </button>
+        <span className={copyState === "manual" ? "section-copy-help" : "sr-only"} role="status">
+          {copyState === "copied" && "E-posta adresi kopyalandı."}
+          {copyState === "manual" && "Seçili e-posta adresini cihazının kopyalama komutuyla kopyalayabilirsin."}
+        </span>
       </div>
-
-      <div className="contact-panel__socials">
-        {data.socials.map((social) => (
-          <a
-            key={social.label}
-            className="contact-panel__social"
-            href={social.url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {social.label}
-          </a>
+      <ul className="section-links">
+        {data.socials.map(({ label, url }) => (
+          <li key={label}>
+            <a href={url} target="_blank" rel="noopener noreferrer">
+              {label} <ArrowUpRight size={20} aria-hidden="true" />
+            </a>
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </>
   )
 }

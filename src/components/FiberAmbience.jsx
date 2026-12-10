@@ -232,9 +232,11 @@ function dampFactor(x, y) {
 export default function FiberAmbience({ paused = false }) {
   const canvasRef = useRef(null)
   const pausedRef = useRef(paused)
+  const syncLoop = useRef(null)
 
   useEffect(() => {
     pausedRef.current = paused
+    syncLoop.current?.()
   }, [paused])
 
   useEffect(() => {
@@ -242,7 +244,9 @@ export default function FiberAmbience({ paused = false }) {
     if (!canvas) return
     const ctx = canvas.getContext("2d")
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (!ctx) return
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)")
+    let reducedMotion = motion.matches
     const isMobile = window.matchMedia("(max-width: 900px)").matches
     const cfg = isMobile ? MOBILE_CFG : DESKTOP_CFG
     const lengthTable = buildLengthTable(WAYPOINTS)
@@ -268,23 +272,20 @@ export default function FiberAmbience({ paused = false }) {
 
     const accent = { ...DEFAULT_ACCENT }
     function readAccent() {
-      const style = getComputedStyle(document.documentElement)
+      const style = getComputedStyle(canvas)
       const r = parseFloat(style.getPropertyValue("--accent-r"))
       const g = parseFloat(style.getPropertyValue("--accent-g"))
       const b = parseFloat(style.getPropertyValue("--accent-b"))
+      const changed = r !== accent.r || g !== accent.g || b !== accent.b
       if (!Number.isNaN(r)) accent.r = r
       if (!Number.isNaN(g)) accent.g = g
       if (!Number.isNaN(b)) accent.b = b
+      return changed
     }
     readAccent()
-    // reducedMotion: statik kare hiç yeniden çizilmediği için, renk
-    // değişimini (ör. bir SectionPanel kilitlenmesi/sidebar yakınlığı)
-    // yansıtabilmesi için burada açıkça yeniden çiziyoruz. Normal/paused
-    // modda draw() zaten her karede (paused'da da donmuş history'yle)
-    // çalışıp güncel accent'i okuyor, ayrı bir tetikleyiciye gerek yok.
     const accentTimer = setInterval(() => {
-      readAccent()
-      if (reducedMotion) drawStatic()
+      if (document.hidden || pausedRef.current) return
+      if (readAccent() && reducedMotion) drawStatic()
     }, 320)
 
     function clearCanvas() {
@@ -344,26 +345,12 @@ export default function FiberAmbience({ paused = false }) {
 
     let resizeTimer = null
 
-    if (reducedMotion) {
-      drawStatic()
-      const onResize = () => {
-        clearTimeout(resizeTimer)
-        resizeTimer = setTimeout(() => {
-          resize()
-          drawStatic()
-        }, 150)
-      }
-      window.addEventListener("resize", onResize)
-      return () => {
-        window.removeEventListener("resize", onResize)
-        clearInterval(accentTimer)
-        clearTimeout(resizeTimer)
-      }
-    }
-
     const onResize = () => {
       clearTimeout(resizeTimer)
-      resizeTimer = setTimeout(resize, 150)
+      resizeTimer = setTimeout(() => {
+        resize()
+        if (reducedMotion || degraded) drawStatic()
+      }, 150)
     }
     window.addEventListener("resize", onResize)
 
@@ -379,36 +366,15 @@ export default function FiberAmbience({ paused = false }) {
     let lastPushDist = 0
 
     let rafId = null
-    let startTime = null
-    let idleAccum = 0
-    let idleSince = null
+    let elapsed = 0
     let lastFrameTime = null
     let frameCount = 0
     let slowFrames = 0
     let degraded = false
 
     function draw(now) {
-      const isIdle = pausedRef.current || document.hidden
-      if (isIdle) {
-        if (idleSince === null) idleSince = now
-        // Panel/case study açıkken (sekme hâlâ görünürken) hareket duruyor
-        // ama donmuş gövdeyi güncel accent ile yeniden boyuyoruz — böylece
-        // "sabit görüntünün tonu bölüm rengine uyum sağlamaya devam etsin"
-        // gerçekleşir. Sekme tamamen gizliyken hiç çizim yapılmıyor.
-        if (!document.hidden && history.length >= 3) {
-          applyLogicalTransform()
-          clearCanvas()
-          strokePolyline(history, cfg.layers, false)
-        }
-        rafId = requestAnimationFrame(draw)
-        return
-      }
-      if (idleSince !== null) {
-        idleAccum += now - idleSince
-        idleSince = null
-        lastFrameTime = null
-      }
-      if (startTime === null) startTime = now
+      rafId = null
+      if (document.hidden || pausedRef.current || reducedMotion) return
 
       if (isMobile && !degraded && lastFrameTime !== null) {
         const delta = now - lastFrameTime
@@ -420,9 +386,9 @@ export default function FiberAmbience({ paused = false }) {
           return
         }
       }
+      if (lastFrameTime !== null) elapsed += now - lastFrameTime
       lastFrameTime = now
 
-      const elapsed = now - startTime - idleAccum
       const headDist = (elapsed / cfg.loopMs) * lengthTable.total
 
       let guard = 0
@@ -451,9 +417,24 @@ export default function FiberAmbience({ paused = false }) {
       rafId = requestAnimationFrame(draw)
     }
 
-    rafId = requestAnimationFrame(draw)
+    function updateLoop() {
+      if (rafId !== null) cancelAnimationFrame(rafId)
+      rafId = null
+      lastFrameTime = null
+      reducedMotion = motion.matches
+      if (document.hidden) return
+      if (reducedMotion || degraded) drawStatic()
+      else if (!pausedRef.current) rafId = requestAnimationFrame(draw)
+    }
+    syncLoop.current = updateLoop
+    document.addEventListener("visibilitychange", updateLoop)
+    motion.addEventListener("change", updateLoop)
+    updateLoop()
 
     return () => {
+      syncLoop.current = null
+      document.removeEventListener("visibilitychange", updateLoop)
+      motion.removeEventListener("change", updateLoop)
       if (rafId !== null) cancelAnimationFrame(rafId)
       window.removeEventListener("resize", onResize)
       clearInterval(accentTimer)

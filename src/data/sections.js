@@ -108,8 +108,8 @@ export const sections = {
       { label: "Behance", url: "https://www.behance.net/mlhsntrk" },
     ],
     copyLabels: {
-      idle: "Copy email",
-      success: "Copied.",
+      idle: "Adresi kopyala",
+      success: "Kopyalandı",
     },
   },
 }
