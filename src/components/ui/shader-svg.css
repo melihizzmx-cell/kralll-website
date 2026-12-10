@@ -1,0 +1,38 @@
+.mesh-ghost {
+  --ghost-rise: -8px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 24rem;
+  margin-inline: auto;
+  padding: 2rem;
+}
+
+.mesh-ghost--cursor {
+  --ghost-rise: -1px;
+  padding: 0;
+}
+
+.mesh-ghost > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: top center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mesh-ghost > svg { animation: mesh-ghost-float 2.8s ease-in-out infinite; }
+  .mesh-ghost__eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mesh-ghost-blink 3s ease-in-out infinite;
+  }
+}
+
+@keyframes mesh-ghost-float {
+  50% { transform: translateY(var(--ghost-rise)) scaleY(1.08); }
+}
+
+@keyframes mesh-ghost-blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(.1); }
+}

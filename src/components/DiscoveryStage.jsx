@@ -4,6 +4,7 @@ import SheetGrip from "./SheetGrip"
 import BrandMenuPage, { turknetMenu } from "./BrandMenuPage"
 import { categories, categoryColors } from "../data/categories"
 import EdgeGlow from "./EdgeGlow"
+import { GlowCard } from "./ui/spotlight-card"
 import { projects } from "../data/projects"
 import { brands, discoveryMenus, otherProjects } from "../data/discoveryMenus"
 import { sidebarSections } from "../data/sidebarSections"
@@ -93,9 +94,9 @@ export default function DiscoveryStage({
       let closestDistance = radius
       let closestAccent
       const levels = targets.map((target) => {
-        if (!point) return "0.10"
+        if (!point) return { opacity: "0.10" }
         const rect = target.getBoundingClientRect()
-        if (!rect.width || !rect.height) return "0.10"
+        if (!rect.width || !rect.height) return { opacity: "0.10" }
         const dx = Math.max(rect.left - point.x, point.x - rect.right, 0)
         const dy = Math.max(rect.top - point.y, point.y - rect.bottom, 0)
         const distance = Math.hypot(dx, dy)
@@ -104,11 +105,20 @@ export default function DiscoveryStage({
           closestAccent = target.dataset.accent
         }
         const t = Math.max(0, Math.min(1, (radius - distance) / (radius - 14)))
-        return (0.1 + 0.9 * t * t * (3 - 2 * t)).toFixed(2)
+        return {
+          opacity: (0.1 + 0.9 * t * t * (3 - 2 * t)).toFixed(2),
+          x: point.x - rect.left,
+          y: point.y - rect.top,
+        }
       })
       targets.forEach((target, index) => {
-        if (target.style.getPropertyValue("--light-opacity") !== levels[index]) {
-          target.style.setProperty("--light-opacity", levels[index])
+        const { opacity, x, y } = levels[index]
+        if (target.style.getPropertyValue("--light-opacity") !== opacity) {
+          target.style.setProperty("--light-opacity", opacity)
+        }
+        if (opacity !== "0.10" && target.classList.contains("discovery-place")) {
+          target.style.setProperty("--place-light-x", `${Math.round(x)}px`)
+          target.style.setProperty("--place-light-y", `${Math.round(y)}px`)
         }
       })
       light.current.setAccent?.(closestAccent)
@@ -364,6 +374,7 @@ export default function DiscoveryStage({
               onFocus={category.id === "playground" ? () => setPlaygroundFound(true) : undefined}
               onClick={() => selectArea(category.id)}
             >
+              <GlowCard as="span" customSize trackPointer={false} className="discovery-place-glow" />
               <span lang="en" className="discovery-place-word">{category.title}</span>
               <small lang="en">{category.tagline}</small>
             </button>

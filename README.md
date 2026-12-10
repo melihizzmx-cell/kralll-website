@@ -17,7 +17,11 @@ evreni var. React + Vite + Framer Motion ile yazıldı.
 `npm ci` ile kilitli bağımlılıkları kur. `npm run dev` sonrasında yerel sunucuda
 [`/demos/spotlight-card/`](http://localhost:5173/demos/spotlight-card/) adresini aç.
 Üç kartın üzerinde ve aralarında imleci hareket ettirerek ışığı deneyebilirsin.
-`npm run typecheck` TypeScript dosyalarını denetler. `npm run build` portfolyoyu ve demoyu üretir.
+`npm run typecheck` TypeScript dosyalarını denetler. `npm run build` portfolyoyu ve demoları üretir.
+
+Ana sayfanın fare imleci `@/components/ui/shader-svg` içinden alınan
+`MeshGradientSVG` bileşenini kullanır. Karakteri tam boy görmek için
+[`/demos/shader-svg/`](http://localhost:5173/demos/shader-svg/) adresini aç.
 
 Projenin bileşen dizini `src/components/`, portfolyonun ana stil dosyası
 `src/styles/shell.css`, Tailwind ve shadcn için stil giriş noktası `src/styles/ui.css`.
@@ -258,6 +262,6 @@ vercel --prod
   yaklaştıkça mor neon ile parlayıp büyür, alt çizgisi ve küçük oku belirir.
 - İmlecin etrafındaki mor ışık, arka plandaki grid'i de o bölgede hafifçe
   ortaya çıkarır.
-- Masaüstünde özel bir cursor (mor nokta + yumuşak glow) kullanılır; sistem
-  cursor'ı gizlenir. Dokunmatik/mobil cihazlarda normal sistem cursor'ı
-  kullanılır ve proje listesi dikey bir akışa döner.
+- Ana sahnede fareyi pastel renkli bir karakter takip eder. Panellerde ve
+  azaltılmış hareket tercihinde sistem imleci kullanılır. Dokunmatik ekranda
+  başlıkları keşfetmek için sahneyi sürükleyebilirsin.

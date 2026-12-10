@@ -1,14 +1,18 @@
-import { useEffect, useRef } from "react"
+import { lazy, Suspense, useEffect, useRef, useState } from "react"
 import WaveField from "./WaveField"
 import FiberAmbience from "./FiberAmbience"
 import "../styles/drag-light.css"
 
 const violet = "#9b4dff"
+const CursorCharacter = lazy(() => import("./ui/shader-svg")
+  .then(module => ({ default: module.MeshGradientSVG }))
+  .catch(() => ({ default: () => null })))
 
 export default function Atmosphere({ paused, accent, light }) {
   const layer = useRef(null)
   const glow = useRef(null)
-  const dot = useRef(null)
+  const cursor = useRef(null)
+  const [mouseActive, setMouseActive] = useState(false)
   const grid = useRef(null)
   const dragLight = useRef(null)
 
@@ -31,6 +35,13 @@ export default function Atmosphere({ paused, accent, light }) {
     let releaseTimer = 0
     let point = null
     let dragStart = null
+    let tracking = false
+    const mouseMode = window.matchMedia("(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)")
+    function trackMouse(active) {
+      if (active === tracking) return
+      tracking = active
+      setMouseActive(active)
+    }
     function paint() {
       frame = 0
       const dragging = Boolean(point && dragStart?.stage.hasAttribute("data-dragging"))
@@ -38,7 +49,7 @@ export default function Atmosphere({ paused, accent, light }) {
         const { x, y } = point
         const position = `translate3d(${x}px, ${y}px, 0)`
         glow.current.style.transform = position
-        dot.current.style.transform = position
+        if (tracking) cursor.current.style.transform = position
         grid.current.style.transform = position
         grid.current.style.backgroundPosition = `${-(x % 46)}px ${-(y % 46)}px`
         if (dragging) {
@@ -46,6 +57,7 @@ export default function Atmosphere({ paused, accent, light }) {
           dragLight.current.style.transform = `${position} rotate(${angle}rad)`
         }
       }
+      cursor.current.toggleAttribute("data-tracking", Boolean(tracking && point))
       surface.toggleAttribute("data-drag-lit", dragging)
       surface.toggleAttribute("data-lit", Boolean(point))
       light.current.point = point
@@ -57,6 +69,7 @@ export default function Atmosphere({ paused, accent, light }) {
     function follow(event) {
       if (!event.isPrimary) return
       clearTimeout(releaseTimer)
+      trackMouse(event.pointerType === "mouse" && mouseMode.matches)
       point = { x: event.clientX, y: event.clientY, touch: event.pointerType === "touch" }
       if (event.type === "pointerdown" && event.button === 0) {
         const stage = event.target.closest?.(".discovery-sky")
@@ -66,6 +79,8 @@ export default function Atmosphere({ paused, accent, light }) {
     }
     function reset() {
       clearTimeout(releaseTimer)
+      trackMouse(false)
+      cursor.current?.removeAttribute("data-tracking")
       dragStart = null
       point = null
       schedule()
@@ -87,6 +102,8 @@ export default function Atmosphere({ paused, accent, light }) {
     window.addEventListener("pointerup", onRelease, { passive: true })
     window.addEventListener("pointercancel", reset)
     window.addEventListener("blur", reset)
+    window.addEventListener("keydown", reset)
+    mouseMode.addEventListener("change", reset)
     document.addEventListener("mouseleave", reset)
     document.addEventListener("visibilitychange", reset)
     document.addEventListener("focusin", onFocus)
@@ -98,11 +115,15 @@ export default function Atmosphere({ paused, accent, light }) {
       light.current.onChange?.()
       surface.removeAttribute("data-lit")
       surface.removeAttribute("data-drag-lit")
+      cursor.current?.removeAttribute("data-tracking")
+      trackMouse(false)
       window.removeEventListener("pointermove", follow)
       window.removeEventListener("pointerdown", follow)
       window.removeEventListener("pointerup", onRelease)
       window.removeEventListener("pointercancel", reset)
       window.removeEventListener("blur", reset)
+      window.removeEventListener("keydown", reset)
+      mouseMode.removeEventListener("change", reset)
       document.removeEventListener("mouseleave", reset)
       document.removeEventListener("visibilitychange", reset)
       document.removeEventListener("focusin", onFocus)
@@ -110,15 +131,19 @@ export default function Atmosphere({ paused, accent, light }) {
   }, [paused, accent, light])
 
   return (
-    <div ref={layer} className="original-atmosphere" data-paused={paused || undefined} aria-hidden="true">
-      <div className="bg-vignette" />
-      <WaveField />
-      <FiberAmbience paused={paused} />
-      <div ref={grid} className="bg-grid" />
-      <div className="bg-noise" />
-      <div ref={glow} className="cursor-glow" />
-      <div ref={dragLight} className="discovery-drag-light" />
-      <div ref={dot} className="cursor-dot" />
-    </div>
+    <>
+      <div ref={layer} className="original-atmosphere" data-paused={paused || undefined} aria-hidden="true">
+        <div className="bg-vignette" />
+        <WaveField />
+        <FiberAmbience paused={paused} />
+        <div ref={grid} className="bg-grid" />
+        <div className="bg-noise" />
+        <div ref={glow} className="cursor-glow" />
+        <div ref={dragLight} className="discovery-drag-light" />
+      </div>
+      <div ref={cursor} className="discovery-cursor" aria-hidden="true">
+        {mouseActive && !paused && <Suspense fallback={null}><CursorCharacter cursor /></Suspense>}
+      </div>
+    </>
   )
 }

@@ -44,14 +44,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-@media (pointer: fine) {
-  body,
-  a,
-  button {
-    cursor: none;
-  }
-}
-
 button {
   font-family: inherit;
   color: inherit;

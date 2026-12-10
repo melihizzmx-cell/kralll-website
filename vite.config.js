@@ -13,6 +13,7 @@ export default defineConfig({
       input: {
         portfolio: fileURLToPath(new URL('./index.html', import.meta.url)),
         spotlightCard: fileURLToPath(new URL('./demos/spotlight-card/index.html', import.meta.url)),
+        shaderSvg: fileURLToPath(new URL('./demos/shader-svg/index.html', import.meta.url)),
       },
     },
   },

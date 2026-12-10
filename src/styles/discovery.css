@@ -83,10 +83,39 @@
 @media (prefers-reduced-motion: reduce) {
   .discovery-place, .discovery-rail button { transition: none; }
 }
-.discovery-place > span {
+.discovery-place > .discovery-place-word {
   display: block;
   transform: rotate(var(--area-tilt));
   transform-origin: left bottom;
+}
+.discovery-place > .discovery-place-glow {
+  --place-glow-pad: clamp(9px, 1vw, 16px);
+  --spotlight-border: 1px;
+  --spotlight-radius: 999px;
+  --spotlight-blur: 7px;
+  --spotlight-attachment: scroll;
+  --spotlight-point: calc(var(--place-light-x, 0px) + var(--place-glow-pad)) var(--place-light-y, 50%);
+  --spotlight-fill: radial-gradient(ellipse 155px 88px at var(--spotlight-point),
+    color-mix(in srgb, var(--area-accent) 14%, transparent), transparent);
+  --spotlight-edge: radial-gradient(ellipse 150px 71px at var(--spotlight-point),
+    color-mix(in srgb, var(--area-accent) 66%, white), color-mix(in srgb, var(--area-accent) 42%, transparent) 52%, transparent);
+  position: absolute;
+  inset: 0 calc(0px - var(--place-glow-pad));
+  z-index: -1;
+  pointer-events: none;
+  border-radius: var(--spotlight-radius);
+  border-color: color-mix(in srgb, var(--area-accent) 16%, transparent);
+  background-color: transparent;
+  opacity: clamp(0, (var(--light-opacity, .1) - .36) / .64, 1);
+}
+.discovery-shell .discovery-place:focus-visible { outline: none; }
+.discovery-place:focus-visible > .discovery-place-glow {
+  --spotlight-point: 50% 50%;
+  opacity: 1;
+  border-color: var(--area-accent);
+}
+@media (forced-colors: active) {
+  .discovery-shell .discovery-place:focus-visible { outline: 2px solid Highlight; }
 }
 .discovery-place--large { font-size: clamp(30px, 4.2vw, 59px); font-weight: 350; }
 .discovery-place--small { font-size: clamp(18px, 1.85vw, 30px); }
@@ -103,7 +132,7 @@
   pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .discovery-place:hover > span, .discovery-place:focus-visible > span {
+  .discovery-place:hover > .discovery-place-word, .discovery-place:focus-visible > .discovery-place-word {
     text-shadow: 0 0 18px color-mix(in srgb, var(--area-accent) 65%, transparent);
   }
   .discovery-place:hover small, .discovery-place:focus-visible small { opacity: 1; }

@@ -20,6 +20,7 @@ const sizes = {
 } as const;
 
 interface GlowCardProps {
+  as?: "div" | "span";
   children?: React.ReactNode;
   className?: string;
   glowColor?: keyof typeof colors;
@@ -27,9 +28,11 @@ interface GlowCardProps {
   width?: number | string;
   height?: number | string;
   customSize?: boolean;
+  trackPointer?: boolean;
 }
 
 export function GlowCard({
+  as: Tag = "div",
   children,
   className,
   glowColor = "blue",
@@ -37,8 +40,9 @@ export function GlowCard({
   width,
   height,
   customSize = false,
+  trackPointer = true,
 }: GlowCardProps) {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLElement | null>(null);
   const [base, spread] = colors[glowColor];
   const style = {
     width,
@@ -49,7 +53,7 @@ export function GlowCard({
 
   useEffect(() => {
     const card = ref.current;
-    if (!card) return;
+    if (!card || !trackPointer) return;
     const inlineStyle = card.style;
 
     function followPointer({ clientX, clientY }: PointerEvent) {
@@ -64,11 +68,12 @@ export function GlowCard({
       document.removeEventListener("pointerdown", followPointer);
       document.removeEventListener("pointermove", followPointer);
     };
-  }, []);
+  }, [Tag, trackPointer]);
 
   return (
-    <div
-      ref={ref}
+    <Tag
+      ref={element => { ref.current = element; }}
+      aria-hidden={children == null || undefined}
       className={cn(
         "spotlight-card relative isolate grid grid-rows-[1fr_auto] gap-4 rounded-2xl p-4 shadow-[0_1rem_2rem_-1rem_black] backdrop-blur-[5px]",
         !customSize && [sizes[size], "aspect-[3/4]"],
@@ -76,8 +81,8 @@ export function GlowCard({
       )}
       style={style}
     >
-      <div aria-hidden="true" className="spotlight-card__halo" />
+      <span aria-hidden="true" className="spotlight-card__halo" />
       {children}
-    </div>
+    </Tag>
   );
 }
