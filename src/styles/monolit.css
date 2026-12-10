@@ -1,0 +1,110 @@
+.section-sheet--ai-arsiv {
+  width: min(100%, 900px);
+}
+
+.section-sheet .monolit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3.3vw, 32px) clamp(12px, 2vw, 22px);
+  margin-top: 28px;
+}
+
+.monolit-card {
+  display: grid;
+  width: 100%;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px 16px 4px 4px;
+  background: transparent;
+  text-align: start;
+}
+
+.monolit-cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--section-line);
+  border-radius: 16px;
+  background: #141116;
+}
+
+.monolit-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.monolit-play {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #fff6;
+  border-radius: 50%;
+  background: #0d0c11cc;
+  color: #fff;
+}
+
+.monolit-play svg { fill: currentColor; }
+.monolit-caption {
+  color: #f2edf3;
+  font-size: clamp(.92rem, 2vw, 1.06rem);
+  font-weight: 470;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.monolit-card:hover .monolit-caption,
+.monolit-card:focus-visible .monolit-caption { color: var(--section-link); }
+.monolit-card:hover .monolit-cover { border-color: var(--section-link); }
+
+.section-sheet .monolit-back,
+.monolit-source a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--section-link);
+  font-size: .92rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.monolit-back { padding: 0; }
+.monolit-source a:hover, .monolit-back:hover { text-decoration: underline; }
+.monolit-player .section-heading { margin: 10px 0 20px; }
+.monolit-player .section-heading h2 { font-size: clamp(1.8rem, 4.4vw, 3.2rem); }
+.monolit-player video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(59dvh, 640px);
+  background: #080709;
+  object-fit: contain;
+}
+
+
+.monolit-source {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2px 16px;
+  padding-top: 8px;
+}
+
+.monolit-source time, .monolit-error { color: var(--section-chrome); font-size: .9rem; }
+.section-sheet .monolit-error { margin-top: 12px; }
+
+@media (max-width: 620px) {
+  .section-sheet .monolit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .monolit-cover { border-radius: 12px; }
+}

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { X } from "lucide-react"
 import { sections } from "../data/sections"
@@ -7,6 +7,7 @@ import AboutPanelContent from "./AboutPanelContent"
 import ContactPanelContent from "./ContactPanelContent"
 import DailySignalContent from "./DailySignalContent"
 import EdgeGlow from "./EdgeGlow"
+import MonolitGallery from "./MonolitGallery"
 import "../styles/section-detail.css"
 
 function ArchiveContent({ data }) {
@@ -42,6 +43,7 @@ function ArchiveContent({ data }) {
 function SectionDialog({ sectionId, data, onClose, onNavigate }) {
   const dialogRef = useRef(null)
   const scrollerRef = useRef(null)
+  const [selectedReel, setSelectedReel] = useState(null)
   const accent = sidebarSections.find(({ id }) => id === sectionId)?.accentColor
 
   useLayoutEffect(() => {
@@ -67,7 +69,8 @@ function SectionDialog({ sectionId, data, onClose, onNavigate }) {
       aria-labelledby="section-title"
       onCancel={(event) => {
         event.preventDefault()
-        onClose()
+        if (selectedReel) setSelectedReel(null)
+        else onClose()
       }}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
@@ -84,6 +87,8 @@ function SectionDialog({ sectionId, data, onClose, onNavigate }) {
             <ContactPanelContent data={data} />
           ) : sectionId === "notlar" ? (
             <DailySignalContent data={data} />
+          ) : sectionId === "ai-arsiv" ? (
+            <MonolitGallery archive={data} selected={selectedReel} onSelect={setSelectedReel} scrollRef={scrollerRef} />
           ) : (
             <ArchiveContent data={data} />
           )}
@@ -98,7 +103,7 @@ export default function SectionPanel({ sectionId, onClose, onNavigate }) {
   const data = sections[sectionId]
   if (!data) return null
   return createPortal(
-    <SectionDialog sectionId={sectionId} data={data} onClose={onClose} onNavigate={onNavigate} />,
+    <SectionDialog key={sectionId} sectionId={sectionId} data={data} onClose={onClose} onNavigate={onNavigate} />,
     document.body
   )
 }
