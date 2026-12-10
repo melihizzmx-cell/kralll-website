@@ -6,7 +6,6 @@ import ProjectModal from "./components/ProjectModal"
 import SectionPanel from "./components/SectionPanel"
 import PlaygroundOverlay from "./components/PlaygroundOverlay"
 import AmbientAudio from "./components/AmbientAudio"
-import PortfolioText from "./components/PortfolioText"
 import { useTextMotion } from "./lib/useTextMotion"
 import { setAmbientEnabled } from "./lib/ambientAudio"
 import { projects } from "./data/projects"
@@ -224,12 +223,12 @@ export default function App() {
         settingsControls={
           <div className="discovery-preferences">
             <button className="sound-toggle" type="button" aria-label="Yazı hareketi" aria-pressed={textMotion} onClick={toggleTextMotion}>
-              <Waves size={18} aria-hidden="true" /><PortfolioText text="Yazı hareketi" />
-              <span className="preference-value"><PortfolioText text={textMotion ? "açık" : "kapalı"} /></span>
+              <Waves size={18} aria-hidden="true" />Yazı hareketi
+              <span className="preference-value">{textMotion ? "açık" : "kapalı"}</span>
             </button>
             <button className="sound-toggle" type="button" aria-pressed={soundEnabled} onClick={toggleSound}>
               {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
-              <PortfolioText text="Ortam sesi" /> <span className="preference-value"><PortfolioText text={soundEnabled ? "açık" : "kapalı"} /></span>
+              Ortam sesi <span className="preference-value">{soundEnabled ? "açık" : "kapalı"}</span>
             </button>
           </div>
         }

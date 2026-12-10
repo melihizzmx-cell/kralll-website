@@ -1,7 +1,5 @@
 .discovery-shell[data-stage-paused] .discovery-sky,
 .discovery-shell[data-stage-paused] .discovery-signature,
-.discovery-shell[data-stage-paused] .discovery-top,
-.discovery-shell[data-stage-paused] .discovery-rail,
 .discovery-place[data-undiscovered] {
   --animated-text-play-state: paused;
 }

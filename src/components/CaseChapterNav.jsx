@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react"
-import PortfolioText from "./PortfolioText"
 
 export default function CaseChapterNav({ chapters, scrollRootRef }) {
   const navRef = useRef(null)
@@ -49,7 +48,7 @@ export default function CaseChapterNav({ chapters, scrollRootRef }) {
     <nav ref={navRef} className="pd-nav" aria-label="Proje bölümleri">
       {chapters.map(({ id, label }) => (
         <button key={id} type="button" aria-current={id === active ? "location" : undefined} onClick={() => jump(id)}>
-          <PortfolioText text={label} />
+          {label}
         </button>
       ))}
     </nav>

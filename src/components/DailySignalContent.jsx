@@ -20,8 +20,8 @@ export default function DailySignalContent({ data }) {
       </header>
       <article className={`section-note daily-signal daily-signal--motion-${signal.motionVariant}`} style={{ "--signal-color": signal.color }}>
         <div className="section-note-meta">
-          <time dateTime={date}><PortfolioText text={dateLabel} /></time>
-          <span lang="en"><PortfolioText text={`Daily Signal №${signal.signalNumber}`} /></span>
+          <time dateTime={date}>{dateLabel}</time>
+          <span lang="en">Daily Signal №{signal.signalNumber}</span>
         </div>
         <div className="daily-signal__divider" aria-hidden="true" />
         {(rare?.label || signal.word) && <h3 lang="en"><PortfolioText text={rare?.label ?? signal.word} /></h3>}
@@ -33,15 +33,15 @@ export default function DailySignalContent({ data }) {
           <>
             {signal.shortLine && (
               <div>
-                <p className="section-label"><PortfolioText text="Günün frekansı" /></p>
-                <p className="section-lead" lang="en"><PortfolioText text={signal.shortLine} /></p>
+                <p className="section-label">Günün frekansı</p>
+                <p className="section-lead" lang="en">{signal.shortLine}</p>
               </div>
             )}
-            {signal.song && <p className="section-song"><PortfolioText text={[signal.song.title, signal.song.artist].filter(Boolean).join(" — ")} /></p>}
+            {signal.song && <p className="section-song">{[signal.song.title, signal.song.artist].filter(Boolean).join(" — ")}</p>}
             {signal.image && <img className="section-note-media" src={signal.image} alt="" loading="lazy" />}
           </>
         )}
-        <p className="section-note-caption"><PortfolioText text="Melih’in kişisel arşivinden günlük seçki." /></p>
+        <p className="section-note-caption">Melih’in kişisel arşivinden günlük seçki.</p>
       </article>
     </>
   )

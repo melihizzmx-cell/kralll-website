@@ -49,7 +49,7 @@ export default function PlaygroundOverlay({ open, onClose, openingStyle, accentC
       <div className="film-shell">
         <header className="film-header">
           <div>
-            <p><PortfolioText text="Deneyler" /></p>
+            <p>Deneyler</p>
             <h2 id="film-dialog-title"><PortfolioText text={item.title} /></h2>
           </div>
           <button type="button" onClick={onClose} aria-label="Kapat"><X size={20} /></button>

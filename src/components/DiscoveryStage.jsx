@@ -38,8 +38,8 @@ function ArchiveClock() {
   }, [])
   return (
     <time className="discovery-clock" dateTime={now.toISOString()}>
-      <span><PortfolioText text={now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", hour12: false })} /></span>
-      <span><PortfolioText text={now.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" }).replaceAll(".", "-")} /></span>
+      <span>{now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", hour12: false })}</span>
+      <span>{now.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" }).replaceAll(".", "-")}</span>
     </time>
   )
 }
@@ -49,11 +49,20 @@ function MenuLink({ label, detail, accent, menuTarget, onClick }) {
     <button type="button" className="discovery-menu-link" data-menu-target={menuTarget}
       style={{ "--link-accent": accent }} onClick={onClick}>
       <span data-turknet-word={menuTarget === turknetMenu ? "" : undefined}>
-        <PortfolioText text={label} />
-        {detail && <small><PortfolioText text={detail} /></small>}
+        {label}
+        {detail && <small>{detail}</small>}
       </span>
       <span className="discovery-link-arrow" aria-hidden="true">{menuTarget ? "→" : "↗"}</span>
     </button>
+  )
+}
+
+function ProjectMenuLink({ project, showBrand = false, accent, onClick }) {
+  const title = project.campaignTitle ?? project.title
+  return (
+    <MenuLink label={<PortfolioText text={title} />}
+      detail={showBrand && project.brand !== title ? project.brand : undefined}
+      accent={accent} onClick={onClick} />
   )
 }
 
@@ -336,7 +345,7 @@ export default function DiscoveryStage({
       <header className="discovery-top">
         <button ref={indexButton} type="button" className="discovery-index" aria-haspopup="dialog"
           aria-controls="discovery-menu" onClick={() => onOpenMenu("#dizin")}>
-          <PortfolioText text="Dizin" /> <i aria-hidden="true" />
+          Dizin <i aria-hidden="true" />
         </button>
         {discovered && <ArchiveClock />}
       </header>
@@ -360,7 +369,7 @@ export default function DiscoveryStage({
       >
         {!discovered && (
           <button type="button" className="discovery-prompt" onClick={() => move(0, 0)}>
-            <PortfolioText text="Tut ve sürükle" />
+            Tut ve sürükle
           </button>
         )}
         <div className="discovery-field" ref={field}>
@@ -382,7 +391,7 @@ export default function DiscoveryStage({
             >
               <GlowCard as="span" customSize trackPointer={false} className="discovery-place-glow" />
               <span lang="en" className="discovery-place-word"><PortfolioText text={category.title} /></span>
-              <small lang="en"><PortfolioText text={category.tagline} /></small>
+              <small lang="en">{category.tagline}</small>
             </button>
           ))}
         </div>
@@ -394,7 +403,7 @@ export default function DiscoveryStage({
       <footer className="discovery-bottom">
         <div className="discovery-signature">
           <h1><PortfolioText text="Melih Şentürk" /></h1>
-          <span lang="en"><PortfolioText text="Art Director & AI Creative" /></span>
+          <span lang="en">Art Director &amp; AI Creative</span>
         </div>
         <div className="discovery-arrows">
           <button type="button" onClick={() => move(-75, 0)} aria-label="Alanı sola taşı">←</button>
@@ -416,13 +425,13 @@ export default function DiscoveryStage({
           <div className="discovery-sheet-top">
             {menuInfo?.parent ? (
               <button type="button" className="discovery-back" onClick={() => onMenuBack(menuInfo.parent)}>
-                ← <PortfolioText text={discoveryMenus.get(menuInfo.parent).title} />
+                ← {discoveryMenus.get(menuInfo.parent).title}
               </button>
             ) : (
-              <span><PortfolioText text="Melih Şentürk" /></span>
+              <span>Melih Şentürk</span>
             )}
             <button ref={closeButton} type="button" className="discovery-close" aria-label="Paneli kapat" onClick={onCloseMenu}>
-              <span className="discovery-close-label"><PortfolioText text="Kapat" /></span><span aria-hidden="true">×</span>
+              <span className="discovery-close-label">Kapat</span><span aria-hidden="true">×</span>
             </button>
           </div>
           <div className="discovery-scroll">
@@ -438,7 +447,7 @@ export default function DiscoveryStage({
                     <MenuLink key={hash} label={discoveryMenus.get(hash).title} menuTarget={hash}
                       accent={discoveryMenus.get(hash).accentColor} onClick={() => onOpenMenu(hash)} />
                   ))}
-                  <MenuLink label="Little Melih" accent={categoryColors.playground} onClick={event => openContent(event, onOpenPlayground)} />
+                  <MenuLink label={<PortfolioText text="Little Melih" />} accent={categoryColors.playground} onClick={event => openContent(event, onOpenPlayground)} />
                   {sidebarSections.filter(({ id }) => id !== "isler").map(({ id, label, accentColor }) => (
                     <MenuLink key={id} label={label} accent={accentColor} onClick={event => openContent(event, () => onOpenSection(id))} />
                   ))}
@@ -452,21 +461,21 @@ export default function DiscoveryStage({
                     menuTarget={`#marka/${brand.id}`} onClick={() => onOpenMenu(`#marka/${brand.id}`)} />
                 ))}
                 {menuInfo?.brand?.projects.map(project => (
-                  <MenuLink key={project.id} label={project.campaignTitle ?? project.title} accent={menuInfo.accentColor}
+                  <ProjectMenuLink key={project.id} project={project} accent={menuInfo.accentColor}
                     onClick={event => openContent(event, () => onOpenProject(project))} />
                 ))}
                 {menu === "#diger-isler" && otherProjects.map(project => (
-                  <MenuLink key={project.id} label={project.title}
+                  <ProjectMenuLink key={project.id} project={project}
                     onClick={event => openContent(event, () => onOpenProject(project))} />
                 ))}
                 {menu === "#motion" && <>
                   {filmProjects.map(project => (
-                    <MenuLink key={project.id} label={project.title} detail={project.campaignTitle} onClick={event => openContent(event, () => onOpenProject(project, "film"))} />
+                    <ProjectMenuLink key={project.id} project={project} showBrand onClick={event => openContent(event, () => onOpenProject(project, "film"))} />
                   ))}
-                  <MenuLink label="Little Melih" onClick={event => openContent(event, onOpenPlayground)} />
+                  <MenuLink label={<PortfolioText text="Little Melih" />} onClick={event => openContent(event, onOpenPlayground)} />
                 </>}
                 {menu === "#image-direction" && visualProjects.map(project => (
-                  <MenuLink key={project.id} label={project.title} detail={project.campaignTitle} onClick={event => openContent(event, () => onOpenProject(project, "visuals"))} />
+                  <ProjectMenuLink key={project.id} project={project} showBrand onClick={event => openContent(event, () => onOpenProject(project, "visuals"))} />
                 ))}
               </nav>
               {menu === "#dizin" && settingsControls}
