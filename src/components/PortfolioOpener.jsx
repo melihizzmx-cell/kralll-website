@@ -4,11 +4,19 @@ import OpeningReel from "./OpeningReel"
 import PortfolioText from "./PortfolioText"
 import "../styles/portfolio-opener.css"
 
+const prologueDuration = 2650
+
 export default function PortfolioOpener({ onEnter, textMotion }) {
   const screen = useRef(null)
   const exit = useRef(null)
   const [prologueFinished, setPrologueFinished] = useState(false)
   const showPrologue = textMotion && !prologueFinished && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+  useEffect(() => {
+    if (!showPrologue) return
+    const timer = window.setTimeout(() => setPrologueFinished(true), prologueDuration)
+    return () => window.clearTimeout(timer)
+  }, [showPrologue])
 
   useEffect(() => () => exit.current?.cancel(), [])
 
@@ -32,9 +40,7 @@ export default function PortfolioOpener({ onEnter, textMotion }) {
       </header>
       <div className="opener-strip"><OpeningReel /></div>
       {showPrologue && (
-        <div className="opener-prologue" aria-hidden="true" onAnimationEnd={event => {
-          if (event.target === event.currentTarget) setPrologueFinished(true)
-        }}>
+        <div className="opener-prologue" aria-hidden="true" style={{ animationDuration: `${prologueDuration}ms` }}>
           <NeonSignature />
         </div>
       )}

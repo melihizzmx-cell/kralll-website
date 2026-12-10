@@ -44,7 +44,7 @@
   overflow: hidden;
   pointer-events: none;
   background: radial-gradient(ellipse at 50% 50%, #17101e, #09080d 60%, #060609);
-  animation: opener-neon-dissolve 2.65s ease-in-out both;
+  animation: opener-neon-dissolve ease-in-out both;
 }
 @keyframes opener-neon-dissolve {
   0%, 74% { opacity: 1; }
