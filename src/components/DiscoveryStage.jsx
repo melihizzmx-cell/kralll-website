@@ -395,10 +395,6 @@ export default function DiscoveryStage({
           <h1><PortfolioText text="Melih Şentürk" /></h1>
           <span lang="en">Art Director &amp; AI Creative</span>
         </div>
-        <div className="discovery-arrows">
-          <button type="button" onClick={() => move(-75, 0)} aria-label="Alanı sola taşı">←</button>
-          <button type="button" onClick={() => move(75, 0)} aria-label="Alanı sağa taşı">→</button>
-        </div>
       </footer>
       <dialog
         ref={dialog}

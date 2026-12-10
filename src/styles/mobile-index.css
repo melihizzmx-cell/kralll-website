@@ -18,12 +18,7 @@
     color: #ece5f3;
   }
   .discovery-index i { width: 13px; }
-  .discovery-bottom { justify-content: flex-end; min-height: 44px; bottom: max(14px, env(safe-area-inset-bottom)); }
-  .discovery-arrows {
-    position: fixed;
-    top: max(4px, env(safe-area-inset-top));
-    right: max(var(--discovery-gutter), env(safe-area-inset-right));
-  }
+  .discovery-bottom { min-height: 44px; bottom: max(14px, env(safe-area-inset-bottom)); }
 
   .discovery-dialog {
     --discovery-radius: 26px;

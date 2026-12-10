@@ -3,16 +3,14 @@
   inset: 0;
   overflow: hidden;
   display: grid;
-  grid-template-rows: minmax(max-content, 1fr) min(39svh, 440px) minmax(max-content, .84fr);
+  align-content: center;
+  grid-template-rows: max-content min(39svh, 440px);
   padding-block: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-bottom));
   background: radial-gradient(ellipse at 50% 50%, #1c1623, #0e0c12 56%, #08070b 90%);
   color: #eee9f2;
-  cursor: grab;
-  touch-action: pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
 }
-.portfolio-opener:active { cursor: grabbing; }
 .opener-identity {
   align-self: end;
   text-align: center;
@@ -38,29 +36,16 @@
   pointer-events: none;
 }
 .opener-enter {
-  align-self: start;
-  justify-self: center;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: clamp(16px, 3.8svh, 44px);
-  min-height: 46px;
-  padding-inline: 20px;
-  border: 1px solid #68586f;
-  border-radius: 999px;
-  background: #19151e;
-  color: #eee7f4;
-  font-size: .86rem;
-  font-weight: 400;
-  letter-spacing: .025em;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
-.opener-enter svg { color: #d6badf; pointer-events: none; }
-.opener-enter:is(:hover, :focus-visible) { border-color: #b69cc5; background: #28202f; }
-@media (prefers-reduced-motion: no-preference) {
-  .opener-strip { transform: translateX(var(--opener-pull, 0px)); }
-}
+.opener-enter:focus-visible { outline-offset: -6px; }
 @media (max-height: 460px) {
   .opener-identity h1 { font-size: clamp(2rem, 11svh, 3.1rem); }
   .opener-identity { padding-bottom: 4px; }
-  .opener-enter { margin-top: 4px; }
 }

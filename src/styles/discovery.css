@@ -134,8 +134,8 @@
   pointer-events: none;
 }
 .discovery-top { top: max(16px, env(safe-area-inset-top)); justify-content: flex-end; }
-.discovery-bottom { bottom: max(18px, env(safe-area-inset-bottom)); justify-content: space-between; }
-.discovery-top button, .discovery-bottom button { pointer-events: auto; }
+.discovery-bottom { bottom: max(18px, env(safe-area-inset-bottom)); justify-content: flex-end; }
+.discovery-top button { pointer-events: auto; }
 .discovery-signature h1 {
   margin: 0;
   font-size: clamp(15px, 1.18vw, 20px);
@@ -162,18 +162,8 @@
   letter-spacing: .04em;
 }
 .discovery-index i { width: 16px; height: 6px; border-block: 1px solid currentColor; }
-.discovery-arrows { display: flex; gap: 2px; }
-.discovery-arrows button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  color: #c4b2d4;
-  font-size: 20px;
-}
 .discovery-clock, .discovery-rail { display: none; }
 .discovery-signature { text-align: right; }
-.discovery-arrows { order: -1; }
 
 @media (min-width: 900px) and (min-height: 510px) {
   .discovery-top { justify-content: space-between; }
