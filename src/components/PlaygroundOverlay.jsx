@@ -4,7 +4,7 @@ import { notifyAudibleMediaStart, notifyAudibleMediaStop } from "../lib/ambientA
 import { playgroundItems } from "../data/playground"
 import EdgeGlow from "./EdgeGlow"
 
-export default function PlaygroundOverlay({ open, onClose, accentColor }) {
+export default function PlaygroundOverlay({ open, onClose, openingStyle, accentColor }) {
   const dialogRef = useRef(null)
   const videoRef = useRef(null)
   const item = playgroundItems[0]
@@ -40,7 +40,7 @@ export default function PlaygroundOverlay({ open, onClose, accentColor }) {
     <dialog
       ref={dialogRef}
       className="film-dialog"
-      style={{ "--film-accent": accentColor }}
+      style={{ ...openingStyle, "--film-accent": accentColor }}
       aria-labelledby="film-dialog-title"
       onCancel={(event) => { event.preventDefault(); onClose() }}
       onClick={(event) => { if (event.target === dialogRef.current) onClose() }}

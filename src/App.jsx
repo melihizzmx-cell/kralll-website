@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Volume2, VolumeX } from "lucide-react"
 import Atmosphere from "./components/Atmosphere"
 import DiscoveryStage from "./components/DiscoveryStage"
@@ -27,14 +27,14 @@ function readPage() {
   return { hash, trail: window.history.state?.fromDiscovery ? [""] : [] }
 }
 
-function replacePage(hash, trail) {
-  const page = { hash, trail }
+function replacePage(hash, trail, origin) {
+  const page = { hash, trail, origin }
   window.history.replaceState({ portfolio: page }, "", window.location.pathname + window.location.search + hash)
   return page
 }
 
-function pushPage(hash, previous) {
-  const page = { hash, trail: [...previous.trail, previous.hash] }
+function pushPage(hash, previous, origin) {
+  const page = { hash, trail: [...previous.trail, previous.hash], origin }
   window.history.pushState({ portfolio: page }, "", hash)
   return page
 }
@@ -45,6 +45,8 @@ export default function App() {
   const [soundEnabled, setSoundEnabled] = useState(false)
   const closing = useRef(null)
   const traversal = useRef(null)
+  const activation = useRef(null)
+  const stageTrigger = useRef(null)
   const light = useRef({ point: null, onChange: null })
   const [projectPath, chapter] = route.split("?bolum=")
   const project = projectRoutes.get(projectPath)
@@ -58,6 +60,30 @@ export default function App() {
   const section = sidebarSections.find(({ id }) => id === sectionId)
   const projectAccent = project && (categoryColors[chapterCategories[initialChapter]] ?? project.accentColor)
   const overlayAccent = projectAccent ?? section?.accentColor ?? (playgroundOpen ? categoryColors.playground : undefined)
+  const origin = page.origin
+  const openingStyle = origin && {
+    "--panel-origin": `${origin.x}% ${origin.y}%`,
+    "--panel-entry-x": `${(origin.x - 50) * .34}px`,
+    "--panel-entry-y": `${(origin.y - 50) * .28}px`,
+  }
+
+  function rememberActivation(event) {
+    const trigger = event.target.closest?.("button, a")
+    if (!trigger) return
+    const rect = trigger.getBoundingClientRect()
+    const x = event.detail ? event.clientX : rect.left + rect.width / 2
+    const y = event.detail ? event.clientY : rect.top + rect.height / 2
+    const click = { trigger, point: { x: Math.round(x / window.innerWidth * 100), y: Math.round(y / window.innerHeight * 100) } }
+    activation.current = click
+    // Click handlers navigate in the same event. A later shortcut opens from the centre.
+    window.setTimeout(() => { if (activation.current === click) activation.current = null }, 0)
+  }
+
+  useLayoutEffect(() => {
+    if (route || !stageTrigger.current) return
+    if (stageTrigger.current.isConnected) stageTrigger.current.focus({ preventScroll: true })
+    stageTrigger.current = null
+  }, [route])
 
   useEffect(() => {
     const sync = () => {
@@ -87,11 +113,13 @@ export default function App() {
   const navigate = useCallback((hash) => {
     const current = readPage()
     if (current.hash === hash || traversal.current) return
+    const click = activation.current
+    if (!current.hash) stageTrigger.current = click?.trigger ?? document.activeElement
     if (overlayOpen) {
       // The next project and contact CTA share their opener's return path.
-      setPage(replacePage(hash, current.trail))
+      setPage(replacePage(hash, current.trail, click?.point))
     } else {
-      setPage(pushPage(hash, current))
+      setPage(pushPage(hash, current, click?.point))
     }
   }, [overlayOpen])
 
@@ -124,7 +152,10 @@ export default function App() {
   }
 
   useEffect(() => () => {
-    closing.current?.cancel()
+    if (closing.current) {
+      closing.current.effect?.target?.closest("dialog")?.removeAttribute("data-leaving")
+      closing.current.cancel()
+    }
     closing.current = null
   }, [route])
 
@@ -137,10 +168,10 @@ export default function App() {
       return
     }
     const hash = window.location.hash
-    const animation = panel.animate(
-      [{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(5px)" }],
-      { duration: 120, easing: "ease-in", fill: "forwards" },
-    )
+    dialog.setAttribute("data-leaving", "")
+    const animation = panel.animate([
+      { opacity: 0, transform: "translate(var(--panel-entry-x, 0px), var(--panel-entry-y, 6px)) scale(.97)" },
+    ], { duration: 165, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" })
     closing.current = animation
     animation.onfinish = () => {
       if (window.location.hash === hash && dialog.open) closeDetail()
@@ -174,7 +205,7 @@ export default function App() {
   }
 
   return (
-    <>
+    <div onClickCapture={rememberActivation}>
       <AmbientAudio />
       <Atmosphere light={light} paused={overlayOpen || Boolean(menu)} accent={overlayAccent ?? menuData?.accentColor} />
       <DiscoveryStage
@@ -194,9 +225,9 @@ export default function App() {
           </button>
         }
       />
-      <ProjectModal projectList={menuData?.brand?.projects} initialChapter={initialChapter} project={project ?? null} accentColor={projectAccent} onClose={close} onNavigate={openProject} onOpenContact={() => openSection("iletisim")} />
-      <SectionPanel sectionId={sectionId ?? null} onClose={close} onNavigate={openSection} />
-      <PlaygroundOverlay open={playgroundOpen} accentColor={categoryColors.playground} onClose={close} />
-    </>
+      <ProjectModal openingStyle={openingStyle} projectList={menuData?.brand?.projects} initialChapter={initialChapter} project={project ?? null} accentColor={projectAccent} onClose={close} onNavigate={openProject} onOpenContact={() => openSection("iletisim")} />
+      <SectionPanel openingStyle={openingStyle} sectionId={sectionId ?? null} onClose={close} onNavigate={openSection} />
+      <PlaygroundOverlay openingStyle={openingStyle} open={playgroundOpen} accentColor={categoryColors.playground} onClose={close} />
+    </div>
   )
 }

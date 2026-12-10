@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react"
 import WaveField from "./WaveField"
 import FiberAmbience from "./FiberAmbience"
+import "../styles/drag-light.css"
 
 const violet = "#9b4dff"
 
@@ -9,6 +10,7 @@ export default function Atmosphere({ paused, accent, light }) {
   const glow = useRef(null)
   const dot = useRef(null)
   const grid = useRef(null)
+  const dragLight = useRef(null)
 
   useEffect(() => {
     const surface = layer.current
@@ -28,8 +30,10 @@ export default function Atmosphere({ paused, accent, light }) {
     let frame = 0
     let releaseTimer = 0
     let point = null
+    let dragStart = null
     function paint() {
       frame = 0
+      const dragging = Boolean(point && dragStart?.stage.hasAttribute("data-dragging"))
       if (point) {
         const { x, y } = point
         const position = `translate3d(${x}px, ${y}px, 0)`
@@ -37,7 +41,12 @@ export default function Atmosphere({ paused, accent, light }) {
         dot.current.style.transform = position
         grid.current.style.transform = position
         grid.current.style.backgroundPosition = `${-(x % 46)}px ${-(y % 46)}px`
+        if (dragging) {
+          const angle = Math.atan2(y - dragStart.y, x - dragStart.x)
+          dragLight.current.style.transform = `${position} rotate(${angle}rad)`
+        }
       }
+      surface.toggleAttribute("data-drag-lit", dragging)
       surface.toggleAttribute("data-lit", Boolean(point))
       light.current.point = point
       light.current.onChange?.()
@@ -49,15 +58,25 @@ export default function Atmosphere({ paused, accent, light }) {
       if (!event.isPrimary) return
       clearTimeout(releaseTimer)
       point = { x: event.clientX, y: event.clientY, touch: event.pointerType === "touch" }
+      if (event.type === "pointerdown" && event.button === 0) {
+        const stage = event.target.closest?.(".discovery-sky")
+        dragStart = stage ? { stage, x: point.x, y: point.y } : null
+      }
       schedule()
     }
     function reset() {
       clearTimeout(releaseTimer)
+      dragStart = null
       point = null
       schedule()
     }
     function onRelease(event) {
-      if (event.pointerType === "touch" && event.isPrimary) {
+      if (!event.isPrimary) return
+      if (dragStart) {
+        dragStart = null
+        schedule()
+      }
+      if (event.pointerType === "touch") {
         clearTimeout(releaseTimer)
         releaseTimer = setTimeout(reset, 520)
       }
@@ -78,6 +97,7 @@ export default function Atmosphere({ paused, accent, light }) {
       light.current.point = null
       light.current.onChange?.()
       surface.removeAttribute("data-lit")
+      surface.removeAttribute("data-drag-lit")
       window.removeEventListener("pointermove", follow)
       window.removeEventListener("pointerdown", follow)
       window.removeEventListener("pointerup", onRelease)
@@ -97,6 +117,7 @@ export default function Atmosphere({ paused, accent, light }) {
       <div ref={grid} className="bg-grid" />
       <div className="bg-noise" />
       <div ref={glow} className="cursor-glow" />
+      <div ref={dragLight} className="discovery-drag-light" />
       <div ref={dot} className="cursor-dot" />
     </div>
   )

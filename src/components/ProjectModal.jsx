@@ -7,16 +7,16 @@ import EdgeGlow from "./EdgeGlow"
 import CaseChapterNav from "./CaseChapterNav"
 import "../styles/project-detail.css"
 
-export default function ProjectModal({ project, projectList = projects, initialChapter, accentColor, onClose, onNavigate, onOpenContact }) {
+export default function ProjectModal({ project, projectList = projects, initialChapter, openingStyle, accentColor, onClose, onNavigate, onOpenContact }) {
   if (!project) return null
   return createPortal(
-    <ProjectDialog project={project} projectList={projectList} initialChapter={initialChapter} accentColor={accentColor ?? project.accentColor}
+    <ProjectDialog project={project} projectList={projectList} initialChapter={initialChapter} openingStyle={openingStyle} accentColor={accentColor ?? project.accentColor}
       onClose={onClose} onNavigate={onNavigate} onOpenContact={onOpenContact} />,
     document.body,
   )
 }
 
-function ProjectDialog({ project, projectList, initialChapter, accentColor, onClose, onNavigate, onOpenContact }) {
+function ProjectDialog({ project, projectList, initialChapter, openingStyle, accentColor, onClose, onNavigate, onOpenContact }) {
   const dialogRef = useRef(null)
   const scrollRef = useRef(null)
   const closeRef = useRef(null)
@@ -81,7 +81,7 @@ function ProjectDialog({ project, projectList, initialChapter, accentColor, onCl
     <dialog
       ref={dialogRef}
       className="pd-dialog"
-      style={{ "--pd-project": accentColor }}
+      style={{ ...openingStyle, "--pd-project": accentColor }}
       aria-labelledby="pd-title"
       onCancel={(event) => { event.preventDefault(); onClose() }}
       onClick={(event) => { if (event.target === event.currentTarget) onClose() }}

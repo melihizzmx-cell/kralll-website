@@ -415,14 +415,3 @@ dialog.pd-dialog::backdrop {
   }
 
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .pd-dialog[open] .pd-frame {
-    animation: pd-open 220ms ease-out;
-  }
-}
-
-@keyframes pd-open {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}

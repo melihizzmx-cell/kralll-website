@@ -40,7 +40,7 @@ function ArchiveContent({ data }) {
   )
 }
 
-function SectionDialog({ sectionId, data, onClose, onNavigate }) {
+function SectionDialog({ sectionId, data, openingStyle, onClose, onNavigate }) {
   const dialogRef = useRef(null)
   const scrollerRef = useRef(null)
   const [selectedReel, setSelectedReel] = useState(null)
@@ -66,6 +66,7 @@ function SectionDialog({ sectionId, data, onClose, onNavigate }) {
     <dialog
       ref={dialogRef}
       className="section-dialog"
+      style={openingStyle}
       aria-labelledby="section-title"
       onCancel={(event) => {
         event.preventDefault()
@@ -99,11 +100,11 @@ function SectionDialog({ sectionId, data, onClose, onNavigate }) {
   )
 }
 
-export default function SectionPanel({ sectionId, onClose, onNavigate }) {
+export default function SectionPanel({ sectionId, openingStyle, onClose, onNavigate }) {
   const data = sections[sectionId]
   if (!data) return null
   return createPortal(
-    <SectionDialog key={sectionId} sectionId={sectionId} data={data} onClose={onClose} onNavigate={onNavigate} />,
+    <SectionDialog key={sectionId} sectionId={sectionId} data={data} openingStyle={openingStyle} onClose={onClose} onNavigate={onNavigate} />,
     document.body
   )
 }

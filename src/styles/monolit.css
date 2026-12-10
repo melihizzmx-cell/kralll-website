@@ -104,6 +104,18 @@
 .monolit-source time, .monolit-error { color: var(--section-chrome); font-size: .9rem; }
 .section-sheet .monolit-error { margin-top: 12px; }
 
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .monolit-cover img { transition: transform 260ms cubic-bezier(.2,.8,.2,1); }
+  .monolit-card:is(:hover, :focus-visible) .monolit-cover img { transform: scale(1.035); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .monolit-player { animation: monolit-arrive 240ms cubic-bezier(.2,.8,.2,1) backwards; }
+}
+@keyframes monolit-arrive {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
 @media (max-width: 620px) {
   .section-sheet .monolit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .monolit-cover { border-radius: 12px; }

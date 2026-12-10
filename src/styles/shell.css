@@ -53,15 +53,35 @@ button:focus-visible, a:focus-visible { outline: 2px solid #afc9ff; outline-offs
   border: 1px solid var(--film-rule);
   padding: clamp(15px, 3.5vw, 24px);
 }
-.film-dialog[open] .film-shell { animation: film-enter 230ms cubic-bezier(.22,.8,.26,1) both; }
 .film-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .film-header p { color: var(--film-ink); font-size: 13px; margin: 0 0 5px; }
 .film-header h2 { font: 390 clamp(26px,5vw,38px)/1.1 var(--ms-font); letter-spacing: -.015em; margin: 0; }
 .film-header button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--film-rule); color: white; }
 .film-header button:is(:hover, :focus-visible) { border-color: var(--film-ink); outline-color: var(--film-ink); }
 .film-shell video { width: 100%; display: block; max-height: min(65dvh, 560px); aspect-ratio: 4/5; object-fit: contain; background: #07080a; border-radius: calc(var(--film-radius) - 10px); }
-@keyframes film-enter { from { opacity: 0; transform: translateY(7px) scale(.987); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .film-dialog[open] .film-shell { animation: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.pd-dialog, .section-dialog, .film-dialog)[open] > :first-child {
+    transform-origin: var(--panel-origin, 50% 50%);
+    animation: portfolio-panel-arrive 320ms cubic-bezier(.16,.8,.24,1) backwards;
+  }
+  :is(.pd-dialog, .section-dialog, .film-dialog)[open]::backdrop {
+    opacity: 1;
+    transition: opacity 180ms ease;
+  }
+  @starting-style {
+    :is(.pd-dialog, .section-dialog, .film-dialog)[open]::backdrop { opacity: 0; }
+  }
+  :is(.pd-dialog, .section-dialog, .film-dialog)[data-leaving]::backdrop { opacity: 0; }
+  .pd-dialog[open] .pd-header { animation: portfolio-heading-arrive 280ms ease-out 40ms backwards; }
+}
+@keyframes portfolio-panel-arrive {
+  from { opacity: 0; transform: translate(var(--panel-entry-x, 0px), var(--panel-entry-y, 9px)) scale(.942); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes portfolio-heading-arrive {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
 
 .original-atmosphere { position: fixed; inset: 0; isolation: isolate; overflow: hidden; pointer-events: none; background: var(--bg); }
 .original-atmosphere .bg-grid {
