@@ -1,0 +1,52 @@
+.spotlight-card {
+  --spotlight-radius: 14px;
+  --spotlight-border: 3px;
+  --spotlight-point: var(--spotlight-x, 0px) var(--spotlight-y, 0px);
+  --spotlight-hue: calc(var(--spotlight-base) + var(--spotlight-spread) * var(--spotlight-ratio, 0));
+  --spotlight-edge: radial-gradient(
+    100px 100px at var(--spotlight-point), rgb(255 255 255 / .95), transparent
+  ), radial-gradient(
+    150px 150px at var(--spotlight-point), hsl(var(--spotlight-hue) 100% 58%), transparent
+  );
+  border: var(--spotlight-border) solid hsl(0 0% 65% / .14);
+  background-color: hsl(0 0% 60% / .12);
+  background-image: radial-gradient(
+    200px 200px at var(--spotlight-point), hsl(var(--spotlight-hue) 100% 50% / .1), transparent
+  );
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+.spotlight-card::before,
+.spotlight-card > .spotlight-card__halo {
+  position: absolute;
+  inset: calc(0px - var(--spotlight-border));
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.spotlight-card::before,
+.spotlight-card > .spotlight-card__halo::before {
+  content: "";
+  padding: var(--spotlight-border);
+  background-image: var(--spotlight-edge);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  -webkit-mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+  mask-composite: exclude;
+}
+
+.spotlight-card::before { z-index: 1; }
+
+.spotlight-card > .spotlight-card__halo {
+  z-index: -1;
+  filter: blur(30px);
+}
+
+.spotlight-card > .spotlight-card__halo::before {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--spotlight-radius);
+}

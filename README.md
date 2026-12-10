@@ -10,7 +10,39 @@ evreni var. React + Vite + Framer Motion ile yazıldı.
 - Vite 5
 - Framer Motion (animasyonlar)
 - Lucide React (ikonlar)
-- Düz CSS (Tailwind yok, `src/styles.css` içinde tek dosya)
+- Portfolyo için düz CSS, ortak UI bileşenleri için TypeScript ve Tailwind CSS
+
+### Spotlight kartı ve ortak UI bileşenleri
+
+`npm ci` ile kilitli bağımlılıkları kur. `npm run dev` sonrasında yerel sunucuda
+[`/demos/spotlight-card/`](http://localhost:5173/demos/spotlight-card/) adresini aç.
+Üç kartın üzerinde ve aralarında imleci hareket ettirerek ışığı deneyebilirsin.
+`npm run typecheck` TypeScript dosyalarını denetler. `npm run build` portfolyoyu ve demoyu üretir.
+
+Projenin bileşen dizini `src/components/`, portfolyonun ana stil dosyası
+`src/styles/shell.css`, Tailwind ve shadcn için stil giriş noktası `src/styles/ui.css`.
+`@` kısayolu `src/` dizinine karşılık gelir. `src/components/ui/` klasörü,
+shadcn CLI ile eklenen bileşenler ve `@/components/ui/...` içe aktarımları için
+ortak konumdur. Örneğin `GlowCard`, `@/components/ui/spotlight-card` yolundan
+adlandırılmış olarak içe aktarılır. Yeni bir UI giriş noktasında
+`import "@/styles/ui.css"` satırını bir kez ekle.
+
+Aynı yapıyı başka bir React 18 + Vite projesinde şu adımlarla kurabilirsin.
+
+1. `npm install -D typescript @types/react@18 @types/react-dom@18 tailwindcss@4 @tailwindcss/vite@4` komutunu çalıştır.
+2. Vite eklentilerine `tailwindcss()` ekle. Vite'ta `@` takma adını `src/` dizinine,
+   `tsconfig.json` içindeki `paths` ayarında `@/*` yolunu `./src/*` dizinine bağla
+   ve `jsx` için `react-jsx` kullan.
+3. Stil girişinde `@import "tailwindcss";` kullan ve bu dosyayı uygulamanın girişinden içe aktar.
+   Proje kökünde `npx shadcn@latest init` komutunu çalıştır. `components.json` içinde
+   `tailwind.css` alanını kullandığın stil dosyasına, `aliases.ui` alanını `@/components/ui`
+   konumuna ayarla.
+4. Elle bileşen eklerken `mkdir -p src/components/ui` ile klasörü oluştur.
+   CLI bu konumu `aliases.ui` üzerinden bulur. Bu depoda ayarlar hazırdır.
+   Yeni bir bileşeni örneğin `npx shadcn@latest add button` ile ekleyebilirsin.
+
+[Vite için shadcn kurulumu](https://ui.shadcn.com/docs/installation/vite) ·
+[Vite için Tailwind kurulumu](https://tailwindcss.com/docs/installation/using-vite)
 
 ## Proje yapısı
 
