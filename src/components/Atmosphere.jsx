@@ -1,7 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react"
-import "../styles/drag-light.css"
+import { TubesCursor } from "./ui/tube-cursor"
 
 const violet = "#9b4dff"
+const tubeColors = ["#ac76f5", "#48d9dc", "#ed91bd"]
+const tubeLights = ["#a58af9", "#75f0df", "#f99dc3", "#73a9ef"]
 const Aurora = lazy(() => import("./ui/animated-shader-background")
   .catch(() => ({ default: () => null })))
 const CursorCharacter = lazy(() => import("./ui/shader-svg")
@@ -14,7 +16,6 @@ export default function Atmosphere({ paused, accent, light }) {
   const cursor = useRef(null)
   const [mouseActive, setMouseActive] = useState(false)
   const grid = useRef(null)
-  const dragLight = useRef(null)
 
   useEffect(() => {
     const surface = layer.current
@@ -34,7 +35,6 @@ export default function Atmosphere({ paused, accent, light }) {
     let frame = 0
     let releaseTimer = 0
     let point = null
-    let dragStart = null
     let tracking = false
     const mouseMode = window.matchMedia("(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)")
     function trackMouse(active) {
@@ -44,7 +44,6 @@ export default function Atmosphere({ paused, accent, light }) {
     }
     function paint() {
       frame = 0
-      const dragging = Boolean(point && dragStart?.stage.hasAttribute("data-dragging"))
       if (point) {
         const { x, y } = point
         const position = `translate3d(${x}px, ${y}px, 0)`
@@ -52,13 +51,8 @@ export default function Atmosphere({ paused, accent, light }) {
         if (tracking) cursor.current.style.transform = position
         grid.current.style.transform = position
         grid.current.style.backgroundPosition = `${-(x % 46)}px ${-(y % 46)}px`
-        if (dragging) {
-          const angle = Math.atan2(y - dragStart.y, x - dragStart.x)
-          dragLight.current.style.transform = `${position} rotate(${angle}rad)`
-        }
       }
       cursor.current.toggleAttribute("data-tracking", Boolean(tracking && point))
-      surface.toggleAttribute("data-drag-lit", dragging)
       surface.toggleAttribute("data-lit", Boolean(point))
       light.current.point = point
       light.current.onChange?.()
@@ -71,26 +65,17 @@ export default function Atmosphere({ paused, accent, light }) {
       clearTimeout(releaseTimer)
       trackMouse(event.pointerType === "mouse" && mouseMode.matches)
       point = { x: event.clientX, y: event.clientY, touch: event.pointerType === "touch" }
-      if (event.type === "pointerdown" && event.button === 0) {
-        const stage = event.target.closest?.(".discovery-sky")
-        dragStart = stage ? { stage, x: point.x, y: point.y } : null
-      }
       schedule()
     }
     function reset() {
       clearTimeout(releaseTimer)
       trackMouse(false)
       cursor.current?.removeAttribute("data-tracking")
-      dragStart = null
       point = null
       schedule()
     }
     function onRelease(event) {
       if (!event.isPrimary) return
-      if (dragStart) {
-        dragStart = null
-        schedule()
-      }
       if (event.pointerType === "touch") {
         clearTimeout(releaseTimer)
         releaseTimer = setTimeout(reset, 520)
@@ -114,7 +99,6 @@ export default function Atmosphere({ paused, accent, light }) {
       light.current.point = null
       light.current.onChange?.()
       surface.removeAttribute("data-lit")
-      surface.removeAttribute("data-drag-lit")
       cursor.current?.removeAttribute("data-tracking")
       trackMouse(false)
       window.removeEventListener("pointermove", follow)
@@ -140,7 +124,8 @@ export default function Atmosphere({ paused, accent, light }) {
         <div ref={grid} className="bg-grid" />
         <div className="bg-noise" />
         <div ref={glow} className="cursor-glow" />
-        <div ref={dragLight} className="discovery-drag-light" />
+        <TubesCursor backgroundOnly active={!paused} surfaceSelector=".discovery-sky"
+          initialColors={tubeColors} lightColors={tubeLights} lightIntensity={155} />
       </div>
       <div ref={cursor} className="discovery-cursor" aria-hidden="true">
         {mouseActive && !paused && <Suspense fallback={null}><CursorCharacter cursor /></Suspense>}
