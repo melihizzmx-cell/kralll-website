@@ -12,9 +12,6 @@ const previews = {
   isler: {
     image: "/previews/rail-ultrand.webp", title: ultrandGallery.title, caption: "T08 · Lansman kampanyası",
   },
-  hakkimda: {
-    title: sections.hakkimda.titleLines.join(" "), lang: "en", caption: "Melih Şentürk",
-  },
   "ai-arsiv": {
     image: `/monolit/${featuredReel.id}.webp`, title: featuredReel.title, lang: "en",
     caption: `Monolit · ${featuredReel.date.slice(0, 4)}`,

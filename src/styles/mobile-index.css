@@ -24,7 +24,6 @@
     top: max(4px, env(safe-area-inset-top));
     right: max(var(--discovery-gutter), env(safe-area-inset-right));
   }
-  .discovery-easter-egg { display: none; }
 
   .discovery-dialog {
     --discovery-radius: 26px;

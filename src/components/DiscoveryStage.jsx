@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
-import SurpriseMe from "./SurpriseMe"
 import DiscoveryRail from "./DiscoveryRail"
 import SheetGrip from "./SheetGrip"
 import BrandMenuPage, { turknetMenu } from "./BrandMenuPage"
@@ -14,6 +13,7 @@ import "../styles/mobile-index.css"
 
 const filmProjects = projects.filter(project => project.gallery?.items.some(item => item.type === "film" || item.type === "embed"))
 const visualProjects = projects.filter(project => project.gallery?.items.some(item => item.type === "image"))
+const railSections = sidebarSections.filter(section => section.id !== "hakkimda")
 const directions = {
   ArrowLeft: [-75, 0],
   ArrowRight: [75, 0],
@@ -57,6 +57,8 @@ export default function DiscoveryStage({
   onOpenMenu, onMenuBack, onCloseMenu, light,
 }) {
   const [discovered, setDiscovered] = useState(false)
+  const [playgroundFound, setPlaygroundFound] = useState(false)
+  const distanceTravelled = useRef(0)
   const lastMenu = useRef(null)
   // Native dialog exits keep painting briefly after the route has closed.
   const menu = routeMenu ?? lastMenu.current
@@ -84,7 +86,7 @@ export default function DiscoveryStage({
   useLayoutEffect(() => {
     // Read the hit boxes together, then write opacity. The beam and dragging
     // both use this pass, including the few frames of glide after release.
-    const targets = [...shell.current.querySelectorAll(".discovery-place, .discovery-rail button")]
+    const targets = [...shell.current.querySelectorAll(".discovery-place:not([data-undiscovered]), .discovery-rail button")]
     function illuminate() {
       const point = light.current.point
       const radius = point?.touch ? 120 : 220
@@ -114,7 +116,7 @@ export default function DiscoveryStage({
     light.current.onChange = illuminate
     illuminate()
     return () => { light.current.onChange = null }
-  }, [discovered, light])
+  }, [discovered, playgroundFound, light])
 
   const paint = useCallback(() => {
     frame.current = 0
@@ -160,10 +162,14 @@ export default function DiscoveryStage({
       found.current = true
       setDiscovered(true)
     }
+    if (!playgroundFound) {
+      distanceTravelled.current += Math.hypot(dx, dy)
+      if (distanceTravelled.current >= Math.min(100, stage.current.clientWidth * .22)) setPlaygroundFound(true)
+    }
     pan.current.x = limit(pan.current.x + dx, bounds.current.x)
     pan.current.y = limit(pan.current.y + dy, bounds.current.y)
     if (!frame.current) frame.current = requestAnimationFrame(paint)
-  }, [paused, paint, stopCoast])
+  }, [paused, paint, playgroundFound, stopCoast])
 
   useEffect(() => {
     if (paused) {
@@ -300,10 +306,9 @@ export default function DiscoveryStage({
 
   function selectArea(id) {
     if (!found.current) move(0, 0)
-    if (id === "about") onOpenSection("hakkimda")
-    else if (id === "ai-lab") onOpenSection("ai-arsiv")
+    if (id === "ai-lab") onOpenSection("ai-arsiv")
     else if (id === "playground") onOpenPlayground()
-    else onOpenMenu(id === "selected-works" ? "#isler" : `#${id}`)
+    else onOpenMenu("#isler")
   }
 
   function openContent(event, callback) {
@@ -355,6 +360,8 @@ export default function DiscoveryStage({
                 "--area-accent": category.accentColor,
               }}
               data-accent={category.accentColor}
+              data-undiscovered={category.id === "playground" && !playgroundFound ? "" : undefined}
+              onFocus={category.id === "playground" ? () => setPlaygroundFound(true) : undefined}
               onClick={() => selectArea(category.id)}
             >
               <span lang="en" className="discovery-place-word">{category.title}</span>
@@ -364,7 +371,7 @@ export default function DiscoveryStage({
         </div>
       </div>
       {discovered && (
-        <DiscoveryRail sections={sidebarSections} paused={paused}
+        <DiscoveryRail sections={railSections} paused={paused}
           onSelect={id => id === "isler" ? onOpenMenu("#isler") : onOpenSection(id)} />
       )}
       <footer className="discovery-bottom">
@@ -372,7 +379,6 @@ export default function DiscoveryStage({
           <h1>Melih Şentürk</h1>
           <span lang="en">Art Director &amp; AI Creative</span>
         </div>
-        <div className="discovery-easter-egg"><SurpriseMe onOpen={onOpenPlayground} /></div>
         <div className="discovery-arrows">
           <button type="button" onClick={() => move(-75, 0)} aria-label="Alanı sola taşı">←</button>
           <button type="button" onClick={() => move(75, 0)} aria-label="Alanı sağa taşı">→</button>

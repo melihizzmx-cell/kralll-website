@@ -70,11 +70,16 @@
   transition: opacity 130ms ease-out;
 }
 .discovery-place:focus-visible, .discovery-rail button:focus-visible {
+  --focus-opacity: 1;
   --ink-tint: 81%;
   opacity: 1;
   transition: none;
 }
 .discovery-place:focus-visible small { opacity: 1; }
+.discovery-place[data-undiscovered] {
+  opacity: 0;
+  pointer-events: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .discovery-place, .discovery-rail button { transition: none; }
 }
@@ -151,12 +156,6 @@
   height: 44px;
   color: #c4b2d4;
   font-size: 20px;
-}
-.discovery-easter-egg {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
 }
 .discovery-clock, .discovery-rail { display: none; }
 .discovery-signature { text-align: right; }
@@ -348,17 +347,11 @@
   .discovery-place { font-size: clamp(20px, 5.4vw, 31px); }
   .discovery-place--large { font-size: clamp(25px, 7vw, 37px); }
   .discovery-place--small { font-size: clamp(17px, 4.7vw, 24px); }
-  .discovery-place--selected-works { left: 31%; top: 13%; }
-  .discovery-place--ai-lab { left: 76%; top: 25%; }
-  .discovery-place--motion { left: 68%; top: 45%; }
-  .discovery-place--image-direction { left: 31%; top: 57%; }
-  .discovery-place--playground { left: 64%; top: 75%; }
-  .discovery-place--about { left: 24%; top: 88%; }
+  .discovery-place--selected-works { left: 40%; top: 38%; }
+  .discovery-place--ai-lab { left: 72%; top: 58%; }
+  .discovery-place--playground { left: 25%; top: 79%; }
   .discovery-sheet { padding: 16px 21px 22px; }
   .discovery-dialog { --discovery-radius: 26px; }
-}
-@media (max-width: 700px), (max-height: 510px) {
-  .discovery-easter-egg { display: none; }
 }
 @media (max-height: 480px) and (orientation: landscape) {
   .discovery-top { top: max(3px, env(safe-area-inset-top)); }
@@ -367,13 +360,25 @@
   .discovery-place { font-size: 20px; }
   .discovery-place--large { font-size: 26px; }
   .discovery-place--small { font-size: 17px; }
+  .discovery-place--selected-works { top: 28%; }
+  .discovery-place--playground { top: 70%; }
 }
 @keyframes discovery-reveal {
   from { transform: translate(-50%, calc(-50% + 5px)); }
   to { transform: translate(-50%, -50%); }
 }
+@keyframes discovery-works-light {
+  0%, 100% { opacity: var(--focus-opacity, var(--light-opacity, .10)); }
+  35% {
+    opacity: max(.86, var(--focus-opacity, var(--light-opacity, .10)));
+    color: var(--area-accent);
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .is-discovered .discovery-place { animation: discovery-reveal 200ms cubic-bezier(.22,.8,.26,1) both; }
+  .is-discovered .discovery-place--selected-works {
+    animation: discovery-reveal 200ms cubic-bezier(.22,.8,.26,1), discovery-works-light 820ms ease-in-out;
+  }
   .discovery-dialog {
     opacity: 0;
     transform: translateY(8px) scale(.985);
