@@ -1,10 +1,14 @@
 .opening-reel {
   --reel-period: 48s;
   --reel-radius: max(440px, 58vw);
+  --reel-bleed: clamp(32px, 6vw, 96px);
   /* Eight frames on a 176-degree arc. Adjacent faces meet at 2r × tan(11deg). */
   --reel-width: calc(var(--reel-radius) * .389 - clamp(8px, .9vw, 16px));
   width: 100%;
-  height: 100%;
+  position: relative;
+  top: calc(0px - var(--reel-bleed));
+  height: calc(100% + 2 * var(--reel-bleed));
+  padding-block: var(--reel-bleed);
   overflow: hidden;
   pointer-events: none;
   user-select: none;
