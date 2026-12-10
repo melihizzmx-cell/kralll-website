@@ -230,7 +230,7 @@ export default function App() {
     setSoundEnabled(!soundEnabled)
   }
 
-  if (showingOpener) return <PortfolioOpener onEnter={enterPortfolio} />
+  if (showingOpener) return <PortfolioOpener onEnter={enterPortfolio} textMotion={textMotion} />
 
   return (
     <div onClickCapture={rememberActivation}>

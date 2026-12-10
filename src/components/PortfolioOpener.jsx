@@ -1,11 +1,14 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
+import NeonSignature from "./NeonSignature"
 import OpeningReel from "./OpeningReel"
 import PortfolioText from "./PortfolioText"
 import "../styles/portfolio-opener.css"
 
-export default function PortfolioOpener({ onEnter }) {
+export default function PortfolioOpener({ onEnter, textMotion }) {
   const screen = useRef(null)
   const exit = useRef(null)
+  const [prologueFinished, setPrologueFinished] = useState(false)
+  const showPrologue = textMotion && !prologueFinished && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
   useEffect(() => () => exit.current?.cancel(), [])
 
@@ -28,6 +31,13 @@ export default function PortfolioOpener({ onEnter }) {
         <p lang="en">Art Director &amp; AI Creative</p>
       </header>
       <div className="opener-strip"><OpeningReel /></div>
+      {showPrologue && (
+        <div className="opener-prologue" aria-hidden="true" onAnimationEnd={event => {
+          if (event.target === event.currentTarget) setPrologueFinished(true)
+        }}>
+          <NeonSignature />
+        </div>
+      )}
       <button type="button" className="opener-enter" aria-label="Portfolyoya gir" onClick={enter} />
     </main>
   )

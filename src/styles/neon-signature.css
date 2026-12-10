@@ -1,0 +1,41 @@
+.neon-signature {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(82vw, 770px, 135svh);
+  aspect-ratio: 488 / 265;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.neon-signature::before {
+  content: "";
+  position: absolute;
+  inset: -22% -10%;
+  background:
+    radial-gradient(ellipse 23% 35% at 35% 58%, #5352ed48, transparent),
+    radial-gradient(ellipse 29% 34% at 62% 44%, #d6558859, transparent),
+    radial-gradient(ellipse 29% 44% at 46% 46%, #6955b025, transparent);
+}
+.neon-signature-halo, .neon-signature-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.neon-signature-halo {
+  filter: blur(clamp(6px, 1.25vw, 15px)) saturate(175%);
+  opacity: .87;
+}
+.neon-signature-fallback {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  font: 420 clamp(28px, 6vw, 70px)/1.1 var(--ms-font, sans-serif);
+  color: #e7e1fc;
+  text-shadow: -3px 1px 16px #649bc5, 3px 0 19px #b567a6;
+}
+.neon-signature-art[data-ready] + .neon-signature-fallback { visibility: hidden; }
+@media (max-width: 600px) {
+  .neon-signature { width: 97vw; }
+}
