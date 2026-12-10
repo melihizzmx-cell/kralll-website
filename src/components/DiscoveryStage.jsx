@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
-import DiscoveryRail from "./DiscoveryRail"
 import DiscoveryDock from "./DiscoveryDock"
 import SheetGrip from "./SheetGrip"
 import BrandMenuPage, { turknetMenu } from "./BrandMenuPage"
@@ -16,7 +15,6 @@ import "../styles/mobile-index.css"
 
 const filmProjects = projects.filter(project => project.gallery?.items.some(item => item.type === "film" || item.type === "embed"))
 const visualProjects = projects.filter(project => project.gallery?.items.some(item => item.type === "image"))
-const railSections = sidebarSections.filter(section => section.id !== "hakkimda")
 const directions = {
   ArrowLeft: [-75, 0],
   ArrowRight: [75, 0],
@@ -78,7 +76,6 @@ export default function DiscoveryStage({
   const menu = routeMenu ?? lastMenu.current
   const menuInfo = discoveryMenus.get(menu)
   const workList = Boolean(menuInfo?.brand) || menu === "#isler" || menu === "#markalar" || menu === "#diger-isler"
-  const shell = useRef(null)
   const stage = useRef(null)
   const field = useRef(null)
   const dialog = useRef(null)
@@ -103,7 +100,7 @@ export default function DiscoveryStage({
   useLayoutEffect(() => {
     // Read the hit boxes together, then write opacity. The beam and dragging
     // both use this pass, including the few frames of glide after release.
-    const targets = [...shell.current.querySelectorAll(".discovery-place:not([data-undiscovered]), .discovery-rail button")]
+    const targets = [...field.current.querySelectorAll(".discovery-place:not([data-undiscovered])")]
     function illuminate() {
       const point = light.current.point
       const radius = point?.touch ? 120 : 220
@@ -132,7 +129,7 @@ export default function DiscoveryStage({
         if (target.style.getPropertyValue("--light-opacity") !== opacity) {
           target.style.setProperty("--light-opacity", opacity)
         }
-        if (opacity !== "0.10" && target.classList.contains("discovery-place")) {
+        if (opacity !== "0.10") {
           target.style.setProperty("--place-light-x", `${Math.round(x)}px`)
           target.style.setProperty("--place-light-y", `${Math.round(y)}px`)
         }
@@ -340,7 +337,7 @@ export default function DiscoveryStage({
   }
 
   return (
-    <main ref={shell} className="discovery-shell" data-stage-paused={paused ? "" : undefined} onPointerDownCapture={stopCoast} aria-label="Melih Şentürk portfolyosu" inert={overlayOpen ? "" : undefined}>
+    <main className="discovery-shell" data-stage-paused={paused ? "" : undefined} onPointerDownCapture={stopCoast} aria-label="Melih Şentürk portfolyosu" inert={overlayOpen ? "" : undefined}>
       <DiscoveryDock entryRef={dockEntry} onNavigate={onNavigate} />
       <header className="discovery-top"><ArchiveClock /></header>
       <div
@@ -385,8 +382,6 @@ export default function DiscoveryStage({
           ))}
         </div>
       </div>
-      <DiscoveryRail sections={railSections} paused={paused}
-        onSelect={id => id === "isler" ? onNavigate("#isler") : onOpenSection(id)} />
       <footer className="discovery-bottom">
         <div className="discovery-signature">
           <h1><PortfolioText text="Melih Şentürk" /></h1>
