@@ -53,7 +53,7 @@ export default function DiscoveryStage({
 }) {
   const [discovered, setDiscovered] = useState(false)
   const menuInfo = discoveryMenus.get(menu)
-  const workList = Boolean(menuInfo?.brand) || menu === "#isler" || menu === "#diger-isler"
+  const workList = Boolean(menuInfo?.brand) || menu === "#isler" || menu === "#markalar" || menu === "#diger-isler"
   const shell = useRef(null)
   const stage = useRef(null)
   const field = useRef(null)
@@ -367,7 +367,7 @@ export default function DiscoveryStage({
           <div className="discovery-sheet-top">
             {menuInfo?.parent ? (
               <button type="button" className="discovery-back" onClick={() => onMenuBack(menuInfo.parent)}>
-                ← {menuInfo.brand ? "Markalar" : discoveryMenus.get(menuInfo.parent).title}
+                ← {discoveryMenus.get(menuInfo.parent).title}
               </button>
             ) : (
               <span>Melih Şentürk</span>
@@ -386,7 +386,11 @@ export default function DiscoveryStage({
                 <MenuLink key={id} label={label} accent={accentColor} onClick={event => openContent(event, () => onOpenSection(id))} />
               ))}
             </>}
-            {menu === "#isler" && brands.map(brand => (
+            {menu === "#isler" && (
+              <MenuLink label={discoveryMenus.get("#markalar").title} menuTarget="#markalar"
+                onClick={() => onOpenMenu("#markalar")} />
+            )}
+            {menu === "#markalar" && brands.map(brand => (
               <MenuLink key={brand.id} label={brand.name} accent={brand.accentColor}
                 menuTarget={`#marka/${brand.id}`} onClick={() => onOpenMenu(`#marka/${brand.id}`)} />
             ))}

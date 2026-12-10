@@ -309,7 +309,8 @@
   .discovery-works .discovery-menu-link:hover .discovery-link-arrow { opacity: 1; }
 }
 @media (hover: none) {
-  .discovery-works .discovery-menu-link:not([data-menu-target]) .discovery-link-arrow {
+  .discovery-works .discovery-menu-link:not([data-menu-target]) .discovery-link-arrow,
+  .discovery-works .discovery-menu-link:only-child .discovery-link-arrow {
     color: var(--discovery-light);
     opacity: .65;
   }

@@ -16,10 +16,11 @@ export const otherProjects = projects.filter(project => !project.brandId)
 export const discoveryMenus = new Map([
   ["#dizin", { title: "Dizin" }],
   ["#isler", { title: "İşler", parent: "#dizin", accentColor: categoryColors["selected-works"] }],
+  ["#markalar", { title: "Markalar", parent: "#isler", accentColor: categoryColors["selected-works"] }],
   ["#diger-isler", { title: "Diğer işler", parent: "#dizin" }],
   ["#motion", { title: "Motion", parent: "#dizin", accentColor: categoryColors.motion }],
   ["#image-direction", { title: "Image Direction", parent: "#dizin", accentColor: categoryColors["image-direction"] }],
   ...brands.map(brand => [`#marka/${brand.id}`, {
-    title: brand.name, parent: "#isler", accentColor: brand.accentColor, brand,
+    title: brand.name, parent: "#markalar", accentColor: brand.accentColor, brand,
   }]),
 ])
