@@ -1,7 +1,7 @@
 @import "../styles.css" layer(original);
 
 :root {
-  --ms-font: "Archivo", Arial, Helvetica, sans-serif;
+  --ms-font: "Manrope", Arial, Helvetica, sans-serif;
   --font-mono: var(--ms-font);
   --font-hand: var(--ms-font);
   --font-serif: var(--ms-font);
@@ -54,7 +54,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #afc9ff; outline-offs
 .film-dialog[open] .film-shell { animation: film-enter 230ms cubic-bezier(.22,.8,.26,1) both; }
 .film-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .film-header p { color: #a7b9e4; font-size: 13px; margin: 0 0 5px; }
-.film-header h2 { font: 740 clamp(26px,5vw,38px)/1 var(--ms-font); letter-spacing: -.055em; margin: 0; }
+.film-header h2 { font: 390 clamp(26px,5vw,38px)/1.1 var(--ms-font); letter-spacing: -.015em; margin: 0; }
 .film-header button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #495367; color: white; }
 .film-shell video { width: 100%; display: block; max-height: min(65dvh, 560px); aspect-ratio: 4/5; object-fit: contain; background: #07080a; border-radius: calc(var(--film-radius) - 10px); }
 @keyframes film-enter { from { opacity: 0; transform: translateY(7px) scale(.987); } to { opacity: 1; transform: none; } }
@@ -75,3 +75,4 @@ button:focus-visible, a:focus-visible { outline: 2px solid #afc9ff; outline-offs
 .original-atmosphere[data-paused] :is(.cursor-glow, .cursor-dot, .bg-grid) { visibility: hidden; }
 @media (pointer: coarse) { .original-atmosphere .cursor-dot { display: none; } }
 @media (prefers-reduced-motion: reduce) { .original-atmosphere .cursor-glow { transition: none; } }
+.original-atmosphere:not([data-lit]) :is(.cursor-glow, .cursor-dot, .bg-grid) { visibility: hidden; }

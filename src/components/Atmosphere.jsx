@@ -4,7 +4,7 @@ import FiberAmbience from "./FiberAmbience"
 
 const violet = "#9b4dff"
 
-export default function Atmosphere({ paused, accent }) {
+export default function Atmosphere({ paused, accent, light }) {
   const layer = useRef(null)
   const glow = useRef(null)
   const dot = useRef(null)
@@ -25,45 +25,69 @@ export default function Atmosphere({ paused, accent }) {
     if (paused) return
 
     let frame = 0
-    let x = -1000, y = -1000
+    let releaseTimer = 0
+    let point = null
     function paint() {
       frame = 0
-      const position = `translate3d(${x}px, ${y}px, 0)`
-      glow.current.style.transform = position
-      dot.current.style.transform = position
-      grid.current.style.transform = position
-      grid.current.style.backgroundPosition = `${-(x % 46)}px ${-(y % 46)}px`
+      if (point) {
+        const { x, y } = point
+        const position = `translate3d(${x}px, ${y}px, 0)`
+        glow.current.style.transform = position
+        dot.current.style.transform = position
+        grid.current.style.transform = position
+        grid.current.style.backgroundPosition = `${-(x % 46)}px ${-(y % 46)}px`
+      }
+      surface.toggleAttribute("data-lit", Boolean(point))
+      light.current.point = point
+      light.current.onChange?.()
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(paint)
     }
     function follow(event) {
-      x = event.clientX
-      y = event.clientY
+      if (!event.isPrimary) return
+      clearTimeout(releaseTimer)
+      point = { x: event.clientX, y: event.clientY, touch: event.pointerType === "touch" }
       setColor(event.target.closest?.("[data-accent]")?.dataset.accent || violet)
       schedule()
     }
     function reset() {
-      x = y = -1000
+      clearTimeout(releaseTimer)
+      point = null
       setColor(violet)
       schedule()
     }
-    function onRelease(event) { if (event.pointerType !== "mouse") reset() }
+    function onRelease(event) {
+      if (event.pointerType === "touch" && event.isPrimary) {
+        clearTimeout(releaseTimer)
+        releaseTimer = setTimeout(reset, 520)
+      }
+    }
     function onFocus(event) { setColor(event.target.closest?.("[data-accent]")?.dataset.accent || violet) }
     window.addEventListener("pointermove", follow, { passive: true })
+    window.addEventListener("pointerdown", follow, { passive: true })
     window.addEventListener("pointerup", onRelease, { passive: true })
     window.addEventListener("pointercancel", reset)
+    window.addEventListener("blur", reset)
     document.addEventListener("mouseleave", reset)
+    document.addEventListener("visibilitychange", reset)
     document.addEventListener("focusin", onFocus)
     return () => {
       cancelAnimationFrame(frame)
+      clearTimeout(releaseTimer)
+      light.current.point = null
+      light.current.onChange?.()
+      surface.removeAttribute("data-lit")
       window.removeEventListener("pointermove", follow)
+      window.removeEventListener("pointerdown", follow)
       window.removeEventListener("pointerup", onRelease)
       window.removeEventListener("pointercancel", reset)
+      window.removeEventListener("blur", reset)
       document.removeEventListener("mouseleave", reset)
+      document.removeEventListener("visibilitychange", reset)
       document.removeEventListener("focusin", onFocus)
     }
-  }, [paused, accent])
+  }, [paused, accent, light])
 
   return (
     <div ref={layer} className="original-atmosphere" data-paused={paused || undefined} aria-hidden="true">

@@ -23,7 +23,8 @@ dialog.pd-dialog {
   color: var(--pd-ink);
   color-scheme: dark;
   cursor: auto;
-  font-family: var(--ms-font, "Archivo", Arial, sans-serif);
+  font-family: var(--ms-font, "Manrope", Arial, sans-serif);
+  font-weight: 400;
   overflow: hidden;
 }
 
@@ -85,7 +86,7 @@ dialog.pd-dialog::backdrop {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-weight: 650;
+  font-weight: 460;
   color: #e8e0ee;
 }
 
@@ -107,7 +108,7 @@ dialog.pd-dialog::backdrop {
   border: 0;
   border-radius: 999px;
   font-size: 14px;
-  font-weight: 550;
+  font-weight: 440;
 }
 
 .pd-dialog .pd-close:hover {
@@ -134,20 +135,18 @@ dialog.pd-dialog::backdrop {
 .pd-dialog .pd-kicker {
   color: var(--pd-muted);
   margin: 0 0 12px;
-  font-weight: 550;
+  font-weight: 440;
 }
 
 .pd-dialog .pd-header h2 {
   margin: 0;
   max-width: 18ch;
   font-family: inherit;
-  font-size: clamp(2.8rem, 7vw, 6.15rem);
-  font-stretch: 83%;
-  font-weight: 780;
-  font-variation-settings: "wdth" 83;
-  letter-spacing: -.035em;
-  word-spacing: .085em;
-  line-height: 1.04;
+  font-size: clamp(2.5rem, 6vw, 5.25rem);
+  font-weight: 370;
+  letter-spacing: -.018em;
+  word-spacing: .03em;
+  line-height: 1.09;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -211,7 +210,7 @@ dialog.pd-dialog::backdrop {
   color: var(--pd-muted);
   white-space: nowrap;
   font-size: 14px;
-  font-weight: 580;
+  font-weight: 450;
 }
 
 .pd-dialog .pd-nav button[aria-current],
@@ -251,7 +250,7 @@ dialog.pd-dialog::backdrop {
 .pd-dialog .pd-messages h4 {
   margin: 4px 0 0;
   font-size: 15px;
-  font-weight: 620;
+  font-weight: 450;
   color: var(--pd-muted);
 }
 
@@ -261,7 +260,7 @@ dialog.pd-dialog::backdrop {
   margin: 0;
   color: #dad4df;
   font-size: clamp(1rem, 1.5vw, 1.17rem);
-  font-weight: 430;
+  font-weight: 400;
   line-height: 1.64;
 }
 
@@ -269,9 +268,9 @@ dialog.pd-dialog::backdrop {
 .pd-dialog .pd-chapter .pd-lead {
   font-size: clamp(1.45rem, 3.1vw, 2.55rem);
   max-width: 39ch;
-  font-weight: 545;
+  font-weight: 400;
   line-height: 1.18;
-  letter-spacing: -.032em;
+  letter-spacing: -.012em;
   color: var(--pd-ink);
 }
 
@@ -287,10 +286,9 @@ dialog.pd-dialog::backdrop {
 .pd-dialog .pd-chapter > h3 {
   margin: 0 0 19px;
   font-size: clamp(1.8rem, 4.5vw, 3.4rem);
-  font-weight: 685;
-  font-variation-settings: "wdth" 86;
+  font-weight: 405;
   line-height: 1.1;
-  letter-spacing: -.045em;
+  letter-spacing: -.018em;
 }
 
 .pd-dialog .pd-chapter > p + p {
@@ -309,11 +307,10 @@ dialog.pd-dialog::backdrop {
   max-width: 15ch;
   margin-bottom: 22px;
   font-size: clamp(2.4rem, 6.5vw, 5.6rem);
-  letter-spacing: -.035em;
-  word-spacing: .075em;
-  line-height: 1.04;
-  font-weight: 720;
-  font-variation-settings: "wdth" 83;
+  letter-spacing: -.018em;
+  word-spacing: .03em;
+  line-height: 1.09;
+  font-weight: 390;
   color: var(--pd-accent);
 }
 
@@ -381,8 +378,8 @@ dialog.pd-dialog::backdrop {
 .pd-dialog .pd-next strong {
   font-size: clamp(1.65rem, 4vw, 2.9rem);
   line-height: 1.1;
-  letter-spacing: -.04em;
-  font-weight: 685;
+  letter-spacing: -.015em;
+  font-weight: 405;
 }
 
 .pd-dialog .pd-next > svg {
@@ -407,7 +404,7 @@ dialog.pd-dialog::backdrop {
   background: transparent;
   color: var(--pd-ink);
   font-size: 14px;
-  font-weight: 580;
+  font-weight: 450;
 }
 
 .pd-dialog .pd-contact:hover {

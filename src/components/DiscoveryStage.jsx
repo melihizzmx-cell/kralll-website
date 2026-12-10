@@ -47,10 +47,11 @@ function MenuLink({ label, detail, onClick }) {
 }
 
 export default function DiscoveryStage({
-  onOpenSection, onOpenProject, onOpenPlayground, overlayOpen, soundControl, onMenuChange,
+  onOpenSection, onOpenProject, onOpenPlayground, overlayOpen, soundControl, onMenuChange, light,
 }) {
   const [discovered, setDiscovered] = useState(false)
   const [menu, setMenu] = useState(null)
+  const shell = useRef(null)
   const stage = useRef(null)
   const field = useRef(null)
   const dialog = useRef(null)
@@ -67,11 +68,38 @@ export default function DiscoveryStage({
   const menuOpen = Boolean(menu && !overlayOpen)
   useEffect(() => { onMenuChange?.(menuOpen) }, [menuOpen, onMenuChange])
 
+  useLayoutEffect(() => {
+    // Read the hit boxes together, then write opacity. The beam and dragging
+    // both use this pass, including the few frames of glide after release.
+    const targets = [...shell.current.querySelectorAll(".discovery-place, .discovery-rail button")]
+    function illuminate() {
+      const point = light.current.point
+      const levels = targets.map((target) => {
+        if (!point) return "0.10"
+        const rect = target.getBoundingClientRect()
+        const dx = Math.max(rect.left - point.x, point.x - rect.right, 0)
+        const dy = Math.max(rect.top - point.y, point.y - rect.bottom, 0)
+        const radius = point.touch ? 120 : 220
+        const t = Math.max(0, Math.min(1, (radius - Math.hypot(dx, dy)) / (radius - 14)))
+        return (0.1 + 0.9 * t * t * (3 - 2 * t)).toFixed(2)
+      })
+      targets.forEach((target, index) => {
+        if (target.style.getPropertyValue("--light-opacity") !== levels[index]) {
+          target.style.setProperty("--light-opacity", levels[index])
+        }
+      })
+    }
+    light.current.onChange = illuminate
+    illuminate()
+    return () => { light.current.onChange = null }
+  }, [discovered, light])
+
   const paint = useCallback(() => {
     frame.current = 0
     const { x, y } = pan.current
     field.current.style.transform = `translate3d(${x}px, ${y}px, 0)`
-  }, [])
+    light.current.onChange?.()
+  }, [light])
 
   const stopCoast = useCallback(() => {
     cancelAnimationFrame(coastFrame.current)
@@ -206,6 +234,7 @@ export default function DiscoveryStage({
   }
 
   function selectArea(id) {
+    if (!found.current) move(0, 0)
     if (id === "about") onOpenSection("hakkimda")
     else if (id === "ai-lab") onOpenSection("ai-arsiv")
     else if (id === "playground") onOpenPlayground()
@@ -219,7 +248,7 @@ export default function DiscoveryStage({
   }
 
   return (
-    <main className="discovery-shell" onPointerDownCapture={stopCoast} aria-label="Melih Şentürk portfolyosu" inert={overlayOpen ? "" : undefined}>
+    <main ref={shell} className="discovery-shell" onPointerDownCapture={stopCoast} aria-label="Melih Şentürk portfolyosu" inert={overlayOpen ? "" : undefined}>
       <div
         ref={stage}
         className={`discovery-sky${discovered ? " is-discovered" : ""}`}
@@ -241,7 +270,7 @@ export default function DiscoveryStage({
         {!discovered && (
           <button type="button" className="discovery-prompt" onClick={() => move(0, 0)}>Tut ve sürükle</button>
         )}
-        <div className="discovery-field" ref={field} hidden={!discovered}>
+        <div className="discovery-field" ref={field}>
           {categories.map(category => (
             <button
               key={category.id}

@@ -20,6 +20,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [soundEnabled, setSoundEnabled] = useState(false)
   const closing = useRef(null)
+  const light = useRef({ point: null, onChange: null })
   const [projectPath, chapter] = route.split("?bolum=")
   const project = projectRoutes.get(projectPath)
   const initialChapter = chapter === "film" || chapter === "visuals" ? chapter : undefined
@@ -113,8 +114,9 @@ export default function App() {
   return (
     <>
       <AmbientAudio />
-      <Atmosphere paused={overlayOpen || menuOpen} accent={project?.accentColor ?? sidebarSections.find(({ id }) => id === sectionId)?.accentColor} />
+      <Atmosphere light={light} paused={overlayOpen || menuOpen} accent={project?.accentColor ?? sidebarSections.find(({ id }) => id === sectionId)?.accentColor} />
       <DiscoveryStage
+        light={light}
         onMenuChange={setMenuOpen}
         onOpenProject={openProject}
         onOpenSection={openSection}
