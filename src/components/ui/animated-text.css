@@ -1,0 +1,46 @@
+.animated-text {
+  position: relative;
+  font-family: var(--ms-font, Manrope, Arial, sans-serif);
+}
+
+.animated-text__accessible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.animated-text__visual { white-space-collapse: preserve; }
+.animated-text__word { display: inline-block; max-inline-size: 100%; }
+.animated-text__glyph { display: inline-block; position: relative; }
+
+/* Reserve each letter's advance so breathing never pushes its neighbors. */
+.animated-text__glyph::before {
+  content: attr(data-glyph);
+  visibility: hidden;
+  font-weight: clamp(1, var(--breath-max), 1000);
+}
+
+.animated-text__ink {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animated-text__ink {
+    animation: animated-text-breathe var(--breath-duration) cubic-bezier(.37, 0, .63, 1) infinite alternate both;
+    animation-delay: calc(var(--breath-index) * var(--breath-delay));
+    animation-play-state: var(--animated-text-play-state, running);
+  }
+}
+
+@keyframes animated-text-breathe {
+  from { font-weight: clamp(1, var(--breath-min), 1000); }
+  to { font-weight: clamp(1, var(--breath-max), 1000); }
+}

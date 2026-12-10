@@ -1,3 +1,4 @@
+import PortfolioTitle from "./PortfolioTitle"
 import { useLayoutEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { ArrowUpRight, Pause, Play, X } from "lucide-react"
@@ -97,7 +98,7 @@ function ProjectDialog({ project, projectList, initialChapter, openingStyle, acc
         <div ref={scrollRef} className="pd-scroll" key={project.id}>
           <header className="pd-header">
             {project.subtitle && project.subtitle !== project.campaignTitle && <p className="pd-kicker">{project.subtitle}</p>}
-            <h2 id="pd-title">{project.campaignTitle ?? project.title}</h2>
+            <h2 id="pd-title"><PortfolioTitle text={project.campaignTitle ?? project.title} /></h2>
             <div className="pd-meta">
               {project.brand && project.brand !== (project.campaignTitle ?? project.title) && <span>{project.brand}</span>}
               {project.role && <span>{project.role}</span>}

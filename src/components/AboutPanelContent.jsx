@@ -1,3 +1,4 @@
+import PortfolioTitle from "./PortfolioTitle"
 import { ArrowUpRight } from "lucide-react"
 
 export default function AboutPanelContent({ data, onOpenContact }) {
@@ -5,7 +6,7 @@ export default function AboutPanelContent({ data, onOpenContact }) {
     <>
       <header className="section-heading">
         <p className="section-kicker">{data.title}</p>
-        <h2 tabIndex={-1} id="section-title" lang="en">{data.titleLines.join(" ")}</h2>
+        <h2 tabIndex={-1} id="section-title" lang="en"><PortfolioTitle text={data.titleLines.join(" ")} /></h2>
       </header>
       <div className="section-prose" lang="en">
         {data.biography.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}

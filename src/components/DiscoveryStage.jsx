@@ -5,6 +5,7 @@ import BrandMenuPage, { turknetMenu } from "./BrandMenuPage"
 import { categories, categoryColors } from "../data/categories"
 import EdgeGlow from "./EdgeGlow"
 import { GlowCard } from "./ui/spotlight-card"
+import PortfolioTitle from "./PortfolioTitle"
 import { projects } from "../data/projects"
 import { brands, discoveryMenus, otherProjects } from "../data/discoveryMenus"
 import { sidebarSections } from "../data/sidebarSections"
@@ -328,7 +329,7 @@ export default function DiscoveryStage({
   }
 
   return (
-    <main ref={shell} className="discovery-shell" onPointerDownCapture={stopCoast} aria-label="Melih Şentürk portfolyosu" inert={overlayOpen ? "" : undefined}>
+    <main ref={shell} className="discovery-shell" data-stage-paused={paused ? "" : undefined} onPointerDownCapture={stopCoast} aria-label="Melih Şentürk portfolyosu" inert={overlayOpen ? "" : undefined}>
       <header className="discovery-top">
         <button ref={indexButton} type="button" className="discovery-index" aria-haspopup="dialog"
           aria-controls="discovery-menu" onClick={() => onOpenMenu("#dizin")}>
@@ -355,7 +356,9 @@ export default function DiscoveryStage({
         }}
       >
         {!discovered && (
-          <button type="button" className="discovery-prompt" onClick={() => move(0, 0)}>Tut ve sürükle</button>
+          <button type="button" className="discovery-prompt" onClick={() => move(0, 0)}>
+            <PortfolioTitle text="Tut ve sürükle" />
+          </button>
         )}
         <div className="discovery-field" ref={field}>
           {categories.map(category => (
@@ -375,7 +378,7 @@ export default function DiscoveryStage({
               onClick={() => selectArea(category.id)}
             >
               <GlowCard as="span" customSize trackPointer={false} className="discovery-place-glow" />
-              <span lang="en" className="discovery-place-word">{category.title}</span>
+              <span lang="en" className="discovery-place-word"><PortfolioTitle text={category.title} /></span>
               <small lang="en">{category.tagline}</small>
             </button>
           ))}
@@ -387,7 +390,7 @@ export default function DiscoveryStage({
       )}
       <footer className="discovery-bottom">
         <div className="discovery-signature">
-          <h1>Melih Şentürk</h1>
+          <h1><PortfolioTitle text="Melih Şentürk" /></h1>
           <span lang="en">Art Director &amp; AI Creative</span>
         </div>
         <div className="discovery-arrows">
@@ -422,7 +425,9 @@ export default function DiscoveryStage({
           <div className="discovery-scroll">
             <BrandMenuPage ref={menuPage} route={overlayOpen ? null : routeMenu}>
               <h2 id="discovery-menu-title" tabIndex={-1}>
-                <span data-turknet-word={menu === turknetMenu ? "" : undefined}>{menuInfo?.title}</span>
+                <span data-turknet-word={menu === turknetMenu ? "" : undefined}>
+                  {menuInfo && <PortfolioTitle text={menuInfo.title} />}
+                </span>
               </h2>
               <nav aria-label={menuInfo?.title}>
                 {menu === "#dizin" && <>

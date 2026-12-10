@@ -1,3 +1,4 @@
+import PortfolioTitle from "./PortfolioTitle"
 import { useEffect, useMemo, useState } from "react"
 import { dailySignalContent } from "../data/dailySignal"
 import { generateDailySignal, getLocalDateKey, scheduleAtNextLocalMidnight } from "../lib/dailySignal"
@@ -15,7 +16,7 @@ export default function DailySignalContent({ data }) {
   return (
     <>
       <header className="section-heading">
-        <h2 tabIndex={-1} id="section-title">{data.title}</h2>
+        <h2 tabIndex={-1} id="section-title"><PortfolioTitle text={data.title} /></h2>
       </header>
       <article className={`section-note daily-signal daily-signal--motion-${signal.motionVariant}`} style={{ "--signal-color": signal.color }}>
         <div className="section-note-meta">

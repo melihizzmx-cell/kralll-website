@@ -1,3 +1,4 @@
+import PortfolioTitle from "./PortfolioTitle"
 import { useLayoutEffect, useRef, useState } from "react"
 import { ArrowLeft, ArrowUpRight, Play } from "lucide-react"
 import { monolitReels } from "../data/monolit"
@@ -38,7 +39,7 @@ function ReelPlayer({ reel, onBack, headingRef }) {
         <ArrowLeft size={17} aria-hidden="true" /> Monolit’e dön
       </button>
       <header className="section-heading">
-        <h2 ref={headingRef} tabIndex={-1} id="section-title">{reel.title}</h2>
+        <h2 ref={headingRef} tabIndex={-1} id="section-title"><PortfolioTitle text={reel.title} /></h2>
       </header>
       <video ref={videoRef} aria-label={reel.title} width={reel.width} height={reel.height}
         src={`/monolit/${reel.id}.mp4`} poster={`/monolit/${reel.id}.webp`}
@@ -79,7 +80,7 @@ export default function MonolitGallery({ archive, selected, onSelect, scrollRef 
       <div hidden={Boolean(selected)}>
         <header className="section-heading">
           <p className="section-kicker">AI Lab</p>
-          <h2 id={selected ? undefined : "section-title"} tabIndex={-1}>Monolit</h2>
+          <h2 id={selected ? undefined : "section-title"} tabIndex={-1}><PortfolioTitle text="Monolit" /></h2>
         </header>
         <ul className="monolit-grid" aria-label="Monolit videoları">
           {monolitReels.map(reel => (

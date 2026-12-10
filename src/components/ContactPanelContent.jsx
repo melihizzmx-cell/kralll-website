@@ -1,3 +1,4 @@
+import PortfolioTitle from "./PortfolioTitle"
 import { useEffect, useRef, useState } from "react"
 import { ArrowUpRight, Check, Copy } from "lucide-react"
 
@@ -28,7 +29,7 @@ export default function ContactPanelContent({ data }) {
   return (
     <>
       <header className="section-heading">
-        <h2 tabIndex={-1} id="section-title">{data.title}</h2>
+        <h2 tabIndex={-1} id="section-title"><PortfolioTitle text={data.title} /></h2>
         <p className="section-lead">{data.description}</p>
       </header>
       <div className="section-email">

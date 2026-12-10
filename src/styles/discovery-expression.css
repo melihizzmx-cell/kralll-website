@@ -1,3 +1,9 @@
+.discovery-shell[data-stage-paused] .discovery-sky,
+.discovery-shell[data-stage-paused] .discovery-signature,
+.discovery-place[data-undiscovered] {
+  --animated-text-play-state: paused;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .discovery-place > .discovery-place-word {
     --word-presence: 0;

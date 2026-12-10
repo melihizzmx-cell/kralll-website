@@ -1,3 +1,4 @@
+import PortfolioTitle from "./PortfolioTitle"
 import { useLayoutEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { X } from "lucide-react"
@@ -14,7 +15,7 @@ function ArchiveContent({ data }) {
   return (
     <>
       <header className="section-heading">
-        <h2 tabIndex={-1} id="section-title">{data.title}</h2>
+        <h2 tabIndex={-1} id="section-title"><PortfolioTitle text={data.title} /></h2>
       </header>
       {data.body?.map((paragraph) => <p className="section-lead" key={paragraph}>{paragraph}</p>)}
       {data.quotes && (

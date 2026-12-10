@@ -14,6 +14,7 @@ export default defineConfig({
         portfolio: fileURLToPath(new URL('./index.html', import.meta.url)),
         spotlightCard: fileURLToPath(new URL('./demos/spotlight-card/index.html', import.meta.url)),
         shaderSvg: fileURLToPath(new URL('./demos/shader-svg/index.html', import.meta.url)),
+        animatedText: fileURLToPath(new URL('./demos/animated-text/index.html', import.meta.url)),
       },
     },
   },
