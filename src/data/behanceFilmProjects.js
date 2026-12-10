@@ -41,7 +41,7 @@ export const filmBrandProjects = [
         },
         {
           type: "embed",
-          src: "https://player.vimeo.com/video/1167017539?autoplay=1",
+          src: "https://www.youtube.com/embed/sHXR2KLrV7U?autoplay=1&playsinline=1",
           poster: "/behance/iga-ai/03-poster.webp",
           watchUrl: "https://www.youtube.com/watch?v=sHXR2KLrV7U",
           watchLabel: "iGA’nın YouTube kanalında izle",
