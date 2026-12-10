@@ -1,7 +1,21 @@
 .discovery-shell[data-stage-paused] .discovery-sky,
 .discovery-shell[data-stage-paused] .discovery-signature,
+.discovery-shell[data-stage-paused] .discovery-top,
+.discovery-shell[data-stage-paused] .discovery-rail,
 .discovery-place[data-undiscovered] {
   --animated-text-play-state: paused;
+}
+
+.discovery-menu-link, .discovery-rail button {
+  --animated-text-animation: none;
+}
+.discovery-menu-link:is(:focus-visible, :active), .discovery-rail button:is(:focus-visible, :active) {
+  --animated-text-animation: animated-text-breathe;
+}
+@media (hover: hover) {
+  .discovery-menu-link:hover, .discovery-rail button:hover {
+    --animated-text-animation: animated-text-breathe;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

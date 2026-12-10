@@ -48,7 +48,10 @@ function MenuLink({ label, detail, accent, menuTarget, onClick }) {
   return (
     <button type="button" className="discovery-menu-link" data-menu-target={menuTarget}
       style={{ "--link-accent": accent }} onClick={onClick}>
-      <span data-turknet-word={menuTarget === turknetMenu ? "" : undefined}>{label}{detail && <small>{detail}</small>}</span>
+      <span data-turknet-word={menuTarget === turknetMenu ? "" : undefined}>
+        <PortfolioTitle text={label} />
+        {detail && <small>{detail}</small>}
+      </span>
       <span className="discovery-link-arrow" aria-hidden="true">{menuTarget ? "→" : "↗"}</span>
     </button>
   )
@@ -333,7 +336,7 @@ export default function DiscoveryStage({
       <header className="discovery-top">
         <button ref={indexButton} type="button" className="discovery-index" aria-haspopup="dialog"
           aria-controls="discovery-menu" onClick={() => onOpenMenu("#dizin")}>
-          Dizin <i aria-hidden="true" />
+          <PortfolioTitle text="Dizin" /> <i aria-hidden="true" />
         </button>
         {discovered && <ArchiveClock />}
       </header>

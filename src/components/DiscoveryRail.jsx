@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react"
+import PortfolioTitle from "./PortfolioTitle"
 import { ultrandGallery } from "../data/behanceUltrand"
 import { dailySignalContent } from "../data/dailySignal"
 import { monolitReels } from "../data/monolit"
@@ -93,7 +94,7 @@ export default function DiscoveryRail({ sections: links, paused, onSelect }) {
           }}
           onBlur={dismiss}
           onClick={() => { dismiss(); onSelect(target) }}>
-          {label}
+          <PortfolioTitle text={label} />
         </button>
       ))}
       {preview && (

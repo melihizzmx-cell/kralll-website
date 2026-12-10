@@ -5,10 +5,10 @@ export default function PortfolioTitle({ text }: { text: string }) {
     <AnimatedText
       text={text}
       fontSize="inherit"
-      minWeight={300}
+      minWeight={260}
       maxWeight={510}
-      animationDuration={2.4}
-      delayMultiplier={0.13}
+      animationDuration={1.5}
+      delayMultiplier={0.18}
     />
   )
 }

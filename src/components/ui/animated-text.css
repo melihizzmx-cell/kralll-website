@@ -34,7 +34,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .animated-text__ink {
-    animation: animated-text-breathe var(--breath-duration) cubic-bezier(.37, 0, .63, 1) infinite alternate both;
+    animation: var(--breath-duration) cubic-bezier(.37, 0, .63, 1) infinite alternate both var(--animated-text-animation, animated-text-breathe);
     animation-delay: calc(var(--breath-index) * var(--breath-delay));
     animation-play-state: var(--animated-text-play-state, running);
   }
