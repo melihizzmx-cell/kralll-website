@@ -1,5 +1,26 @@
 export const monolitReels = [
   {
+    "id": "turknet-10-kasim",
+    "discCover": "/monolit/turknet-10-kasim-disc.webp",
+    "title": "TurkNet — 10 Kasım",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "id": "evyap-10-kasim",
+    "discCover": "/monolit/evyap-10-kasim-disc.webp",
+    "title": "Evyap — 10 Kasım",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "id": "evyap-29-ekim",
+    "discCover": "/monolit/evyap-29-ekim-disc.webp",
+    "title": "Evyap — 29 Ekim",
+    "width": 1280,
+    "height": 720
+  },
+  {
     "id": "ultrand-intro",
     "discCover": "/monolit/ultrand-intro-disc.webp",
     "title": "ULTRAND — Açılış Filmi",
