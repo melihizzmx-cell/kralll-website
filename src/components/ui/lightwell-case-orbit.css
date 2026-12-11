@@ -74,6 +74,8 @@
 }
 
 .lightwell-orbit .lightwell-card {
+  --lw-paper: color-mix(in srgb, var(--lw-accent) 92%, white);
+  --lw-ink: #16131b;
   position: absolute;
   top: 0;
   left: 0;
@@ -92,6 +94,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.lightwell-orbit .lightwell-card[data-light-ink] {
+  --lw-paper: color-mix(in srgb, var(--lw-accent) 83%, #1c101c);
+  --lw-ink: #fff9f2;
+}
+
 .lightwell-strip {
   position: absolute;
   top: 0;
@@ -103,7 +110,6 @@
 }
 
 .lightwell-face {
-  --lw-frame: clamp(5px, calc(var(--lw-width) * .019), 12px);
   position: absolute;
   inset-block: 0;
   left: var(--lw-offset);
@@ -111,17 +117,56 @@
   width: var(--lw-width);
   overflow: hidden;
   border-radius: calc(var(--lw-width) * .043);
-  padding: var(--lw-frame);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--lw-accent) 82%, white),
-    var(--lw-accent) 52%, color-mix(in srgb, var(--lw-accent) 78%, #17151a));
+  color: var(--lw-ink);
+  background: var(--lw-paper);
 }
 
-.lightwell-face > img {
+.lightwell-band-name {
+  position: absolute;
+  inset: 0 4% auto;
+  height: 21.5%;
+  display: flex;
+  align-items: center;
+  font-family: var(--ms-display);
+  font-weight: 690;
+  font-size: calc(var(--lw-width) * .092);
+  line-height: 1;
+  letter-spacing: -.045em;
+  white-space: nowrap;
+}
+
+.lightwell-band-name > img {
+  display: block;
+  width: auto;
+  height: 58%;
+}
+
+.lightwell-artwork {
+  position: absolute;
+  inset: 21.5% 3.2% 4.8%;
+  overflow: hidden;
+  border-radius: calc(var(--lw-width) * .021);
+  background: color-mix(in srgb, var(--lw-accent) 32%, #18151c);
+}
+
+.lightwell-card[data-band="side"] .lightwell-band-name {
+  inset: 5% auto 5% 0;
+  width: 22%;
+  height: auto;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: calc(var(--lw-width) * .104);
+}
+
+.lightwell-card[data-band="side"] .lightwell-artwork {
+  inset: 4.8% 3.2% 4.8% 22%;
+}
+
+.lightwell-artwork > img {
   display: block;
   width: 100%;
   height: 100%;
   max-width: none;
-  border-radius: calc(var(--lw-width) * .043 - var(--lw-frame));
   object-fit: cover;
 }
 
@@ -140,22 +185,6 @@
 .lightwell-card[data-active] .lightwell-face::after {
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--lw-accent) 45%, white);
 }
-
-.lightwell-type-cover {
-  position: absolute;
-  inset: var(--lw-frame);
-  border-radius: calc(var(--lw-width) * .043 - var(--lw-frame));
-  display: grid;
-  place-items: center;
-  font-size: calc(var(--lw-width) * .22);
-  font-weight: 390;
-  letter-spacing: -.055em;
-  color: #fffaef;
-  background:
-    radial-gradient(ellipse at 120% 115%, var(--lw-accent), transparent 67%),
-    linear-gradient(120deg, #211815, color-mix(in srgb, var(--lw-accent) 52%, #372a29));
-}
-.lightwell-type-cover img { max-width: 80%; }
 
 .lightwell-footer {
   position: relative;

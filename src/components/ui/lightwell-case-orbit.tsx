@@ -11,6 +11,8 @@ export type OrbitItem = {
   image?: string
   wordmark?: string
   focus?: string
+  band?: "top" | "side"
+  lightInk?: boolean
   color: string
 }
 
@@ -264,6 +266,7 @@ export default function LightwellCaseOrbit({ items, initialIndex = 0, onIndexCha
         <div className="lightwell-flare" aria-hidden="true"><i /><b /></div>
         {items.map((brand, i) => (
           <button key={brand.id} type="button" className="lightwell-card" data-brand={brand.id}
+            data-band={brand.band ?? "top"} data-light-ink={brand.lightInk || undefined}
             data-active={i === active ? "" : undefined} ref={node => { cards.current[i] = node }}
             style={{ "--lw-accent": brand.color } as CSSProperties}
             tabIndex={-1} aria-label={`${brand.name} projelerini aç`}
@@ -271,11 +274,12 @@ export default function LightwellCaseOrbit({ items, initialIndex = 0, onIndexCha
             {strips.map((style, k) => (
               <span key={k} className="lightwell-strip" style={style} aria-hidden="true">
                 <span className="lightwell-face">
-                  {brand.image ? (
-                    <img src={brand.image} alt="" draggable={false} style={{ objectPosition: brand.focus }} />
-                  ) : (
-                    <span className="lightwell-type-cover">{brand.wordmark ? <img src={brand.wordmark} alt="" /> : brand.name}</span>
-                  )}
+                  <span className="lightwell-band-name">
+                    {brand.wordmark ? <img src={brand.wordmark} alt="" draggable={false} /> : brand.name}
+                  </span>
+                  <span className="lightwell-artwork">
+                    {brand.image && <img src={brand.image} alt="" draggable={false} style={{ objectPosition: brand.focus }} />}
+                  </span>
                 </span>
               </span>
             ))}
