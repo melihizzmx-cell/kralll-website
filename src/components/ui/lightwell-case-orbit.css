@@ -1,7 +1,7 @@
 @property --lw-scene-color {
   syntax: "<color>";
   inherits: true;
-  initial-value: #7c4dbf;
+  initial-value: #7234f3;
 }
 
 .lightwell-orbit {
@@ -16,8 +16,8 @@
   color: #f5f1f8;
   --lw-highlight: color-mix(in srgb, var(--lw-scene-color) 54%, white);
   background: radial-gradient(ellipse at 59% 52%,
-    color-mix(in srgb, var(--lw-scene-color) 30%, #101018),
-    color-mix(in srgb, var(--lw-scene-color) 12%, #0d0d13) 40%, #09090d 80%);
+    color-mix(in srgb, var(--lw-scene-color) 9%, #101014),
+    #09090c 38%, #050507 78%);
   --lw-gutter: clamp(20px, 4.2vw, 68px);
 }
 
@@ -38,7 +38,7 @@
   z-index: -1;
   pointer-events: none;
   background: radial-gradient(ellipse at var(--lw-x) var(--lw-y),
-    color-mix(in srgb, var(--lw-scene-color) 15%, transparent), transparent 46%);
+    color-mix(in srgb, var(--lw-scene-color) 7%, transparent), transparent 40%);
 }
 
 .lightwell-flare {
@@ -74,8 +74,7 @@
 }
 
 .lightwell-orbit .lightwell-card {
-  --lw-paper: color-mix(in srgb, var(--lw-accent) 92%, white);
-  --lw-ink: #16131b;
+  --lw-ink: #100d17;
   position: absolute;
   top: 0;
   left: 0;
@@ -95,8 +94,7 @@
 }
 
 .lightwell-orbit .lightwell-card[data-light-ink] {
-  --lw-paper: color-mix(in srgb, var(--lw-accent) 83%, #1c101c);
-  --lw-ink: #fff9f2;
+  --lw-ink: #fffbff;
 }
 
 .lightwell-strip {
@@ -118,7 +116,7 @@
   overflow: hidden;
   border-radius: calc(var(--lw-width) * .043);
   color: var(--lw-ink);
-  background: var(--lw-paper);
+  background: var(--lw-accent);
 }
 
 .lightwell-band-name {
@@ -170,6 +168,14 @@
   object-fit: cover;
 }
 
+/* Keep the depth cue mostly on the photograph so the lettered frame holds its color. */
+.lightwell-artwork::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(12 10 17 / calc(var(--lw-shade, 0) * .46));
+}
+
 .lightwell-face::after {
   content: "";
   position: absolute;
@@ -177,13 +183,12 @@
   pointer-events: none;
   border-radius: inherit;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lw-accent) 75%, white);
-  background:
-    linear-gradient(rgb(15 12 20 / var(--lw-shade, 0)), rgb(15 12 20 / var(--lw-shade, 0))),
-    linear-gradient(115deg, #100b151a, transparent 32%, #ffffff0d 63%, #100b1514);
+  background: linear-gradient(115deg, #100b1509, transparent 32%, #ffffff05 63%, #100b1508)
+    rgb(12 10 17 / calc(var(--lw-shade, 0) * .16));
 }
 
 .lightwell-card[data-active] .lightwell-face::after {
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--lw-accent) 45%, white);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--lw-accent) 72%, white);
 }
 
 .lightwell-footer {
