@@ -2,19 +2,25 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import DiscoveryDock from "./DiscoveryDock"
 import SheetGrip from "./SheetGrip"
 import BrandMenuPage, { turknetMenu } from "./BrandMenuPage"
+import LightwellCaseOrbit from "./ui/lightwell-case-orbit"
 import { categories, categoryColors } from "../data/categories"
 import EdgeGlow from "./EdgeGlow"
 import { GlowCard } from "./ui/spotlight-card"
 import PortfolioText from "./PortfolioText"
 import { projects } from "../data/projects"
 import { brands, discoveryMenus, otherProjects } from "../data/discoveryMenus"
+import { brandOrbitCovers } from "../data/brandOrbitCovers"
 import { sidebarSections } from "../data/sidebarSections"
 import "../styles/discovery.css"
 import "../styles/discovery-expression.css"
 import "../styles/mobile-index.css"
+import "../styles/brand-orbit-panel.css"
 
 const filmProjects = projects.filter(project => project.gallery?.items.some(item => item.type === "film" || item.type === "embed"))
 const visualProjects = projects.filter(project => project.gallery?.items.some(item => item.type === "image"))
+const orbitBrands = brands.map(({ id, name, accentColor }) => ({
+  id, name, color: accentColor, ...brandOrbitCovers[id],
+}))
 const directions = {
   ArrowLeft: [-75, 0],
   ArrowRight: [75, 0],
@@ -75,6 +81,9 @@ export default function DiscoveryStage({
   // Native dialog exits keep painting briefly after the route has closed.
   const menu = routeMenu ?? lastMenu.current
   const menuInfo = discoveryMenus.get(menu)
+  const isBrandOrbit = menu === "#markalar"
+  const brandWordmark = brandOrbitCovers[menuInfo?.brand?.id]?.wordmark
+  const orbitIndex = useRef(0)
   const workList = Boolean(menuInfo?.brand) || menu === "#isler" || menu === "#markalar" || menu === "#diger-isler"
   const stage = useRef(null)
   const field = useRef(null)
@@ -239,6 +248,7 @@ export default function DiscoveryStage({
       return
     }
     const previousMenu = sheet.open ? lastMenu.current : null
+    if (menuInfo?.brand) orbitIndex.current = brands.indexOf(menuInfo.brand)
     if (!sheet.open) {
       sheet.style.removeProperty("height")
       sheet.showModal()
@@ -266,7 +276,7 @@ export default function DiscoveryStage({
     }
     pendingFocus.current = null
     lastMenu.current = routeMenu
-  }, [routeMenu, workList, overlayOpen, stopCoast])
+  }, [routeMenu, menuInfo, workList, overlayOpen, stopCoast])
 
   function onPointerDown(event) {
     if (paused || !event.isPrimary || event.button !== 0 || gesture.current) return
@@ -391,7 +401,7 @@ export default function DiscoveryStage({
       <dialog
         ref={dialog}
         id="discovery-menu"
-        className="discovery-dialog"
+        className={isBrandOrbit ? "discovery-dialog discovery-dialog--orbit" : "discovery-dialog"}
         style={{ "--menu-accent": menuInfo?.accentColor }}
         aria-labelledby="discovery-menu-title"
         onCancel={event => { event.preventDefault(); onCloseMenu() }}
@@ -399,7 +409,7 @@ export default function DiscoveryStage({
         onKeyDown={event => { if (event.key.toLowerCase() === "r") event.stopPropagation() }}
       >
         <div className={workList ? "discovery-sheet discovery-works" : "discovery-sheet"}>
-          <SheetGrip key={overlayOpen ? "detail" : routeMenu ?? "closed"} onDismiss={onCloseMenu} />
+          {!isBrandOrbit && <SheetGrip key={overlayOpen ? "detail" : routeMenu ?? "closed"} onDismiss={onCloseMenu} />}
           <div className="discovery-sheet-top">
             {menuInfo?.parent ? (
               <button type="button" className="discovery-back" onClick={() => onMenuBack(menuInfo.parent)}>
@@ -408,18 +418,25 @@ export default function DiscoveryStage({
             ) : (
               <span>Melih Şentürk</span>
             )}
+            {isBrandOrbit && <h2 id="discovery-menu-title" tabIndex={-1}>Markalar</h2>}
             <button ref={closeButton} type="button" className="discovery-close" aria-label="Paneli kapat" onClick={onCloseMenu}>
               <span className="discovery-close-label">Kapat</span><span aria-hidden="true">×</span>
             </button>
           </div>
           <div className="discovery-scroll">
             <BrandMenuPage ref={menuPage} route={overlayOpen ? null : routeMenu}>
-              <h2 id="discovery-menu-title" tabIndex={-1}>
+              {!isBrandOrbit && <h2 id="discovery-menu-title" tabIndex={-1}>
                 <span data-turknet-word={menu === turknetMenu ? "" : undefined}>
-                  {menuInfo && <PortfolioText text={menuInfo.title} />}
+                  {brandWordmark
+                    ? <img className="discovery-brand-wordmark" src={brandWordmark} alt={menuInfo.title} />
+                    : menuInfo && <PortfolioText text={menuInfo.title} />}
                 </span>
-              </h2>
-              <nav aria-label={menuInfo?.title}>
+              </h2>}
+              {isBrandOrbit ? (
+                routeMenu && <LightwellCaseOrbit items={orbitBrands} initialIndex={orbitIndex.current}
+                  onIndexChange={index => { orbitIndex.current = index }}
+                  onOpen={id => onNavigate(`#marka/${id}`)} />
+              ) : <nav aria-label={menuInfo?.title}>
                 {menu === "#dizin" && <>
                   {["#motion", "#image-direction", "#diger-isler"].map(hash => (
                     <MenuLink key={hash} label={discoveryMenus.get(hash).title} menuTarget={hash}
@@ -434,10 +451,6 @@ export default function DiscoveryStage({
                   <MenuLink label={discoveryMenus.get("#markalar").title} menuTarget="#markalar"
                     onClick={() => onNavigate("#markalar")} />
                 )}
-                {menu === "#markalar" && brands.map(brand => (
-                  <MenuLink key={brand.id} label={brand.name} accent={brand.accentColor}
-                    menuTarget={`#marka/${brand.id}`} onClick={() => onNavigate(`#marka/${brand.id}`)} />
-                ))}
                 {menuInfo?.brand?.projects.map(project => (
                   <ProjectMenuLink key={project.id} project={project} accent={menuInfo.accentColor}
                     onClick={event => openContent(event, () => onOpenProject(project))} />
@@ -455,12 +468,12 @@ export default function DiscoveryStage({
                 {menu === "#image-direction" && visualProjects.map(project => (
                   <ProjectMenuLink key={project.id} project={project} showBrand onClick={event => openContent(event, () => onOpenProject(project, "visuals"))} />
                 ))}
-              </nav>
+              </nav>}
               {menu === "#dizin" && settingsControls}
             </BrandMenuPage>
           </div>
         </div>
-        <EdgeGlow active={Boolean(menu) && !overlayOpen} radius="var(--discovery-radius)" accentColor="var(--menu-accent)" />
+        {!isBrandOrbit && <EdgeGlow active={Boolean(menu) && !overlayOpen} radius="var(--discovery-radius)" accentColor="var(--menu-accent)" />}
       </dialog>
     </main>
   )

@@ -1,0 +1,75 @@
+.discovery-sheet .discovery-brand-wordmark {
+  display: block;
+  width: min(5.5em, 100%);
+  height: auto;
+}
+
+.discovery-dialog.discovery-dialog--orbit {
+  --discovery-radius: 0px;
+  --menu-height: 100dvh;
+  --orbit-gutter: clamp(18px, 4vmin, 52px);
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  background: #100e16;
+  box-shadow: none;
+  transition-property: opacity, overlay, display;
+}
+
+.discovery-dialog--orbit > .discovery-sheet {
+  height: var(--menu-height);
+  max-height: none;
+  padding: 0;
+}
+
+.discovery-dialog--orbit .discovery-scroll,
+.discovery-dialog--orbit .discovery-page {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: clip;
+}
+
+.discovery-dialog--orbit .discovery-sheet-top {
+  position: absolute;
+  z-index: 5;
+  inset: max(var(--orbit-gutter), env(safe-area-inset-top))
+    max(var(--orbit-gutter), env(safe-area-inset-right)) auto
+    max(var(--orbit-gutter), env(safe-area-inset-left));
+  height: auto;
+  padding: 0;
+  gap: 12px;
+  justify-content: flex-start;
+  background: transparent;
+  pointer-events: none;
+}
+
+.discovery-dialog--orbit .discovery-sheet-top::before,
+.discovery-dialog--orbit .discovery-close-label { display: none; }
+.discovery-dialog--orbit .discovery-sheet-top button { pointer-events: auto; }
+
+.discovery-dialog--orbit .discovery-sheet-top h2 {
+  margin: 0;
+  padding-left: 13px;
+  border-left: 1px solid #574c62;
+  color: #eee9f4;
+  font-size: 1rem;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  font-weight: 450;
+}
+
+.discovery-dialog--orbit .discovery-sheet-top .discovery-close {
+  display: grid;
+  margin-left: auto;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #b8a8c64d;
+  border-radius: 50%;
+  background: #100e16ad;
+}
