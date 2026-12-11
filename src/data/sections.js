@@ -96,6 +96,10 @@ export const sections = {
     eyebrow: "İLETİŞİM",
     description: "Yeni bir proje, iş birliği ya da sadece merhaba demek için:",
     email: "melihsenturkwork@gmail.com",
+    whatsapp: {
+      number: "905411091552",
+      message: "Selam Melih, portfolyonu gördüm. Bir proje hakkında konuşmak isterim.",
+    },
     socials: [
       { label: "Instagram", url: "https://www.instagram.com/mlhsntr/" },
       { label: "LinkedIn", url: "https://www.linkedin.com/in/melih-%C5%9Fent%C3%BCrk-790b90225/" },

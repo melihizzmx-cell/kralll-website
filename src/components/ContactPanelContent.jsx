@@ -1,6 +1,6 @@
 import PortfolioText from "./PortfolioText"
 import { useEffect, useRef, useState } from "react"
-import { ArrowUpRight, Check, Copy } from "lucide-react"
+import { ArrowUpRight, Check, Copy, MessageCircle } from "lucide-react"
 
 export default function ContactPanelContent({ data }) {
   const [copyState, setCopyState] = useState("idle")
@@ -35,10 +35,21 @@ export default function ContactPanelContent({ data }) {
       </header>
       <div className="section-email">
         <a ref={emailRef} href={`mailto:${data.email}`}>{data.email}</a>
-        <button type="button" className="section-action" onClick={copyEmail}>
-          {copyState === "copied" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-          {copyState === "copied" ? data.copyLabels.success : data.copyLabels.idle}
-        </button>
+        <div className="section-contact-actions">
+          <button type="button" className="section-action" onClick={copyEmail}>
+            {copyState === "copied" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+            {copyState === "copied" ? data.copyLabels.success : data.copyLabels.idle}
+          </button>
+          <a
+            className="section-action"
+            href={`https://wa.me/${data.whatsapp.number}?text=${encodeURIComponent(data.whatsapp.message)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <MessageCircle size={16} aria-hidden="true" />
+            WhatsApp’tan yaz
+          </a>
+        </div>
         <span className={copyState === "manual" ? "section-copy-help" : "sr-only"} role="status">
           {copyState === "copied" && "E-posta adresi kopyalandı."}
           {copyState === "manual" && "Seçili e-posta adresini cihazının kopyalama komutuyla kopyalayabilirsin."}

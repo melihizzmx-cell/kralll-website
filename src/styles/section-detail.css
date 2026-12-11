@@ -232,6 +232,12 @@ dialog.section-dialog::backdrop {
   overflow-wrap: anywhere;
 }
 .section-email > a:hover { color: white; }
+.section-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.section-contact-actions a { text-decoration: none; }
 .section-copy-help { color: var(--section-link); line-height: 1.4; }
 .section-links { border-top: 1px solid var(--section-line); }
 .section-links a {
