@@ -45,7 +45,7 @@ function ReelPlayer({ reel, onBack, headingRef }) {
   return (
     <article className="monolit-player">
       <button className="monolit-back" type="button" onClick={onBack}>
-        <ArrowLeft size={17} aria-hidden="true" /> Monolit’e dön
+        <ArrowLeft size={17} aria-hidden="true" /> Seçkiye dön
       </button>
       <header className="section-heading">
         <h2 ref={headingRef} tabIndex={-1} id="section-title"><PortfolioText text={reel.title} /></h2>
@@ -54,12 +54,16 @@ function ReelPlayer({ reel, onBack, headingRef }) {
         src={`/monolit/${reel.id}.mp4`} poster={`/monolit/${reel.id}.webp`}
         controls playsInline preload="metadata" onError={() => setFailed(true)} />
       {failed && <p role="status" className="monolit-error">Video burada oynatılamadı.</p>}
-      <footer className="monolit-source">
-        <time dateTime={reel.date}>{dateFormat.format(new Date(reel.date))}</time>
-        <a href={reel.sourceUrl} target="_blank" rel="noopener noreferrer">
-          Instagram’da izle <ArrowUpRight size={16} aria-hidden="true" />
-        </a>
-      </footer>
+      {(reel.date || reel.sourceUrl) && (
+        <footer className="monolit-source">
+          {reel.date && <time dateTime={reel.date}>{dateFormat.format(new Date(reel.date))}</time>}
+          {reel.sourceUrl && (
+            <a href={reel.sourceUrl} target="_blank" rel="noopener noreferrer">
+              Instagram’da izle <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          )}
+        </footer>
+      )}
     </article>
   )
 }
@@ -101,14 +105,14 @@ export default function MonolitGallery({ selected, onSelect, scrollRef }) {
     <div ref={catalogue} className="monolit-catalogue">
       <header className="section-heading">
         <p className="section-kicker">AI Lab</p>
-        <h2 id="section-title" tabIndex={-1}><PortfolioText text="Monolit" /></h2>
+        <h2 id="section-title" tabIndex={-1}><PortfolioText text="Film Seçkisi" /></h2>
       </header>
       <div className="monolit-disc-view">
         <Suspense fallback={<div className="monolit-deck-loading" aria-busy="true" aria-label="Diskler yükleniyor" />}>
           <DiscCascadeCarousel
             items={discs} defaultIndex={activeIndex} onIndexChange={setActiveIndex}
             onActivate={index => openReel(index, true)}
-            className="monolit-deck" ariaLabel="Monolit film diskleri"
+            className="monolit-deck" ariaLabel="AI Lab film diskleri"
             height="var(--monolit-deck-height, 340px)" discSize="var(--monolit-disc-size, 220px)"
             background="transparent" color="inherit" sans="var(--ms-font, sans-serif)"
             loop spin={0} autoplay={0} details={false} reviews={false}

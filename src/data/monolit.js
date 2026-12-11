@@ -1,5 +1,12 @@
 export const monolitReels = [
   {
+    "id": "ultrand-intro",
+    "discCover": "/monolit/ultrand-intro-disc.webp",
+    "title": "ULTRAND — Açılış Filmi",
+    "width": 1920,
+    "height": 1080
+  },
+  {
     "id": "De1k3T1OOEQ",
     "discCover": "/monolit/De1k3T1OOEQ-disc.webp",
     "title": "Lewis Hamilton in Istanbul",
