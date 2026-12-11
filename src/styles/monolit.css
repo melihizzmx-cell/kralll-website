@@ -1,49 +1,85 @@
-/* Shape the film catalogue inside the existing AI Lab sheet. */
-.section-sheet.section-sheet--ai-arsiv {
-  --section-inset: clamp(20px, 4vw, 44px);
-  width: min(100%, 900px);
+dialog.section-dialog.section-dialog--lab {
+  --panel-exit-transform: none;
+  padding: 0;
+  height: 100dvh;
+  background: #080c10;
+}
+
+dialog.section-dialog.section-dialog--lab[open] { display: block; }
+
+.section-dialog--lab > .section-sheet {
+  --section-radius: 0px;
+  --lab-margin: clamp(20px, 4.4vmin, 64px);
+  --lab-left: max(var(--lab-margin), env(safe-area-inset-left));
+  --lab-right: max(var(--lab-margin), env(safe-area-inset-right));
+  --lab-top: max(var(--lab-margin), env(safe-area-inset-top));
+  --lab-bottom: max(var(--lab-margin), env(safe-area-inset-bottom));
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  background: radial-gradient(ellipse at 57% 38%, #203034 0%, #10191e 40%, #080c10 77%);
+  box-shadow: none;
+}
+
+.section-dialog--lab .section-scroll {
+  height: 100%;
+  max-height: none;
+  padding: 0;
+}
+
+.section-dialog--lab .section-close {
+  top: var(--lab-top);
+  right: var(--lab-right);
+  border-color: #99b7b74a;
+  background: #0d181cb8;
+}
+
+.monolit-catalogue {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template: auto minmax(100px, 1fr) auto / minmax(0, 1fr);
+  height: 100%;
+  min-height: min-content;
+}
+
+.monolit-catalogue > .section-heading {
+  z-index: 1;
+  grid-area: 1 / 1;
+  padding: var(--lab-top) calc(var(--lab-right) + 50px) 0 var(--lab-left);
+  pointer-events: none;
 }
 
 .monolit-catalogue .section-heading h2 {
-  font-size: clamp(36px, 5vw, 64px);
+  font-size: clamp(44px, 7.5vmin, 100px);
   font-weight: 370;
-  letter-spacing: -.042em;
+  line-height: 1.04;
+  letter-spacing: -.045em;
 }
 
 .monolit-catalogue .section-heading .section-kicker {
-  color: var(--section-link);
   margin-bottom: 5px;
+  color: var(--section-link);
 }
 
 .monolit-disc-view {
-  --monolit-deck-height: clamp(218px, 40svh, 360px);
-  --monolit-disc-size: min(55cqw, clamp(146px, 26svh, 252px));
-  min-width: 0;
-  margin-top: clamp(16px, 3svh, 25px);
+  --monolit-deck-height: 100%;
+  --monolit-disc-size: min(39vw, 53svh);
+  display: contents;
+}
+
+.monolit-deck,
+.monolit-deck-loading {
+  grid-area: 1 / 1 / -1 / -1;
+  min-height: 0;
 }
 
 .monolit-disc-view .dcc-root {
   --color-primary: var(--section-link);
-  --color-background: #0a1215;
-  border-radius: clamp(16px, 2.3vw, 26px);
+  --color-background: #10191e;
 }
 
-.monolit-deck-loading {
-  height: var(--monolit-deck-height);
-  border-radius: clamp(16px, 2.3vw, 26px);
-  background: #10191c;
-}
-
-/* The component supports inline backgrounds, so keep the light under the discs. */
-.monolit-disc-view .dcc-root::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse 75% 115% at 50% 43%, #203033 0%, #121d20 49%, #090e11 100%);
-}
-
-.monolit-disc-view .dcc-stage { top: 44%; }
+.monolit-disc-view .dcc-stage { top: 48%; }
 
 .monolit-disc-view .dcc-disc::after {
   content: "";
@@ -55,50 +91,54 @@
   pointer-events: none;
 }
 
-.monolit-disc-view .dcc-slide:is([data-active], :focus-visible) .dcc-disc::after {
-  opacity: 0;
-}
+.monolit-disc-view .dcc-slide:is([data-active], :focus-visible) .dcc-disc::after { opacity: 0; }
 
 .monolit-disc-view .dcc-ctl {
-  bottom: 5px;
-  right: 8px;
-  gap: 0;
+  right: var(--lab-right);
+  bottom: var(--lab-bottom);
+  gap: 3px;
 }
 
 .monolit-disc-view .dcc-btn {
   width: 44px;
   height: 44px;
-  border: 1px solid transparent;
-  color: #c3d9da;
+  border: 1px solid #91b1b14d;
+  border-radius: 50%;
+  color: #d6e7e6;
+  background: #0c171bd9;
 }
 
-.monolit-disc-view .dcc-btn svg { width: 18px; height: 18px; }
+.monolit-disc-view .dcc-btn svg { width: 17px; height: 17px; }
 
 .monolit-disc-view .dcc-count {
-  min-width: 47px;
-  font-size: .75rem;
-  color: #adc0c2;
-  letter-spacing: .035em;
+  min-width: 52px;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+  color: #aebfc0;
 }
 
-.monolit-disc-view .dcc-count b { color: #eeffff; font-weight: 500; }
+.monolit-disc-view .dcc-count b { color: #f4fbfa; font-weight: 500; }
 
 .monolit-selection {
+  position: relative;
+  z-index: 1;
+  grid-area: 3 / 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 14px;
-  min-height: 72px;
-  padding: 12px 0;
+  justify-items: start;
+  gap: clamp(10px, 1.8vh, 20px);
+  padding: 0 var(--lab-right) var(--lab-bottom) var(--lab-left);
+  pointer-events: none;
 }
 
 .monolit-selection h3 {
-  margin: 0;
-  font-size: clamp(1.1rem, 2.5vw, 1.7rem);
-  line-height: 1.18;
+  max-width: 33ch;
+  font-size: clamp(22px, 3.5vmin, 48px);
   font-weight: 390;
-  letter-spacing: -.025em;
+  line-height: 1.1;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
   text-wrap: balance;
+  text-shadow: 0 2px 18px #05080b;
 }
 
 .section-sheet .monolit-watch {
@@ -107,51 +147,26 @@
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 8px 15px;
-  color: #d4f4f4;
-  background: color-mix(in srgb, var(--section-accent) 11%, #11181b);
+  padding: 8px 18px;
   border: 1px solid color-mix(in srgb, var(--section-accent) 40%, #283438);
   border-radius: 999px;
+  color: #d4f4f4;
+  background: #142529e6;
   font-size: .94rem;
   font-weight: 460;
   line-height: 1.2;
+  pointer-events: auto;
 }
 
-.monolit-watch svg {
-  width: 14px;
-  height: 14px;
-  fill: currentColor;
-}
+.monolit-watch svg { width: 14px; height: 14px; fill: currentColor; }
 
-.monolit-catalogue .section-block { margin-top: clamp(16px, 3svh, 28px); }
-
-@media (hover: hover) and (pointer: fine) {
-  .monolit-disc-view .dcc-btn:hover:not(:disabled),
-  .section-sheet .monolit-watch:hover {
-    color: #efffff;
-    background-color: color-mix(in srgb, var(--section-accent) 18%, #13191c);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .monolit-disc-view .dcc-disc::after { transition: opacity 250ms ease-out; }
-}
-
-@media (max-width: 600px) and (orientation: portrait) {
-  .monolit-disc-view {
-    --monolit-deck-height: clamp(215px, 73vw, 326px);
-    --monolit-disc-size: min(59cqw, 27svh);
-  }
-}
-
-@media (max-height: 480px) and (orientation: landscape) {
-  .monolit-disc-view {
-    --monolit-deck-height: clamp(124px, 40svh, 182px);
-    --monolit-disc-size: clamp(86px, 27svh, 120px);
-    margin-top: 8px;
-  }
-  .monolit-catalogue .section-heading h2 { font-size: 32px; }
-  .monolit-selection { min-height: 52px; padding-block: 4px; }
+.monolit-player {
+  display: grid;
+  grid-template-rows: auto auto minmax(120px, 1fr) auto;
+  gap: clamp(8px, 1.7vh, 20px);
+  min-height: 100%;
+  height: 100%;
+  padding: var(--lab-top) var(--lab-right) var(--lab-bottom) var(--lab-left);
 }
 
 .section-sheet .monolit-back,
@@ -164,23 +179,23 @@
   background: transparent;
   color: var(--section-link);
   font-size: .92rem;
-  font-weight: 500;
+  font-weight: 450;
   text-decoration: none;
 }
 
-.monolit-back { padding: 0; }
+.monolit-back { justify-self: start; padding: 0; }
 .monolit-source a:hover, .monolit-back:hover { text-decoration: underline; }
-.monolit-player .section-heading { margin: 10px 0 20px; }
-.monolit-player .section-heading h2 { font-size: clamp(1.8rem, 4.4vw, 3.2rem); }
+.monolit-player .section-heading h2 {
+  font-size: clamp(1.55rem, 4.4vmin, 3.4rem);
+  line-height: 1.1;
+}
 .monolit-player video {
-  display: block;
+  min-height: 0;
   width: 100%;
-  height: auto;
-  max-height: min(59dvh, 640px);
-  background: #080709;
+  height: 100%;
+  background: #06090c;
   object-fit: contain;
 }
-
 
 .monolit-source {
   display: flex;
@@ -188,16 +203,43 @@
   justify-content: space-between;
   align-items: center;
   gap: 2px 16px;
-  padding-top: 8px;
 }
 
 .monolit-source time, .monolit-error { color: var(--section-chrome); font-size: .9rem; }
-.section-sheet .monolit-error { margin-top: 12px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .monolit-disc-view .dcc-btn:hover:not(:disabled),
+  .section-sheet .monolit-watch:hover,
+  .section-dialog--lab .section-close:hover {
+    color: #efffff;
+    background-color: color-mix(in srgb, var(--section-accent) 18%, #13191c);
+  }
+}
+
+@media (orientation: portrait) {
+  .monolit-disc-view { --monolit-disc-size: min(68vw, 49svh); }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .section-dialog--lab > .section-sheet { --lab-margin: clamp(10px, 3vmin, 18px); }
+  .monolit-catalogue .section-heading h2 { font-size: 34px; }
+  .monolit-disc-view { --monolit-disc-size: min(39vw, 49svh); }
+  .monolit-selection {
+    grid-template-columns: auto auto;
+    justify-content: start;
+    align-items: center;
+    gap: 12px;
+    padding-right: calc(var(--lab-right) + 165px);
+  }
+  .monolit-selection h3 { font-size: clamp(17px, 3.3vw, 22px); }
+  .monolit-player { gap: 3px; }
+  .monolit-player .section-heading h2 { font-size: 1.35rem; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
-  .monolit-player { animation: monolit-arrive 240ms cubic-bezier(.2,.8,.2,1) backwards; }
+  .section-dialog--lab[open] > .section-sheet.section-sheet--ai-arsiv,
+  .monolit-player { animation: monolit-arrive 220ms ease-out both; }
+  .monolit-disc-view .dcc-disc::after { transition: opacity 250ms ease-out; }
 }
-@keyframes monolit-arrive {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
+
+@keyframes monolit-arrive { from { opacity: 0; } to { opacity: 1; } }

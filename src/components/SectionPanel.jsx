@@ -45,6 +45,7 @@ function SectionDialog({ sectionId, data, openingStyle, onClose, onNavigate }) {
   const dialogRef = useRef(null)
   const scrollerRef = useRef(null)
   const [selectedReel, setSelectedReel] = useState(null)
+  const isLab = sectionId === "ai-arsiv"
   const accent = sidebarSections.find(({ id }) => id === sectionId)?.accentColor
 
   useLayoutEffect(() => {
@@ -71,7 +72,7 @@ function SectionDialog({ sectionId, data, openingStyle, onClose, onNavigate }) {
   return (
     <dialog
       ref={dialogRef}
-      className="section-dialog"
+      className={isLab ? "section-dialog section-dialog--lab" : "section-dialog"}
       style={openingStyle}
       aria-labelledby="section-title"
       onCancel={(event) => {
@@ -93,13 +94,13 @@ function SectionDialog({ sectionId, data, openingStyle, onClose, onNavigate }) {
             <ContactPanelContent data={data} />
           ) : sectionId === "notlar" ? (
             <DailySignalContent data={data} />
-          ) : sectionId === "ai-arsiv" ? (
-            <MonolitGallery archive={data} selected={selectedReel} onSelect={setSelectedReel} scrollRef={scrollerRef} />
+          ) : isLab ? (
+            <MonolitGallery selected={selectedReel} onSelect={setSelectedReel} scrollRef={scrollerRef} />
           ) : (
             <ArchiveContent data={data} />
           )}
         </div>
-        <EdgeGlow active accentColor="var(--section-accent)" radius="var(--section-radius)" />
+        {!isLab && <EdgeGlow active accentColor="var(--section-accent)" radius="var(--section-radius)" />}
       </div>
     </dialog>
   )

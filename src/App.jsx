@@ -196,7 +196,7 @@ export default function App() {
     const hash = window.location.hash
     dialog.setAttribute("data-leaving", "")
     const animation = panel.animate([
-      { opacity: 0, transform: "translate(var(--panel-entry-x, 0px), var(--panel-entry-y, 6px)) scale(.97)" },
+      { opacity: 0, transform: "var(--panel-exit-transform, translate(var(--panel-entry-x, 0px), var(--panel-entry-y, 6px)) scale(.97))" },
     ], { duration: 165, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" })
     closing.current = animation
     animation.onfinish = () => {

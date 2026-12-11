@@ -64,7 +64,7 @@ function ReelPlayer({ reel, onBack, headingRef }) {
   )
 }
 
-export default function MonolitGallery({ archive, selected, onSelect, scrollRef }) {
+export default function MonolitGallery({ selected, onSelect, scrollRef }) {
   const [activeIndex, setActiveIndex] = useState(0)
   const origin = useRef(null)
   const headingRef = useRef(null)
@@ -123,12 +123,6 @@ export default function MonolitGallery({ archive, selected, onSelect, scrollRef 
           </button>
         </div>
       </div>
-      <section className="section-block">
-        <h3 className="section-label">{archive.title}</h3>
-        <ul className="section-index">
-          {archive.list.map(({ title, meta }) => <li key={title}><span>{title}</span><span>{meta}</span></li>)}
-        </ul>
-      </section>
     </div>
   )
 }

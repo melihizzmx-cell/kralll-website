@@ -78,13 +78,7 @@ export const sections = {
     eyebrow: "Notlar",
   },
   "ai-arsiv": {
-    title: "AI Arşivi",
-    eyebrow: "Arşiv",
-    list: [
-      { title: "Üretken görsel stil testleri", meta: "2026" },
-      { title: "Prompt tabanlı marka kimliği denemeleri", meta: "2025" },
-      { title: "AI destekli moodboard süreçleri", meta: "2025" },
-    ],
+    title: "AI Lab",
   },
   referanslar: {
     title: "Referanslar",
