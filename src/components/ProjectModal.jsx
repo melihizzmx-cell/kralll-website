@@ -101,9 +101,14 @@ function ProjectDialog({ project, projectList, initialChapter, openingStyle, acc
           <header className="pd-header">
             {project.subtitle && project.subtitle !== project.campaignTitle && <p className="pd-kicker">{project.subtitle}</p>}
             <h2 id="pd-title">
-              {project.gallery?.titleArtwork
-                ? <img className="pd-title-artwork" src={project.gallery.titleArtwork} alt={project.campaignTitle} />
-                : <PortfolioText text={project.campaignTitle ?? project.title} />}
+              {project.gallery?.titleArtwork ? (
+                <span className="pd-title-artwork">
+                  <img src={project.gallery.titleArtwork} alt={project.campaignTitle} />
+                  <svg className="pd-title-ink" aria-hidden="true" focusable="false">
+                    <use href={`${project.gallery.titleArtwork}#lettering`} width="100%" height="100%" />
+                  </svg>
+                </span>
+              ) : <PortfolioText text={project.campaignTitle ?? project.title} />}
             </h2>
             <div className="pd-meta">
               {project.brand && project.brand !== (project.campaignTitle ?? project.title) && <span>{project.brand}</span>}

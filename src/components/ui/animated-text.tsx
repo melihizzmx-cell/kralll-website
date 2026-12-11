@@ -41,8 +41,8 @@ function graphemes(word: string) {
 export function AnimatedText({
   text,
   fontSize = 150,
-  minWeight = 0,
-  maxWeight = 840,
+  minWeight = 200,
+  maxWeight = 800,
   animationDuration = 1.5,
   delayMultiplier = .25,
   className,

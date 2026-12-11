@@ -287,7 +287,7 @@ export default function LightwellCaseOrbit({ items, initialIndex = 0, onIndexCha
           <span data-turknet-word={current.id === "turknet" ? "" : undefined} key={current.id}>
             {current.wordmark
               ? <img className="lightwell-wordmark" src={current.wordmark} alt={current.name} />
-              : <AnimatedText text={current.name} fontSize="inherit" minWeight={340} maxWeight={510} />}
+              : <AnimatedText text={current.name} fontSize="inherit" />}
           </span>
           <ArrowUpRight size={22} strokeWidth={1.4} aria-hidden="true" />
         </button>
