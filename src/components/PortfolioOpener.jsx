@@ -28,7 +28,7 @@ export default function PortfolioOpener({ onEnter, textMotion }) {
     <main className="portfolio-opener" ref={screen} aria-label="Melih Şentürk portfolyosu">
       <div className="opener-prologue" aria-hidden="true" onClick={enter}>
         {unavailable ? <span className="opener-name">Melih Şentürk</span> : (
-          <LedBadges key={animate ? "moving" : "still"} messages={badgeMessages} className="opener-led-pile"
+          <LedBadges key={animate ? "moving" : "still"} messages={badgeMessages} font="5x7" className="opener-led-pile"
             speed={animate ? 1 : 0} interactive={animate} onUnavailable={() => setUnavailable(true)} />
         )}
       </div>

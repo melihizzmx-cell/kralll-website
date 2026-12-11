@@ -14,7 +14,7 @@
   background: transparent;
   color: var(--discovery-ink);
   color-scheme: dark;
-  font: 400 16px/1.4 var(--ms-font, "Manrope", Arial, sans-serif);
+  font: 400 16px/1.4 var(--ms-font);
 }
 .discovery-shell button:focus-visible {
   outline: 2px solid var(--area-accent, var(--link-accent, var(--discovery-light)));
@@ -221,6 +221,7 @@
   font-size: 25px;
 }
 .discovery-sheet h2 {
+  font-family: var(--ms-display);
   margin: 22px 0;
   font-size: clamp(38px, 4.8vw, 59px);
   font-weight: 380;

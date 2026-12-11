@@ -1,3 +1,17 @@
+[data-project-brand="milli-piyango"]:not(.pd-dialog),
+.pd-dialog[data-project-brand="milli-piyango"] :is(.pd-header, .pd-notes, .pd-gallery-copy) {
+  --ms-font: "Galano Grotesque", "Hanken Grotesk", sans-serif;
+  --ms-display: var(--ms-font);
+  font-family: var(--ms-font);
+}
+
+.pd-title-artwork {
+  display: block;
+  width: 6.7em;
+  max-width: 100%;
+  height: auto;
+}
+
 dialog.pd-dialog {
   --pd-radius: 32px;
   --pd-paper: #100c16;
@@ -23,7 +37,7 @@ dialog.pd-dialog {
   color: var(--pd-ink);
   color-scheme: dark;
   cursor: auto;
-  font-family: var(--ms-font, "Manrope", Arial, sans-serif);
+  font-family: var(--ms-font);
   font-weight: 400;
   overflow: hidden;
 }
@@ -141,7 +155,7 @@ dialog.pd-dialog::backdrop {
 .pd-dialog .pd-header h2 {
   margin: 0;
   max-width: 18ch;
-  font-family: inherit;
+  font-family: var(--ms-display);
   font-size: clamp(2.5rem, 6vw, 5.25rem);
   font-weight: 370;
   letter-spacing: -.018em;

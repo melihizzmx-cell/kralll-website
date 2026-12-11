@@ -83,6 +83,7 @@ function ProjectDialog({ project, projectList, initialChapter, openingStyle, acc
     <dialog
       ref={dialogRef}
       className="pd-dialog"
+      data-project-brand={project.brandId}
       style={{ ...openingStyle, "--pd-project": accentColor }}
       aria-labelledby="pd-title"
       onCancel={(event) => { event.preventDefault(); onClose() }}
@@ -99,7 +100,11 @@ function ProjectDialog({ project, projectList, initialChapter, openingStyle, acc
         <div ref={scrollRef} className="pd-scroll" key={project.id}>
           <header className="pd-header">
             {project.subtitle && project.subtitle !== project.campaignTitle && <p className="pd-kicker">{project.subtitle}</p>}
-            <h2 id="pd-title"><PortfolioText text={project.campaignTitle ?? project.title} /></h2>
+            <h2 id="pd-title">
+              {project.gallery?.titleArtwork
+                ? <img className="pd-title-artwork" src={project.gallery.titleArtwork} alt={project.campaignTitle} />
+                : <PortfolioText text={project.campaignTitle ?? project.title} />}
+            </h2>
             <div className="pd-meta">
               {project.brand && project.brand !== (project.campaignTitle ?? project.title) && <span>{project.brand}</span>}
               {project.role && <span>{project.role}</span>}
@@ -121,7 +126,7 @@ function ProjectDialog({ project, projectList, initialChapter, openingStyle, acc
                 <button type="button" className="pd-next" onClick={() => onNavigate(next)}>
                   <span>
                     <small>Sıradaki proje</small>
-                    <strong><PortfolioText text={next.campaignTitle ?? next.title} /></strong>
+                    <strong data-project-brand={next.brandId}><PortfolioText text={next.campaignTitle ?? next.title} /></strong>
                   </span>
                   <ArrowUpRight aria-hidden="true" />
                 </button>

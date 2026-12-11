@@ -114,7 +114,7 @@ export default function MonolitGallery({ selected, onSelect, scrollRef }) {
             onActivate={index => openReel(index, true)}
             className="monolit-deck" ariaLabel="AI Lab film diskleri"
             height="var(--monolit-deck-height, 340px)" discSize="var(--monolit-disc-size, 220px)"
-            background="transparent" color="inherit" sans="var(--ms-font, sans-serif)"
+            background="transparent" color="inherit" sans="var(--ms-font)" serif="var(--ms-display)" display="var(--ms-display)"
             loop spin={0} autoplay={0} details={false} reviews={false}
             frame={false} indexLabel="" hint=""
           />

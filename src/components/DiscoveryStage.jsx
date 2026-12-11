@@ -49,9 +49,9 @@ function ArchiveClock() {
   )
 }
 
-function MenuLink({ label, detail, accent, menuTarget, onClick }) {
+function MenuLink({ label, detail, accent, menuTarget, brandId, onClick }) {
   return (
-    <button type="button" className="discovery-menu-link" data-menu-target={menuTarget}
+    <button type="button" className="discovery-menu-link" data-menu-target={menuTarget} data-project-brand={brandId}
       style={{ "--link-accent": accent }} onClick={onClick}>
       <span data-turknet-word={menuTarget === turknetMenu ? "" : undefined}>
         {label}
@@ -67,7 +67,7 @@ function ProjectMenuLink({ project, showBrand = false, accent, onClick }) {
   return (
     <MenuLink label={<PortfolioText text={title} />}
       detail={showBrand && project.brand !== title ? project.brand : undefined}
-      accent={accent} onClick={onClick} />
+      brandId={project.brandId} accent={accent} onClick={onClick} />
   )
 }
 
@@ -408,7 +408,7 @@ export default function DiscoveryStage({
         onClick={event => { if (event.target === event.currentTarget) onCloseMenu() }}
         onKeyDown={event => { if (event.key.toLowerCase() === "r") event.stopPropagation() }}
       >
-        <div className={workList ? "discovery-sheet discovery-works" : "discovery-sheet"}>
+        <div className={workList ? "discovery-sheet discovery-works" : "discovery-sheet"} data-project-brand={menuInfo?.brand?.id}>
           {!isBrandOrbit && <SheetGrip key={overlayOpen ? "detail" : routeMenu ?? "closed"} onDismiss={onCloseMenu} />}
           <div className="discovery-sheet-top">
             {isBrandOrbit || menuInfo?.parent ? (

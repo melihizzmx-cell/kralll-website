@@ -1,7 +1,6 @@
 @import "../styles.css" layer(original);
 
 :root {
-  --ms-font: "Manrope", Arial, Helvetica, sans-serif;
   --font-mono: var(--ms-font);
   --font-hand: var(--ms-font);
   --font-serif: var(--ms-font);
@@ -56,7 +55,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #afc9ff; outline-offs
 }
 .film-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .film-header p { color: var(--film-ink); font-size: 13px; margin: 0 0 5px; }
-.film-header h2 { font: 390 clamp(26px,5vw,38px)/1.1 var(--ms-font); letter-spacing: -.015em; margin: 0; }
+.film-header h2 { font: 390 clamp(26px,5vw,38px)/1.1 var(--ms-display); letter-spacing: -.015em; margin: 0; }
 .film-header button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--film-rule); color: white; }
 .film-header button:is(:hover, :focus-visible) { border-color: var(--film-ink); outline-color: var(--film-ink); }
 .film-shell video { width: 100%; display: block; max-height: min(65dvh, 560px); aspect-ratio: 4/5; object-fit: contain; background: #07080a; border-radius: calc(var(--film-radius) - 10px); }

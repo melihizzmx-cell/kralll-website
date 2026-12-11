@@ -22,6 +22,7 @@
 }
 
 .opener-name {
+  font-family: var(--ms-display);
   font-size: clamp(2.5rem, 7vw, 6rem);
   font-weight: 350;
   letter-spacing: -.05em;

@@ -248,9 +248,9 @@ vercel --prod
 - Site tek sayfalık (SPA) ama herhangi bir client-side routing kütüphanesi
   kullanmıyor (tüm gezinme modal/panel açıp kapamakla çalışıyor), bu yüzden
   ekstra bir "SPA rewrite" kuralına ihtiyaç yok.
-- Fontlar (Caveat, Fraunces, IBM Plex Mono) `src/assets/fonts/` altında
-  yerel olarak barındırılıyor; harici bir font CDN'ine bağımlılık yok,
-  Vercel tarafında ek bir ayar gerektirmiyor.
+- Başlıklarda Bricolage Grotesque, arayüz ve açıklamalarda Hanken Grotesk
+  kullanılır. Türkçe karakterleri içeren font dosyaları `src/assets/fonts/`,
+  lisansları `public/licenses/` altında bulunur.
 
 ---
 

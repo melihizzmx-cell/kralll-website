@@ -98,7 +98,7 @@
 .music-record-copy { min-width: 0; }
 .music-title {
   margin: 0;
-  font: 480 clamp(18px, 5vw, 22px)/1.16 var(--ms-font, sans-serif);
+  font: 480 clamp(18px, 5vw, 22px)/1.16 var(--ms-display);
   text-wrap: balance;
   overflow-wrap: anywhere;
   text-shadow: 0 2px 8px #000, 0 0 16px #0009;

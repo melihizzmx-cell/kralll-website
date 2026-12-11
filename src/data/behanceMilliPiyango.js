@@ -2,6 +2,7 @@ const media = "/behance/milli-piyango"
 
 export const milliPiyangoGallery = {
   title: "Hayallere geri sayım başladı",
+  titleArtwork: `${media}/kampanya-basligi.svg`,
   description:
     "Milli Piyango’nun yılbaşı çekilişi için hazırlanan bilet satış kampanyasında çeyrek, yarım ve tam bilet sırayla kadraja giriyor. Bir biletin kâğıt kenarı bir sonraki görüntüyü açıyor ve filmin ışıklı çerçevesindeki beş hayali baskıdaki üç bilet rengine bağlıyor.",
   items: [
