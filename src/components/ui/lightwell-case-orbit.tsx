@@ -258,7 +258,8 @@ export default function LightwellCaseOrbit({ items, initialIndex = 0, onIndexCha
   }
 
   return (
-    <div ref={root} className="lightwell-orbit" role="region" aria-roledescription="galeri" aria-label="Marka seçimi">
+    <div ref={root} className="lightwell-orbit" role="region" aria-roledescription="galeri" aria-label="Marka seçimi"
+      style={{ "--lw-scene-color": current.color } as CSSProperties}>
       <div ref={stage} className="lightwell-stage">
         <div className="lightwell-flare" aria-hidden="true"><i /><b /></div>
         {items.map((brand, i) => (

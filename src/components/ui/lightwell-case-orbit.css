@@ -1,3 +1,9 @@
+@property --lw-scene-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #7c4dbf;
+}
+
 .lightwell-orbit {
   position: relative;
   isolation: isolate;
@@ -8,7 +14,10 @@
   min-height: 0;
   overflow: hidden;
   color: #f5f1f8;
-  background: radial-gradient(ellipse at 59% 46%, #241d30 0%, #110f17 34%, #09090d 74%);
+  --lw-highlight: color-mix(in srgb, var(--lw-scene-color) 54%, white);
+  background: radial-gradient(ellipse at 59% 52%,
+    color-mix(in srgb, var(--lw-scene-color) 30%, #101018),
+    color-mix(in srgb, var(--lw-scene-color) 12%, #0d0d13) 40%, #09090d 80%);
   --lw-gutter: clamp(20px, 4.2vw, 68px);
 }
 
@@ -28,7 +37,8 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse at var(--lw-x) var(--lw-y), #ae7bf810, transparent 42%);
+  background: radial-gradient(ellipse at var(--lw-x) var(--lw-y),
+    color-mix(in srgb, var(--lw-scene-color) 15%, transparent), transparent 46%);
 }
 
 .lightwell-flare {
@@ -40,14 +50,17 @@
   width: min(72vw, 83vh);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, #fff9ff 0%, #e0cef49c 2%, #b19cd62e 7%, #927eae13 20%, transparent 75%);
+  background: radial-gradient(closest-side, #fffaf6,
+    color-mix(in srgb, var(--lw-highlight) 76%, transparent) 2%,
+    color-mix(in srgb, var(--lw-scene-color) 40%, transparent) 8%,
+    color-mix(in srgb, var(--lw-scene-color) 9%, transparent) 26%, transparent 75%);
 }
 
 .lightwell-flare i, .lightwell-flare b { position: absolute; display: block; inset: 0; }
 .lightwell-flare i {
-  background: repeating-conic-gradient(from 5deg, #e0c4ff6b 0deg, transparent 1.2deg 15deg);
+  background: repeating-conic-gradient(from 5deg, var(--lw-highlight) 0deg, transparent 1.2deg 15deg);
   mask-image: radial-gradient(closest-side, #000, #0005 22%, transparent 70%);
-  opacity: 0.35;
+  opacity: .22;
 }
 .lightwell-flare b {
   width: 2.8%;
@@ -55,8 +68,9 @@
   margin: auto;
   height: fit-content;
   border-radius: 50%;
-  background: #fffcff;
-  box-shadow: 0 0 12px 4px #f7dcffac, 0 0 38px 13px #cda4fd50;
+  background: color-mix(in srgb, var(--lw-scene-color) 8%, white);
+  box-shadow: 0 0 12px 4px var(--lw-highlight),
+    0 0 38px 13px color-mix(in srgb, var(--lw-scene-color) 42%, transparent);
 }
 
 .lightwell-orbit .lightwell-card {
@@ -89,6 +103,7 @@
 }
 
 .lightwell-face {
+  --lw-frame: clamp(5px, calc(var(--lw-width) * .019), 12px);
   position: absolute;
   inset-block: 0;
   left: var(--lw-offset);
@@ -96,7 +111,9 @@
   width: var(--lw-width);
   overflow: hidden;
   border-radius: calc(var(--lw-width) * .043);
-  background-color: #211b28;
+  padding: var(--lw-frame);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--lw-accent) 82%, white),
+    var(--lw-accent) 52%, color-mix(in srgb, var(--lw-accent) 78%, #17151a));
 }
 
 .lightwell-face > img {
@@ -104,6 +121,7 @@
   width: 100%;
   height: 100%;
   max-width: none;
+  border-radius: calc(var(--lw-width) * .043 - var(--lw-frame));
   object-fit: cover;
 }
 
@@ -113,19 +131,20 @@
   inset: 0;
   pointer-events: none;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 1.5px #ffffff2b;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lw-accent) 75%, white);
   background:
     linear-gradient(rgb(15 12 20 / var(--lw-shade, 0)), rgb(15 12 20 / var(--lw-shade, 0))),
     linear-gradient(115deg, #100b151a, transparent 32%, #ffffff0d 63%, #100b1514);
 }
 
 .lightwell-card[data-active] .lightwell-face::after {
-  box-shadow: inset 0 0 0 1.5px #ddc4f693;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--lw-accent) 45%, white);
 }
 
 .lightwell-type-cover {
   position: absolute;
-  inset: 0;
+  inset: var(--lw-frame);
+  border-radius: calc(var(--lw-width) * .043 - var(--lw-frame));
   display: grid;
   place-items: center;
   font-size: calc(var(--lw-width) * .22);
@@ -173,7 +192,7 @@
 }
 
 .lightwell-title > span { display: block; min-width: 0; }
-.lightwell-title svg { flex-shrink: 0; color: #c1a1df; }
+.lightwell-title svg { flex-shrink: 0; color: var(--lw-highlight); }
 .lightwell-title .lightwell-wordmark {
   display: block;
   width: min(5.5em, 100%);
@@ -191,7 +210,7 @@
 
 .lightwell-count {
   margin-right: clamp(3px, 1vw, 12px);
-  color: #bbb0c8;
+  color: color-mix(in srgb, var(--lw-highlight) 70%, #dbdbe2);
   font-size: .8rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -203,17 +222,17 @@
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 1px solid #c6abd847;
+  border: 1px solid color-mix(in srgb, var(--lw-highlight) 36%, transparent);
   border-radius: 50%;
-  color: #f2e7fc;
-  background: #b38cdb0c;
+  color: color-mix(in srgb, var(--lw-highlight) 36%, white);
+  background: color-mix(in srgb, var(--lw-scene-color) 7%, transparent);
   cursor: pointer;
 }
 .lightwell-nav button:disabled { opacity: .45; cursor: default; }
-.lightwell-orbit button:focus-visible { outline: 2px solid #ddc4f6; outline-offset: 4px; }
+.lightwell-orbit button:focus-visible { outline: 2px solid var(--lw-highlight); outline-offset: 4px; }
 @media (hover: hover) {
-  .lightwell-orbit .lightwell-nav button:hover, .lightwell-orbit .lightwell-title:hover { color: #e3c4ff; }
-  .lightwell-orbit .lightwell-nav button:hover { background: #b594d526; }
+  .lightwell-orbit .lightwell-nav button:hover, .lightwell-orbit .lightwell-title:hover { color: var(--lw-highlight); }
+  .lightwell-orbit .lightwell-nav button:hover { background: color-mix(in srgb, var(--lw-scene-color) 18%, transparent); }
 }
 
 @media (max-width: 650px) and (orientation: portrait) {
@@ -229,6 +248,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .lightwell-orbit { transition: --lw-scene-color 380ms ease-out; }
   .lightwell-stage { animation: lightwell-appear 360ms ease-out both; }
   .lightwell-title > span { animation: lightwell-appear 180ms ease-out both; }
   @keyframes lightwell-appear { from { opacity: 0; } to { opacity: 1; } }
