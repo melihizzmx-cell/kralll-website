@@ -1,5 +1,5 @@
 import PortfolioText from "./PortfolioText"
-import { useLayoutEffect, useRef, useState } from "react"
+import { useLayoutEffect, useRef } from "react"
 import { createPortal } from "react-dom"
 import { X } from "lucide-react"
 import { sections } from "../data/sections"
@@ -41,10 +41,9 @@ function ArchiveContent({ data }) {
   )
 }
 
-function SectionDialog({ sectionId, data, openingStyle, onClose, onNavigate }) {
+function SectionDialog({ sectionId, data, openingStyle, onClose, onNavigate, selectedReel, onOpenReel, onReelBack }) {
   const dialogRef = useRef(null)
   const scrollerRef = useRef(null)
-  const [selectedReel, setSelectedReel] = useState(null)
   const isLab = sectionId === "ai-arsiv"
   const accent = sidebarSections.find(({ id }) => id === sectionId)?.accentColor
 
@@ -64,10 +63,7 @@ function SectionDialog({ sectionId, data, openingStyle, onClose, onNavigate }) {
     scrollerRef.current.querySelector("h2")?.focus({ preventScroll: true })
   }, [sectionId])
 
-  function dismiss() {
-    if (selectedReel) setSelectedReel(null)
-    else onClose()
-  }
+  const dismiss = selectedReel ? onReelBack : onClose
 
   return (
     <dialog
@@ -95,7 +91,7 @@ function SectionDialog({ sectionId, data, openingStyle, onClose, onNavigate }) {
           ) : sectionId === "notlar" ? (
             <DailySignalContent data={data} />
           ) : isLab ? (
-            <MonolitGallery selected={selectedReel} onSelect={setSelectedReel} scrollRef={scrollerRef} />
+            <MonolitGallery selected={selectedReel} onSelect={onOpenReel} onBack={onReelBack} scrollRef={scrollerRef} />
           ) : (
             <ArchiveContent data={data} />
           )}
@@ -106,11 +102,11 @@ function SectionDialog({ sectionId, data, openingStyle, onClose, onNavigate }) {
   )
 }
 
-export default function SectionPanel({ sectionId, openingStyle, onClose, onNavigate }) {
+export default function SectionPanel({ sectionId, ...props }) {
   const data = sections[sectionId]
   if (!data) return null
   return createPortal(
-    <SectionDialog key={sectionId} sectionId={sectionId} data={data} openingStyle={openingStyle} onClose={onClose} onNavigate={onNavigate} />,
+    <SectionDialog key={sectionId} sectionId={sectionId} data={data} {...props} />,
     document.body
   )
 }

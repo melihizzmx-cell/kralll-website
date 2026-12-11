@@ -49,16 +49,19 @@
   pointer-events: auto;
   --ink-tint: calc((var(--light-opacity, .10) - .10) * 90%);
   color: color-mix(in srgb, var(--area-accent) var(--ink-tint), #d7cfdf);
-  opacity: var(--light-opacity, .10);
+  --place-opacity: max(var(--resting-opacity, .10), var(--light-opacity, .10), var(--focus-opacity, 0));
+  opacity: var(--place-opacity);
   transition: opacity 130ms ease-out;
 }
 .discovery-place:focus-visible {
   --focus-opacity: 1;
   --ink-tint: 81%;
-  opacity: 1;
   transition: none;
 }
 .discovery-place:focus-visible small { opacity: 1; }
+@media (hover: none), (pointer: coarse) {
+  .discovery-place--selected-works, .discovery-place--ai-lab { --resting-opacity: .68; }
+}
 .discovery-place[data-undiscovered] {
   opacity: 0;
   pointer-events: none;
@@ -325,9 +328,9 @@
   to { transform: translate(-50%, -50%); }
 }
 @keyframes discovery-works-light {
-  0%, 100% { opacity: var(--focus-opacity, var(--light-opacity, .10)); }
+  0%, 100% { opacity: var(--place-opacity); }
   35% {
-    opacity: max(.86, var(--focus-opacity, var(--light-opacity, .10)));
+    opacity: max(.86, var(--place-opacity));
     color: var(--area-accent);
   }
 }

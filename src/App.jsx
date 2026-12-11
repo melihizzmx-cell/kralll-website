@@ -13,10 +13,12 @@ import { projects } from "./data/projects"
 import { sidebarSections } from "./data/sidebarSections"
 import { categoryColors } from "./data/categories"
 import { discoveryMenus } from "./data/discoveryMenus"
+import { aiLabRoute, monolitReels, reelRoute } from "./data/monolit"
 
 const projectRoutes = new Map(projects.map((project) => [`#proje/${project.id}`, project]))
 const sectionRoutes = new Map(sidebarSections.filter(({ id }) => id !== "isler")
   .map(({ id }) => [`#bolum/${id}`, id]))
+const reelRoutes = new Map(monolitReels.map(reel => [reelRoute(reel), reel]))
 const playgroundRoute = "#deney/little-melih"
 const openerRoute = "#giris"
 const chapterCategories = { film: "motion", visuals: "image-direction" }
@@ -35,7 +37,9 @@ function readPage() {
   const page = saved?.hash === hash && Array.isArray(saved.trail)
     ? saved : { hash, trail: window.history.state?.fromDiscovery ? [""] : [] }
   // Old shared links now open the carousel in the same history entry.
-  return hash === "#isler" ? replacePage("#markalar", page.trail, page.origin) : page
+  if (hash === "#isler") return replacePage("#markalar", page.trail, page.origin)
+  if (hash.startsWith(aiLabRoute + "/") && !reelRoutes.has(hash)) return replacePage(aiLabRoute, page.trail, page.origin)
+  return page
 }
 
 function replacePage(hash, trail, origin) {
@@ -68,7 +72,8 @@ export default function App() {
   const [projectPath, chapter] = route.split("?bolum=")
   const project = projectRoutes.get(projectPath)
   const initialChapter = chapter === "film" || chapter === "visuals" ? chapter : undefined
-  const sectionId = sectionRoutes.get(route)
+  const selectedReel = reelRoutes.get(route)
+  const sectionId = selectedReel ? "ai-arsiv" : sectionRoutes.get(route)
   const playgroundOpen = route === playgroundRoute
   const overlayOpen = Boolean(project || sectionId || playgroundOpen)
   const originMenu = overlayOpen ? page.trail.at(-1) : null
@@ -146,7 +151,7 @@ export default function App() {
     if (current.hash === hash || traversal.current) return
     const click = activation.current
     if (!current.hash) stageTrigger.current = click?.trigger ?? document.activeElement
-    if (overlayOpen) {
+    if (overlayOpen && !(current.hash === aiLabRoute && reelRoutes.has(hash))) {
       // The next project and contact CTA share their opener's return path.
       setPage(replacePage(hash, current.trail, click?.point))
     } else {
@@ -226,9 +231,9 @@ export default function App() {
   }, [openPlayground, overlayOpen, showingOpener])
 
   useEffect(() => {
-    const label = project?.campaignTitle ?? project?.title ?? section?.label ?? (playgroundOpen ? "Little Melih" : menuData?.title)
+    const label = selectedReel?.title ?? project?.campaignTitle ?? project?.title ?? section?.label ?? (playgroundOpen ? "Little Melih" : menuData?.title)
     document.title = label ? `${label} · Melih Şentürk` : "Melih Şentürk — Art Director & AI Creative"
-  }, [project, section, playgroundOpen, menuData])
+  }, [selectedReel, project, section, playgroundOpen, menuData])
 
   function openMusic(event) {
     musicTrigger.current = event.currentTarget
@@ -269,7 +274,9 @@ export default function App() {
       <PortfolioMusic open={musicOpen} playing={musicPlaying} onPlayingChange={setMusicPlaying}
         showLauncher={!menu && !overlayOpen} onOpen={openMusic} onClose={() => setMusicOpen(false)} trigger={musicTrigger} />
       <ProjectModal openingStyle={openingStyle} projectList={menuData?.brand?.projects} initialChapter={initialChapter} project={project ?? null} accentColor={projectAccent} onClose={close} onNavigate={openProject} onOpenContact={() => openSection("iletisim")} />
-      <SectionPanel openingStyle={openingStyle} sectionId={sectionId ?? null} onClose={close} onNavigate={openSection} />
+      <SectionPanel openingStyle={openingStyle} sectionId={sectionId ?? null} selectedReel={selectedReel}
+        onOpenReel={reel => navigate(reelRoute(reel))} onReelBack={() => backToMenu(aiLabRoute)}
+        onClose={close} onNavigate={openSection} />
       <PlaygroundOverlay openingStyle={openingStyle} open={playgroundOpen} accentColor={categoryColors.playground} onClose={close} />
     </div>
   )

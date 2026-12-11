@@ -74,6 +74,13 @@ dialog.section-dialog.section-dialog--lab[open] { display: block; }
   min-height: 0;
 }
 
+.monolit-deck-loading {
+  display: grid;
+  place-items: center;
+  color: var(--section-chrome);
+  font-size: .94rem;
+}
+
 .monolit-disc-view .dcc-root {
   --color-primary: var(--section-link);
   --color-background: #10191e;
@@ -151,6 +158,7 @@ dialog.section-dialog.section-dialog--lab[open] { display: block; }
   border: 1px solid color-mix(in srgb, var(--section-accent) 40%, #283438);
   border-radius: 999px;
   color: #d4f4f4;
+  text-decoration: none;
   background: #142529e6;
   font-size: .94rem;
   font-weight: 460;
@@ -162,10 +170,10 @@ dialog.section-dialog.section-dialog--lab[open] { display: block; }
 
 .monolit-player {
   display: grid;
-  grid-template-rows: auto auto minmax(120px, 1fr) auto;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(8px, 1.7vh, 20px);
   min-height: 100%;
-  height: 100%;
   padding: var(--lab-top) var(--lab-right) var(--lab-bottom) var(--lab-left);
 }
 
@@ -190,9 +198,11 @@ dialog.section-dialog.section-dialog--lab[open] { display: block; }
   line-height: 1.1;
 }
 .monolit-player video {
-  min-height: 0;
-  width: 100%;
-  height: 100%;
+  --available-height: max(130px, calc(100dvh - var(--lab-top) - var(--lab-bottom) - 9rem));
+  justify-self: center;
+  width: min(100%, calc(var(--available-height) * var(--reel-ratio)));
+  height: auto;
+  aspect-ratio: var(--reel-ratio);
   background: #06090c;
   object-fit: contain;
 }

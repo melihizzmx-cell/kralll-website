@@ -333,6 +333,20 @@ dialog.pd-dialog::backdrop {
   border-top: 1px solid var(--pd-rule);
 }
 
+.pd-dialog .pd-reel-example {
+  display: grid;
+  grid-template-columns: minmax(72px, 32%) 1fr;
+  align-items: center;
+  gap: clamp(14px, 3vw, 30px);
+  padding-block: 16px;
+  color: var(--pd-ink);
+  text-decoration: none;
+}
+.pd-reel-example img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.pd-reel-example strong { display: block; font-family: var(--ms-display); font-size: clamp(1.2rem, 3.5vw, 2rem); font-weight: 480; }
+.pd-reel-example span > span { display: inline-flex; align-items: center; gap: .45em; margin-top: .5em; color: var(--pd-accent); }
+.pd-reel-example:is(:focus-visible, :hover) span > span { text-decoration: underline; text-underline-offset: .25em; }
+
 .pd-dialog .pd-copy {
   display: grid;
   grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr);
@@ -450,6 +464,11 @@ dialog.pd-dialog::backdrop {
   .pd-dialog .pd-copy {
     grid-template-columns: minmax(0, 1fr);
     gap: 9px;
+  }
+
+  .pd-dialog[data-project-brand="binbin"] .pd-header h2 {
+    font-size: clamp(1.875rem, 9vw, 2.5rem);
+    min-block-size: 2lh;
   }
 
   .pd-dialog .pd-nav {

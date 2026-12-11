@@ -49,15 +49,10 @@
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
   .discovery-dock button { min-width: 47px; min-height: 47px; }
   .dock-label {
-    position: absolute;
-    bottom: calc(100% + 12px);
-    padding: 4px 10px;
-    border: 1px solid #ffffff22;
-    border-radius: 99px;
-    background: #1c1821;
     opacity: 0;
     pointer-events: none;
   }
+  .dock-label[data-pinned],
   .discovery-dock button:is(:hover, :focus-visible) .dock-label { opacity: 1; }
   @media (prefers-reduced-motion: no-preference) {
     .dock-tile { transition: transform 200ms cubic-bezier(.2,.8,.25,1); }

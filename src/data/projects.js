@@ -48,6 +48,7 @@ export const projects = [
   portfolioProject,
   {
     id: "ai-denemeleri",
+    featuredReelId: "DdOvSP8CVmj",
     title: "AI Denemeleri",
     subtitle: "Üretken Görsel Testleri",
     year: "2026",

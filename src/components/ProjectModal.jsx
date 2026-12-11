@@ -1,8 +1,9 @@
 import PortfolioText from "./PortfolioText"
-import { useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { ArrowUpRight, Pause, Play, X } from "lucide-react"
 import { projects } from "../data/projects"
+import { monolitReels, reelRoute } from "../data/monolit"
 import { useCaseVideoAutoplay } from "../lib/useCaseVideoAutoplay"
 import { notifyAudibleMediaStart, notifyAudibleMediaStop } from "../lib/audibleMedia"
 import EdgeGlow from "./EdgeGlow"
@@ -23,6 +24,7 @@ function ProjectDialog({ project, projectList, initialChapter, openingStyle, acc
   const scrollRef = useRef(null)
   const closeRef = useRef(null)
   const index = projectList.findIndex((item) => item.id === project.id)
+  const featuredReel = project.featuredReelId && monolitReels.find(reel => reel.id === project.featuredReelId)
   const next = index >= 0 && projectList.length > 1 ? projectList[(index + 1) % projectList.length] : null
 
   useLayoutEffect(() => {
@@ -121,6 +123,12 @@ function ProjectDialog({ project, projectList, initialChapter, openingStyle, acc
           ) : (
             <div className="pd-notes">
               <CopyBlock label="Fikir" text={project.idea} feature />
+              {featuredReel && (
+                <a className="pd-reel-example" href={reelRoute(featuredReel)}>
+                  <img src={`/monolit/${featuredReel.id}.webp`} width={featuredReel.width} height={featuredReel.height} alt="" />
+                  <span><strong lang="en">{featuredReel.title}</strong><span>AI Lab’da izle <Play size={14} aria-hidden="true" /></span></span>
+                </a>
+              )}
               <CopyBlock label="İçgörü" text={project.insight} />
               <CopyBlock label="Uygulama" text={project.execution} />
             </div>
@@ -209,13 +217,41 @@ function EmbeddedFilm({ item }) {
   )
 }
 
+// The tall presentation scrolls inside its own dialog. Load its next slice
+// shortly before it enters that scroller instead of fetching the whole poster.
+function PosterSlice({ image, first }) {
+  const slot = useRef(null)
+  const [nearby, setNearby] = useState(first || typeof IntersectionObserver === "undefined")
+  useEffect(() => {
+    if (nearby) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setNearby(true)
+    }, { root: slot.current.closest(".pd-scroll"), rootMargin: "180px 0px" })
+    observer.observe(slot.current)
+    return () => observer.disconnect()
+  }, [nearby])
+
+  return (
+    <picture ref={slot} style={{ display: "block", aspectRatio: `${image.width}/${image.height}` }}>
+      {nearby && <>
+        <source media="(max-width: 640px)" srcSet={image.mobileSrcSet} sizes="calc(96vw - 14px)" />
+        <img src={image.src} srcSet={image.srcSet} sizes="(max-width: 1170px) 90vw, 1050px"
+          alt={image.alt} width={image.width} height={image.height} decoding="async"
+          loading={first ? "eager" : "lazy"} fetchpriority={first ? "high" : undefined} />
+      </>}
+    </picture>
+  )
+}
+
 function GalleryMedia({ item, first }) {
   if (item.type === "embed") return <EmbeddedFilm item={item} />
   if (item.type === "image") {
     return (
-      <a href={item.src} target="_blank" rel="noopener noreferrer">
-        <img src={item.src} alt={item.alt} width={item.width} height={item.height}
-          loading={first ? "eager" : "lazy"} decoding="async" />
+      <a href={item.src} target="_blank" rel="noopener noreferrer" aria-label={item.slices ? item.alt : undefined}>
+        {item.slices
+          ? item.slices.map((image, index) => <PosterSlice key={image.src} image={image} first={first && index === 0} />)
+          : <img src={item.src} alt={item.alt} width={item.width} height={item.height}
+              loading={first ? "eager" : "lazy"} decoding="async" />}
       </a>
     )
   }

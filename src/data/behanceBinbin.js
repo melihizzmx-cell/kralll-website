@@ -22,6 +22,18 @@ export const binbinProject = {
         alt: "Turkuaz BinBin scooter’ın üzerinde şehir simgeleri ve “Sürdükçe Sınırları Aşıyorsun!” sloganı. Devamında kampanyanın ipucu görselleri, ana afişleri ve sosyal medya serisi yer alıyor.",
         width: 1400,
         height: 11075,
+        slices: [
+          ["kapak", 1630, "Turkuaz scooter ve şehir simgeleriyle kampanyanın açılış afişi."],
+          ["fikir", 2270, "Kampanya fikri ve yolculuğun duraklarını gösteren dört kule."],
+          ["ipuclari", 2770, "Kampanyanın ipucu afişleri ve altı semt ile gezi rotasını eşleştiren ilanlar."],
+          ["ana-gorseller", 1870, "BinBin yolcuları ve Avrupa’dan şehir manzaralarıyla üç ana görsel."],
+          ["sosyal-medya", 2535, "Scooter yolculuklarını Avrupa şehirleriyle buluşturan altı sosyal medya afişi."],
+        ].map(([name, height, alt]) => ({
+          src: `${media}/01-${name}-1120.webp`,
+          mobileSrcSet: `${media}/01-${name}-480.webp 480w, ${media}/01-${name}-768.webp 768w`,
+          srcSet: [480, 768, 1120].map(w => `${media}/01-${name}-${w}.webp ${w}w`).join(", "),
+          width: 1400, height, alt,
+        })),
       },
       {
         type: "image",

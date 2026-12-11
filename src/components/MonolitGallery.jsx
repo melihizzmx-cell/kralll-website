@@ -1,7 +1,7 @@
 import PortfolioText from "./PortfolioText"
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react"
 import { ArrowLeft, ArrowUpRight, Play } from "lucide-react"
-import { monolitReels } from "../data/monolit"
+import { monolitReels, reelRoute } from "../data/monolit"
 import { notifyAudibleMediaStart, notifyAudibleMediaStop } from "../lib/audibleMedia"
 import "../styles/monolit.css"
 
@@ -43,7 +43,7 @@ function ReelPlayer({ reel, onBack, headingRef }) {
   }, [])
 
   return (
-    <article className="monolit-player">
+    <article className="monolit-player" style={{ "--reel-ratio": reel.width / reel.height }}>
       <button className="monolit-back" type="button" onClick={onBack}>
         <ArrowLeft size={17} aria-hidden="true" /> Seçkiye dön
       </button>
@@ -68,8 +68,8 @@ function ReelPlayer({ reel, onBack, headingRef }) {
   )
 }
 
-export default function MonolitGallery({ selected, onSelect, scrollRef }) {
-  const [activeIndex, setActiveIndex] = useState(0)
+export default function MonolitGallery({ selected, onSelect, onBack, scrollRef }) {
+  const [activeIndex, setActiveIndex] = useState(() => Math.max(0, monolitReels.indexOf(selected)))
   const origin = useRef(null)
   const headingRef = useRef(null)
   const catalogue = useRef(null)
@@ -78,7 +78,9 @@ export default function MonolitGallery({ selected, onSelect, scrollRef }) {
 
   useLayoutEffect(() => {
     if (selected) {
-      scrollRef.current.scrollTop = 0
+      setActiveIndex(monolitReels.indexOf(selected))
+      origin.current ??= { top: 0, fromDisc: false }
+      if (scrollRef.current) scrollRef.current.scrollTop = 0
       headingRef.current.focus({ preventScroll: true })
     } else if (origin.current) {
       scrollRef.current.scrollTop = origin.current.top
@@ -98,7 +100,7 @@ export default function MonolitGallery({ selected, onSelect, scrollRef }) {
   }
 
   if (selected) {
-    return <ReelPlayer key={selected.id} reel={selected} headingRef={headingRef} onBack={() => onSelect(null)} />
+    return <ReelPlayer key={selected.id} reel={selected} headingRef={headingRef} onBack={onBack} />
   }
 
   return (
@@ -108,7 +110,7 @@ export default function MonolitGallery({ selected, onSelect, scrollRef }) {
         <h2 id="section-title" tabIndex={-1}><PortfolioText text="Film Seçkisi" /></h2>
       </header>
       <div className="monolit-disc-view">
-        <Suspense fallback={<div className="monolit-deck-loading" aria-busy="true" aria-label="Diskler yükleniyor" />}>
+        <Suspense fallback={<div className="monolit-deck-loading" role="status">Diskler yükleniyor…</div>}>
           <DiscCascadeCarousel
             items={discs} defaultIndex={activeIndex} onIndexChange={setActiveIndex}
             onActivate={index => openReel(index, true)}
@@ -121,10 +123,14 @@ export default function MonolitGallery({ selected, onSelect, scrollRef }) {
         </Suspense>
         <div className="monolit-selection">
           <h3><PortfolioText text={current.title} /></h3>
-          <button ref={watch} type="button" className="monolit-watch"
-            aria-label={`${current.title} videosunu izle`} onClick={() => openReel(activeIndex, false)}>
+          <a ref={watch} className="monolit-watch" href={reelRoute(current)}
+            aria-label={`${current.title} videosunu izle`} onClick={event => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+              event.preventDefault()
+              openReel(activeIndex, false)
+            }}>
             <Play size={14} aria-hidden="true" /> İzle
-          </button>
+          </a>
         </div>
       </div>
     </div>

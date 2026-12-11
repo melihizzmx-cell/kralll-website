@@ -1,3 +1,6 @@
+export const aiLabRoute = "#bolum/ai-arsiv"
+export const reelRoute = reel => `${aiLabRoute}/${reel.id}`
+
 export const monolitReels = [
   {
     "id": "turknet-10-kasim",

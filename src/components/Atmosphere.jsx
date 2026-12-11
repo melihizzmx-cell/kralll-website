@@ -15,7 +15,12 @@ export default function Atmosphere({ paused, accent, light }) {
   const glow = useRef(null)
   const cursor = useRef(null)
   const [mouseActive, setMouseActive] = useState(false)
+  const [stageVisited, setStageVisited] = useState(!paused)
   const grid = useRef(null)
+
+  useEffect(() => {
+    if (!paused) setStageVisited(true)
+  }, [paused])
 
   useEffect(() => {
     const surface = layer.current
@@ -118,7 +123,7 @@ export default function Atmosphere({ paused, accent, light }) {
     <>
       <div ref={layer} className="original-atmosphere" data-paused={paused || undefined} aria-hidden="true">
         <div className="aurora-surface">
-          <Suspense fallback={null}><Aurora paused={paused} /></Suspense>
+          {stageVisited && <Suspense fallback={null}><Aurora paused={paused} /></Suspense>}
         </div>
         <div className="bg-vignette" />
         <div ref={grid} className="bg-grid" />
