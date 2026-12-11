@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import DiscoveryDock from "./DiscoveryDock"
 import SheetGrip from "./SheetGrip"
 import BrandMenuPage, { turknetMenu } from "./BrandMenuPage"
@@ -16,6 +16,7 @@ import "../styles/discovery-expression.css"
 import "../styles/mobile-index.css"
 import "../styles/brand-orbit-panel.css"
 
+const LensClock = lazy(() => import("./ui/lens-clock"))
 const filmProjects = projects.filter(project => project.gallery?.items.some(item => item.type === "film" || item.type === "embed"))
 const visualProjects = projects.filter(project => project.gallery?.items.some(item => item.type === "image"))
 const orbitBrands = brands.map(({ id, name, accentColor }) => ({
@@ -28,26 +29,6 @@ const directions = {
   ArrowDown: [0, 55],
 }
 const limit = (value, max) => Math.max(-max, Math.min(max, value))
-
-function ArchiveClock() {
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    let timer
-    function update() {
-      const current = new Date()
-      setNow(current)
-      timer = window.setTimeout(update, 60000 - current.getTime() % 60000)
-    }
-    update()
-    return () => window.clearTimeout(timer)
-  }, [])
-  return (
-    <time className="discovery-clock" dateTime={now.toISOString()}>
-      <span>{now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", hour12: false })}</span>
-      <span>{now.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" }).replaceAll(".", "-")}</span>
-    </time>
-  )
-}
 
 function MenuLink({ label, detail, accent, menuTarget, brandId, onClick }) {
   return (
@@ -349,7 +330,12 @@ export default function DiscoveryStage({
   return (
     <main className="discovery-shell" data-stage-paused={paused ? "" : undefined} onPointerDownCapture={stopCoast} aria-label="Melih Şentürk portfolyosu" inert={overlayOpen ? "" : undefined}>
       <DiscoveryDock entryRef={dockEntry} onNavigate={onNavigate} />
-      <header className="discovery-top"><ArchiveClock /></header>
+      <header className="discovery-top">
+        <Suspense fallback={null}>
+          <LensClock className="discovery-clock" size={128}
+            style={{ width: "var(--discovery-clock-size)", height: "var(--discovery-clock-size)" }} />
+        </Suspense>
+      </header>
       <div
         ref={stage}
         className="discovery-sky is-discovered"

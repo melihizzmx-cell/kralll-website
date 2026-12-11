@@ -4,7 +4,9 @@
   .discovery-bottom {
     top: max(16px, env(safe-area-inset-top));
     bottom: auto;
+    justify-content: flex-start;
   }
+  .discovery-signature { text-align: left; }
 
   .discovery-dialog {
     --discovery-radius: 26px;

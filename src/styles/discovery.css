@@ -130,7 +130,12 @@
   gap: 10px;
   pointer-events: none;
 }
-.discovery-top { top: max(16px, env(safe-area-inset-top)); justify-content: flex-end; }
+.discovery-top {
+  --discovery-clock-size: clamp(112px, 9vw, 128px);
+  top: max(16px, env(safe-area-inset-top));
+  inset-inline-start: auto;
+}
+.discovery-shell[data-stage-paused] .discovery-top { display: none; }
 .discovery-bottom { bottom: max(18px, env(safe-area-inset-bottom)); justify-content: flex-end; }
 .discovery-signature h1 {
   margin: 0;
@@ -147,22 +152,13 @@
   font-weight: 340;
   letter-spacing: .045em;
 }
-.discovery-clock { display: none; }
 .discovery-signature { text-align: right; }
 
-@media (min-width: 900px) and (min-height: 510px) {
-  .discovery-clock {
-    display: grid;
-    gap: 2px;
-    text-align: right;
-    color: #b8adbf;
-    font-size: 12px;
-    font-weight: 400;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: .06em;
-    line-height: 1.35;
-  }
-  .discovery-clock > span:last-child { color: #ab99ba; }
+@media (hover: hover) and (pointer: fine) {
+  .discovery-clock { pointer-events: auto; border-radius: 50%; }
+}
+@media (max-width: 767px) {
+  .discovery-top { --discovery-clock-size: clamp(88px, 17vw, 96px); }
 }
 
 .discovery-dialog {
@@ -312,7 +308,10 @@
   .discovery-dialog { --discovery-radius: 26px; }
 }
 @media (max-height: 480px) and (orientation: landscape) {
-  .discovery-top { top: max(3px, env(safe-area-inset-top)); }
+  .discovery-top {
+    --discovery-clock-size: 72px;
+    top: max(3px, env(safe-area-inset-top));
+  }
   .discovery-bottom { bottom: max(3px, env(safe-area-inset-bottom)); }
   .discovery-field { inset: 35px 4% 44px; }
   .discovery-place { font-size: 20px; }
