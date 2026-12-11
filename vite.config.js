@@ -16,6 +16,7 @@ export default defineConfig({
         shaderSvg: fileURLToPath(new URL('./demos/shader-svg/index.html', import.meta.url)),
         animatedText: fileURLToPath(new URL('./demos/animated-text/index.html', import.meta.url)),
         discCascadeCarousel: fileURLToPath(new URL('./demos/disc-cascade-carousel/index.html', import.meta.url)),
+        ledBadges: fileURLToPath(new URL('./demos/led-badges/index.html', import.meta.url)),
         tubeCursor: fileURLToPath(new URL('./demos/tube-cursor/index.html', import.meta.url)),
       },
     },

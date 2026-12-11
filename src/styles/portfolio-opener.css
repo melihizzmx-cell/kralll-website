@@ -43,11 +43,16 @@
   place-items: center;
   overflow: hidden;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 50%, #17101e, #09080d 60%, #060609);
-  animation: opener-neon-dissolve ease-in-out both;
+  background: radial-gradient(ellipse at 49% 48%, #19141d, #0e0c11 46%, #070709 82%);
+  animation: opener-dissolve ease-in-out both;
 }
-@keyframes opener-neon-dissolve {
-  0%, 74% { opacity: 1; }
+.opener-nameplate {
+  width: min(86vw, 600px, 130svh);
+  transform: perspective(1000px) rotateY(-5deg) rotateZ(-5deg);
+  filter: drop-shadow(0 12px 12px #0009);
+}
+@keyframes opener-dissolve {
+  0%, 69% { opacity: 1; }
   100% { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {

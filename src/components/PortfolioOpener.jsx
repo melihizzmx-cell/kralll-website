@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react"
-import NeonSignature from "./NeonSignature"
+import { LedBadges } from "@/components/ui/led-badges"
 import OpeningReel from "./OpeningReel"
 import PortfolioText from "./PortfolioText"
 import "../styles/portfolio-opener.css"
 
-const prologueDuration = 2650
+const prologueDuration = 1500
+const name = "Melih Şentürk"
 
 export default function PortfolioOpener({ onEnter, textMotion }) {
   const screen = useRef(null)
@@ -35,13 +36,13 @@ export default function PortfolioOpener({ onEnter, textMotion }) {
   return (
     <main className="portfolio-opener" ref={screen} aria-labelledby="opener-title">
       <header className="opener-identity">
-        <h1 id="opener-title"><PortfolioText text="Melih Şentürk" /></h1>
+        <h1 id="opener-title"><PortfolioText text={name} /></h1>
         <p lang="en">Art Director &amp; AI Creative</p>
       </header>
       <div className="opener-strip"><OpeningReel /></div>
       {showPrologue && (
         <div className="opener-prologue" aria-hidden="true" style={{ animationDuration: `${prologueDuration}ms` }}>
-          <NeonSignature />
+          <LedBadges variant="nameplate" messages={[name]} colors={["#dac3f3"]} className="opener-nameplate" />
         </div>
       )}
       <button type="button" className="opener-enter" aria-label="Portfolyoya gir" onClick={enter} />
