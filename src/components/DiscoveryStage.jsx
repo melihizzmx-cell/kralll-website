@@ -73,7 +73,7 @@ function ProjectMenuLink({ project, showBrand = false, accent, onClick }) {
 
 export default function DiscoveryStage({
   onOpenSection, onOpenProject, onOpenPlayground, overlayOpen, settingsControls, menu: routeMenu, focusOnEntry,
-  onNavigate, onMenuBack, onCloseMenu, light,
+  onNavigate, onMenuBack, onCloseMenu, light, musicOpen,
 }) {
   const [playgroundFound, setPlaygroundFound] = useState(false)
   const distanceTravelled = useRef(0)
@@ -100,7 +100,7 @@ export default function DiscoveryStage({
   const bounds = useRef({ x: 0, y: 0 })
   const frame = useRef(0)
   const coastFrame = useRef(0)
-  const paused = Boolean(overlayOpen || routeMenu)
+  const paused = Boolean(overlayOpen || routeMenu || musicOpen)
 
   useLayoutEffect(() => {
     if (focusOnEntry) dockEntry.current?.focus({ preventScroll: true })

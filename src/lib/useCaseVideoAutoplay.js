@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react"
-import { notifyAudibleMediaStart, notifyAudibleMediaStop } from "./ambientAudio"
+import { notifyAudibleMediaStart, notifyAudibleMediaStop } from "./audibleMedia"
 
 export function useCaseVideoAutoplay() {
   const videoRef = useRef(null)

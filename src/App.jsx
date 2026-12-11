@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
-import { Waves, Volume2, VolumeX } from "lucide-react"
+import { Waves } from "lucide-react"
 import Atmosphere from "./components/Atmosphere"
 import PortfolioOpener from "./components/PortfolioOpener"
 import DiscoveryStage from "./components/DiscoveryStage"
 import ProjectModal from "./components/ProjectModal"
 import SectionPanel from "./components/SectionPanel"
 import PlaygroundOverlay from "./components/PlaygroundOverlay"
-import AmbientAudio from "./components/AmbientAudio"
+import PortfolioMusic from "./components/PortfolioMusic"
+import MusicGlyph from "./components/MusicGlyph"
 import { useTextMotion } from "./lib/useTextMotion"
-import { setAmbientEnabled } from "./lib/ambientAudio"
 import { projects } from "./data/projects"
 import { sidebarSections } from "./data/sidebarSections"
 import { categoryColors } from "./data/categories"
@@ -56,7 +56,9 @@ export default function App() {
   const [entryPending, setEntryPending] = useState(needsOpener)
   const showingOpener = route === openerRoute || (entryPending && !route)
   const enteredFromOpener = useRef(false)
-  const [soundEnabled, setSoundEnabled] = useState(false)
+  const [musicOpen, setMusicOpen] = useState(null)
+  const [musicPlaying, setMusicPlaying] = useState(false)
+  const musicTrigger = useRef(null)
   const [textMotion, toggleTextMotion] = useTextMotion()
   const closing = useRef(null)
   const traversal = useRef(null)
@@ -108,6 +110,7 @@ export default function App() {
   }
 
   useLayoutEffect(() => {
+    setMusicOpen(current => current === true ? false : current)
     if (route || !stageTrigger.current) return
     if (stageTrigger.current.isConnected) stageTrigger.current.focus({ preventScroll: true })
     stageTrigger.current = null
@@ -189,7 +192,7 @@ export default function App() {
 
   const close = useCallback(() => {
     if (closing.current) return
-    const dialog = document.querySelector("dialog[open]:not(.discovery-dialog)")
+    const dialog = document.querySelector(".pd-dialog[open], .section-dialog[open], .film-dialog[open]")
     const panel = dialog?.firstElementChild
     if (!panel?.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       closeDetail()
@@ -227,17 +230,16 @@ export default function App() {
     document.title = label ? `${label} · Melih Şentürk` : "Melih Şentürk — Art Director & AI Creative"
   }, [project, section, playgroundOpen, menuData])
 
-  function toggleSound() {
-    setAmbientEnabled(!soundEnabled)
-    setSoundEnabled(!soundEnabled)
+  function openMusic(event) {
+    musicTrigger.current = event.currentTarget
+    setMusicOpen(true)
   }
 
   if (showingOpener) return <PortfolioOpener onEnter={enterPortfolio} textMotion={textMotion} />
 
   return (
     <div onClickCapture={rememberActivation}>
-      <AmbientAudio />
-      <Atmosphere light={light} paused={overlayOpen || Boolean(menu)} accent={overlayAccent ?? menuData?.accentColor} />
+      <Atmosphere light={light} paused={overlayOpen || Boolean(menu) || musicOpen === true} accent={overlayAccent ?? menuData?.accentColor} />
       <DiscoveryStage
         focusOnEntry={enteredFromOpener.current}
         light={light}
@@ -249,19 +251,23 @@ export default function App() {
         onOpenSection={openSection}
         onOpenPlayground={openPlayground}
         overlayOpen={overlayOpen}
+        musicOpen={musicOpen === true}
         settingsControls={
           <div className="discovery-preferences">
             <button className="sound-toggle" type="button" aria-label="Yazı hareketi" aria-pressed={textMotion} onClick={toggleTextMotion}>
               <Waves size={18} aria-hidden="true" />Yazı hareketi
               <span className="preference-value">{textMotion ? "açık" : "kapalı"}</span>
             </button>
-            <button className="sound-toggle" type="button" aria-pressed={soundEnabled} onClick={toggleSound}>
-              {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
-              Ortam sesi <span className="preference-value">{soundEnabled ? "açık" : "kapalı"}</span>
+            <button className="sound-toggle music-menu-control" type="button" aria-haspopup="dialog"
+              aria-controls="portfolio-music" onClick={openMusic}>
+              <MusicGlyph playing={musicPlaying} />
+              Müzik <span className="preference-value">{musicPlaying ? "çalıyor" : "Spotify"}</span>
             </button>
           </div>
         }
       />
+      <PortfolioMusic open={musicOpen} playing={musicPlaying} onPlayingChange={setMusicPlaying}
+        showLauncher={!menu && !overlayOpen} onOpen={openMusic} onClose={() => setMusicOpen(false)} trigger={musicTrigger} />
       <ProjectModal openingStyle={openingStyle} projectList={menuData?.brand?.projects} initialChapter={initialChapter} project={project ?? null} accentColor={projectAccent} onClose={close} onNavigate={openProject} onOpenContact={() => openSection("iletisim")} />
       <SectionPanel openingStyle={openingStyle} sectionId={sectionId ?? null} onClose={close} onNavigate={openSection} />
       <PlaygroundOverlay openingStyle={openingStyle} open={playgroundOpen} accentColor={categoryColors.playground} onClose={close} />

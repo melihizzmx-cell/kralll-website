@@ -4,6 +4,7 @@ import { createPortal } from "react-dom"
 import { ArrowUpRight, Pause, Play, X } from "lucide-react"
 import { projects } from "../data/projects"
 import { useCaseVideoAutoplay } from "../lib/useCaseVideoAutoplay"
+import { notifyAudibleMediaStart, notifyAudibleMediaStop } from "../lib/audibleMedia"
 import EdgeGlow from "./EdgeGlow"
 import CaseChapterNav from "./CaseChapterNav"
 import "../styles/project-detail.css"
@@ -173,6 +174,12 @@ function GalleryVideo({ item }) {
 
 function EmbeddedFilm({ item }) {
   const [started, setStarted] = useState(false)
+  // Playback inside a cross-origin project film belongs to its own player.
+  useLayoutEffect(() => {
+    if (!started) return
+    notifyAudibleMediaStart()
+    return notifyAudibleMediaStop
+  }, [started])
   return (
     <div className="pd-embedded-film">
       {started ? (

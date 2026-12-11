@@ -2,7 +2,7 @@ import PortfolioText from "./PortfolioText"
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react"
 import { ArrowLeft, ArrowUpRight, Play } from "lucide-react"
 import { monolitReels } from "../data/monolit"
-import { notifyAudibleMediaStart, notifyAudibleMediaStop } from "../lib/ambientAudio"
+import { notifyAudibleMediaStart, notifyAudibleMediaStop } from "../lib/audibleMedia"
 import "../styles/monolit.css"
 
 const DiscCascadeCarousel = lazy(() => import("./ui/disc-cascade-carousel"))

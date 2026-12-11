@@ -1,7 +1,7 @@
 import PortfolioText from "./PortfolioText"
 import { useEffect, useRef } from "react"
 import { X } from "lucide-react"
-import { notifyAudibleMediaStart, notifyAudibleMediaStop } from "../lib/ambientAudio"
+import { notifyAudibleMediaStart, notifyAudibleMediaStop } from "../lib/audibleMedia"
 import { playgroundItems } from "../data/playground"
 import EdgeGlow from "./EdgeGlow"
 
