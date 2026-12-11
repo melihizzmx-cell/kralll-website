@@ -4,20 +4,22 @@ import OpeningReel from "./OpeningReel"
 import PortfolioText from "./PortfolioText"
 import "../styles/portfolio-opener.css"
 
-const prologueDuration = 1500
+const prologueDuration = 4000
 const name = "Melih Şentürk"
+const badgeMessages = ["MELİH", "ŞENTÜRK", "ART", "DIRECTOR", "AI", "CREATIVE", "HELLO"]
 
 export default function PortfolioOpener({ onEnter, textMotion }) {
   const screen = useRef(null)
   const exit = useRef(null)
+  const [badgesReady, setBadgesReady] = useState(false)
   const [prologueFinished, setPrologueFinished] = useState(false)
   const showPrologue = textMotion && !prologueFinished && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
   useEffect(() => {
-    if (!showPrologue) return
+    if (!showPrologue || !badgesReady) return
     const timer = window.setTimeout(() => setPrologueFinished(true), prologueDuration)
     return () => window.clearTimeout(timer)
-  }, [showPrologue])
+  }, [showPrologue, badgesReady])
 
   useEffect(() => () => exit.current?.cancel(), [])
 
@@ -41,8 +43,10 @@ export default function PortfolioOpener({ onEnter, textMotion }) {
       </header>
       <div className="opener-strip"><OpeningReel /></div>
       {showPrologue && (
-        <div className="opener-prologue" aria-hidden="true" style={{ animationDuration: `${prologueDuration}ms` }}>
-          <LedBadges variant="nameplate" messages={[name]} colors={["#dac3f3"]} className="opener-nameplate" />
+        <div className="opener-prologue" aria-hidden="true" data-ready={badgesReady || undefined}
+          style={{ animationDuration: `${prologueDuration}ms` }} onClick={enter}>
+          <LedBadges messages={badgeMessages} className="opener-led-pile"
+            onReady={() => setBadgesReady(true)} onUnavailable={() => setPrologueFinished(true)} />
         </div>
       )}
       <button type="button" className="opener-enter" aria-label="Portfolyoya gir" onClick={enter} />
