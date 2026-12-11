@@ -4,7 +4,7 @@ import { sidebarSections } from "../data/sidebarSections"
 import "../styles/discovery-dock.css"
 
 const destinations = [
-  { label: "İşler", route: "#isler", icon: Layers3, color: categoryColors["selected-works"] },
+  { label: "İşler", route: "#markalar", icon: Layers3, color: categoryColors["selected-works"] },
   { label: "AI Lab", route: "#bolum/ai-arsiv", icon: FlaskConical, color: categoryColors["ai-lab"] },
   { label: "İletişim", route: "#bolum/iletisim", icon: Mail, color: sidebarSections.find(section => section.id === "iletisim").accentColor },
   { label: "Diğer", route: "#dizin", icon: Ellipsis, color: categoryColors.about },

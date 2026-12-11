@@ -32,8 +32,10 @@ function needsOpener() {
 function readPage() {
   const hash = window.location.hash
   const saved = window.history.state?.portfolio
-  if (saved?.hash === hash && Array.isArray(saved.trail)) return saved
-  return { hash, trail: window.history.state?.fromDiscovery ? [""] : [] }
+  const page = saved?.hash === hash && Array.isArray(saved.trail)
+    ? saved : { hash, trail: window.history.state?.fromDiscovery ? [""] : [] }
+  // Old shared links now open the carousel in the same history entry.
+  return hash === "#isler" ? replacePage("#markalar", page.trail, page.origin) : page
 }
 
 function replacePage(hash, trail, origin) {

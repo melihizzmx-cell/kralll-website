@@ -84,7 +84,7 @@ export default function DiscoveryStage({
   const isBrandOrbit = menu === "#markalar"
   const brandWordmark = brandOrbitCovers[menuInfo?.brand?.id]?.wordmark
   const orbitIndex = useRef(0)
-  const workList = Boolean(menuInfo?.brand) || menu === "#isler" || menu === "#markalar" || menu === "#diger-isler"
+  const workList = Boolean(menuInfo?.brand) || isBrandOrbit || menu === "#diger-isler"
   const stage = useRef(null)
   const field = useRef(null)
   const dialog = useRef(null)
@@ -337,7 +337,7 @@ export default function DiscoveryStage({
   function selectArea(id) {
     if (id === "ai-lab") onOpenSection("ai-arsiv")
     else if (id === "playground") onOpenPlayground()
-    else onNavigate("#isler")
+    else onNavigate("#markalar")
   }
 
   function openContent(event, callback) {
@@ -411,9 +411,9 @@ export default function DiscoveryStage({
         <div className={workList ? "discovery-sheet discovery-works" : "discovery-sheet"}>
           {!isBrandOrbit && <SheetGrip key={overlayOpen ? "detail" : routeMenu ?? "closed"} onDismiss={onCloseMenu} />}
           <div className="discovery-sheet-top">
-            {menuInfo?.parent ? (
-              <button type="button" className="discovery-back" onClick={() => onMenuBack(menuInfo.parent)}>
-                ← {discoveryMenus.get(menuInfo.parent).title}
+            {isBrandOrbit || menuInfo?.parent ? (
+              <button type="button" className="discovery-back" onClick={isBrandOrbit ? onCloseMenu : () => onMenuBack(menuInfo.parent)}>
+                ← {isBrandOrbit ? "Ana sayfa" : discoveryMenus.get(menuInfo.parent).title}
               </button>
             ) : (
               <span>Melih Şentürk</span>
@@ -447,10 +447,6 @@ export default function DiscoveryStage({
                     <MenuLink key={id} label={label} accent={accentColor} onClick={event => openContent(event, () => onOpenSection(id))} />
                   ))}
                 </>}
-                {menu === "#isler" && (
-                  <MenuLink label={discoveryMenus.get("#markalar").title} menuTarget="#markalar"
-                    onClick={() => onNavigate("#markalar")} />
-                )}
                 {menuInfo?.brand?.projects.map(project => (
                   <ProjectMenuLink key={project.id} project={project} accent={menuInfo.accentColor}
                     onClick={event => openContent(event, () => onOpenProject(project))} />
