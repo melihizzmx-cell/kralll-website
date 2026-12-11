@@ -27,16 +27,18 @@ function loadSpotifyApi() {
   return apiPromise
 }
 
-export default function SpotifyEmbed({ onPlayingChange, pausedForVideo }) {
+export default function SpotifyEmbed({ onPlayingChange, onTrackChange, pausedForVideo }) {
   const host = useRef(null)
   const controller = useRef(null)
   const videoActive = useRef(pausedForVideo)
   const onPlayback = useRef(onPlayingChange)
+  const onTrack = useRef(onTrackChange)
   const [mode, setMode] = useState("loading")
 
   useEffect(() => {
     onPlayback.current = onPlayingChange
-  }, [onPlayingChange])
+    onTrack.current = onTrackChange
+  }, [onPlayingChange, onTrackChange])
 
   useEffect(() => {
     videoActive.current = pausedForVideo
@@ -48,10 +50,18 @@ export default function SpotifyEmbed({ onPlayingChange, pausedForVideo }) {
 
   useEffect(() => {
     let active = true
+    let currentTrack = null
     const element = host.current
 
-    function updatePlayback(playing) {
+    function updatePlayback(playing, uri) {
       if (!active) return
+      if (uri && playing && !videoActive.current) {
+        const track = /^spotify:track:[a-zA-Z0-9]{22}$/.test(uri) ? uri : null
+        if (track !== currentTrack) {
+          currentTrack = track
+          onTrack.current?.(track)
+        }
+      }
       if (playing && videoActive.current) controller.current?.pause()
       onPlayback.current(playing && !videoActive.current)
     }
@@ -62,6 +72,7 @@ export default function SpotifyEmbed({ onPlayingChange, pausedForVideo }) {
       controller.current = null
       element.replaceChildren()
       onPlayback.current(false)
+      onTrack.current?.(null)
       setMode("plain")
     }
 
@@ -72,7 +83,7 @@ export default function SpotifyEmbed({ onPlayingChange, pausedForVideo }) {
       const mountPoint = document.createElement("div")
       element.appendChild(mountPoint)
       api.createController(mountPoint, {
-        uri: `spotify:playlist:${playlistId}`,
+        url: `${playlistUrl}?theme=0`,
         width: "100%",
         height: embedHeight,
       }, (player) => {
@@ -82,9 +93,9 @@ export default function SpotifyEmbed({ onPlayingChange, pausedForVideo }) {
         }
         controller.current = player
         element.querySelector("iframe")?.setAttribute("title", embedTitle)
-        player.addListener("playback_started", () => updatePlayback(true))
+        player.addListener("playback_started", event => updatePlayback(true, event?.data?.playingURI))
         player.addListener("playback_update", ({ data }) => {
-          updatePlayback(data.isPaused === false && !data.isBuffering)
+          updatePlayback(data.isPaused === false && !data.isBuffering, data.playingURI)
         })
         if (videoActive.current) player.pause()
         setMode("controlled")
@@ -108,7 +119,7 @@ export default function SpotifyEmbed({ onPlayingChange, pausedForVideo }) {
         ? <p role="status">Video duraklatıldığında müziği buradan başlatabilirsin.</p>
         : <iframe
             title={embedTitle}
-            src={`https://open.spotify.com/embed/playlist/${playlistId}`}
+            src={`https://open.spotify.com/embed/playlist/${playlistId}?theme=0`}
             width="100%"
             height={embedHeight}
             style={{ border: 0 }}
