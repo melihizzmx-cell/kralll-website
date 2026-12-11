@@ -1,68 +1,158 @@
-.section-sheet--ai-arsiv {
+/* Shape the film catalogue inside the existing AI Lab sheet. */
+.section-sheet.section-sheet--ai-arsiv {
+  --section-inset: clamp(20px, 4vw, 44px);
   width: min(100%, 900px);
 }
 
-.section-sheet .monolit-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(20px, 3.3vw, 32px) clamp(12px, 2vw, 22px);
-  margin-top: 28px;
+.monolit-catalogue .section-heading h2 {
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 370;
+  letter-spacing: -.042em;
 }
 
-.monolit-card {
-  display: grid;
-  width: 100%;
-  gap: 9px;
-  padding: 0;
-  border: 0;
-  border-radius: 16px 16px 4px 4px;
-  background: transparent;
-  text-align: start;
+.monolit-catalogue .section-heading .section-kicker {
+  color: var(--section-link);
+  margin-bottom: 5px;
 }
 
-.monolit-cover {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  aspect-ratio: 16 / 9;
-  border: 1px solid var(--section-line);
-  border-radius: 16px;
-  background: #141116;
+.monolit-disc-view {
+  --monolit-deck-height: clamp(218px, 40svh, 360px);
+  --monolit-disc-size: min(55cqw, clamp(146px, 26svh, 252px));
+  min-width: 0;
+  margin-top: clamp(16px, 3svh, 25px);
 }
 
-.monolit-cover img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+.monolit-disc-view .dcc-root {
+  --color-primary: var(--section-link);
+  --color-background: #0a1215;
+  border-radius: clamp(16px, 2.3vw, 26px);
 }
 
-.monolit-play {
+.monolit-deck-loading {
+  height: var(--monolit-deck-height);
+  border-radius: clamp(16px, 2.3vw, 26px);
+  background: #10191c;
+}
+
+/* The component supports inline backgrounds, so keep the light under the discs. */
+.monolit-disc-view .dcc-root::before {
+  content: "";
   position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 75% 115% at 50% 43%, #203033 0%, #121d20 49%, #090e11 100%);
+}
+
+.monolit-disc-view .dcc-stage { top: 44%; }
+
+.monolit-disc-view .dcc-disc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #060c10;
+  opacity: .62;
+  pointer-events: none;
+}
+
+.monolit-disc-view .dcc-slide:is([data-active], :focus-visible) .dcc-disc::after {
+  opacity: 0;
+}
+
+.monolit-disc-view .dcc-ctl {
+  bottom: 5px;
   right: 8px;
-  bottom: 8px;
+  gap: 0;
+}
+
+.monolit-disc-view .dcc-btn {
+  width: 44px;
+  height: 44px;
+  border: 1px solid transparent;
+  color: #c3d9da;
+}
+
+.monolit-disc-view .dcc-btn svg { width: 18px; height: 18px; }
+
+.monolit-disc-view .dcc-count {
+  min-width: 47px;
+  font-size: .75rem;
+  color: #adc0c2;
+  letter-spacing: .035em;
+}
+
+.monolit-disc-view .dcc-count b { color: #eeffff; font-weight: 500; }
+
+.monolit-selection {
   display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid #fff6;
-  border-radius: 50%;
-  background: #0d0c11cc;
-  color: #fff;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 72px;
+  padding: 12px 0;
 }
 
-.monolit-play svg { fill: currentColor; }
-.monolit-caption {
-  color: #f2edf3;
-  font-size: clamp(.92rem, 2vw, 1.06rem);
-  font-weight: 470;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
+.monolit-selection h3 {
+  margin: 0;
+  font-size: clamp(1.1rem, 2.5vw, 1.7rem);
+  line-height: 1.18;
+  font-weight: 390;
+  letter-spacing: -.025em;
+  text-wrap: balance;
 }
 
-.monolit-card:hover .monolit-caption,
-.monolit-card:focus-visible .monolit-caption { color: var(--section-link); }
-.monolit-card:hover .monolit-cover { border-color: var(--section-link); }
+.section-sheet .monolit-watch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 15px;
+  color: #d4f4f4;
+  background: color-mix(in srgb, var(--section-accent) 11%, #11181b);
+  border: 1px solid color-mix(in srgb, var(--section-accent) 40%, #283438);
+  border-radius: 999px;
+  font-size: .94rem;
+  font-weight: 460;
+  line-height: 1.2;
+}
+
+.monolit-watch svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.monolit-catalogue .section-block { margin-top: clamp(16px, 3svh, 28px); }
+
+@media (hover: hover) and (pointer: fine) {
+  .monolit-disc-view .dcc-btn:hover:not(:disabled),
+  .section-sheet .monolit-watch:hover {
+    color: #efffff;
+    background-color: color-mix(in srgb, var(--section-accent) 18%, #13191c);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .monolit-disc-view .dcc-disc::after { transition: opacity 250ms ease-out; }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  .monolit-disc-view {
+    --monolit-deck-height: clamp(215px, 73vw, 326px);
+    --monolit-disc-size: min(59cqw, 27svh);
+  }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .monolit-disc-view {
+    --monolit-deck-height: clamp(124px, 40svh, 182px);
+    --monolit-disc-size: clamp(86px, 27svh, 120px);
+    margin-top: 8px;
+  }
+  .monolit-catalogue .section-heading h2 { font-size: 32px; }
+  .monolit-selection { min-height: 52px; padding-block: 4px; }
+}
 
 .section-sheet .monolit-back,
 .monolit-source a {
@@ -104,19 +194,10 @@
 .monolit-source time, .monolit-error { color: var(--section-chrome); font-size: .9rem; }
 .section-sheet .monolit-error { margin-top: 12px; }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .monolit-cover img { transition: transform 260ms cubic-bezier(.2,.8,.2,1); }
-  .monolit-card:is(:hover, :focus-visible) .monolit-cover img { transform: scale(1.035); }
-}
 @media (prefers-reduced-motion: no-preference) {
   .monolit-player { animation: monolit-arrive 240ms cubic-bezier(.2,.8,.2,1) backwards; }
 }
 @keyframes monolit-arrive {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
-}
-
-@media (max-width: 620px) {
-  .section-sheet .monolit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .monolit-cover { border-radius: 12px; }
 }

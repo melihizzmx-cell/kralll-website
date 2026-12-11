@@ -1,6 +1,7 @@
 export const monolitReels = [
   {
     "id": "De1k3T1OOEQ",
+    "discCover": "/monolit/De1k3T1OOEQ-disc.webp",
     "title": "Lewis Hamilton in Istanbul",
     "date": "2026-10-23",
     "width": 720,

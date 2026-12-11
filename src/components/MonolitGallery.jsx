@@ -1,9 +1,18 @@
 import PortfolioText from "./PortfolioText"
-import { useLayoutEffect, useRef, useState } from "react"
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react"
 import { ArrowLeft, ArrowUpRight, Play } from "lucide-react"
 import { monolitReels } from "../data/monolit"
 import { notifyAudibleMediaStart, notifyAudibleMediaStop } from "../lib/ambientAudio"
 import "../styles/monolit.css"
+
+const DiscCascadeCarousel = lazy(() => import("./ui/disc-cascade-carousel"))
+const discs = monolitReels.map(reel => ({
+  title: reel.title,
+  src: reel.discCover ?? `/monolit/${reel.id}.webp`,
+  alt: "",
+  label: "",
+  fine: "",
+}))
 
 const dateFormat = new Intl.DateTimeFormat("tr-TR", {
   day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul",
@@ -56,8 +65,12 @@ function ReelPlayer({ reel, onBack, headingRef }) {
 }
 
 export default function MonolitGallery({ archive, selected, onSelect, scrollRef }) {
+  const [activeIndex, setActiveIndex] = useState(0)
   const origin = useRef(null)
   const headingRef = useRef(null)
+  const catalogue = useRef(null)
+  const watch = useRef(null)
+  const current = monolitReels[activeIndex]
 
   useLayoutEffect(() => {
     if (selected) {
@@ -65,46 +78,57 @@ export default function MonolitGallery({ archive, selected, onSelect, scrollRef 
       headingRef.current.focus({ preventScroll: true })
     } else if (origin.current) {
       scrollRef.current.scrollTop = origin.current.top
-      origin.current.button.focus({ preventScroll: true })
+      const trigger = origin.current.fromDisc
+        ? catalogue.current.querySelector(".dcc-slide[data-active]")
+        : watch.current
+      const focusTarget = trigger ?? watch.current
+      focusTarget?.focus({ preventScroll: true })
       origin.current = null
     }
   }, [selected, scrollRef])
 
-  function openReel(reel, button) {
-    origin.current = { top: scrollRef.current.scrollTop, button }
-    onSelect(reel)
+  function openReel(index, fromDisc) {
+    origin.current = { top: scrollRef.current.scrollTop, fromDisc }
+    setActiveIndex(index)
+    onSelect(monolitReels[index])
+  }
+
+  if (selected) {
+    return <ReelPlayer key={selected.id} reel={selected} headingRef={headingRef} onBack={() => onSelect(null)} />
   }
 
   return (
-    <>
-      <div hidden={Boolean(selected)}>
-        <header className="section-heading">
-          <p className="section-kicker">AI Lab</p>
-          <h2 id={selected ? undefined : "section-title"} tabIndex={-1}><PortfolioText text="Monolit" /></h2>
-        </header>
-        <ul className="monolit-grid" aria-label="Monolit videoları">
-          {monolitReels.map(reel => (
-            <li key={reel.id}>
-              <button type="button" className="monolit-card" aria-label={`${reel.title} videosunu aç`}
-                onClick={event => openReel(reel, event.currentTarget)}>
-                <span className="monolit-cover">
-                  <img src={`/monolit/${reel.id}.webp`} alt="" width={reel.width} height={reel.height}
-                    loading="lazy" decoding="async" />
-                  <span className="monolit-play" aria-hidden="true"><Play size={14} /></span>
-                </span>
-                <span className="monolit-caption"><PortfolioText text={reel.title} /></span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        <section className="section-block">
-          <h3 className="section-label">{archive.title}</h3>
-          <ul className="section-index">
-            {archive.list.map(({ title, meta }) => <li key={title}><span>{title}</span><span>{meta}</span></li>)}
-          </ul>
-        </section>
+    <div ref={catalogue} className="monolit-catalogue">
+      <header className="section-heading">
+        <p className="section-kicker">AI Lab</p>
+        <h2 id="section-title" tabIndex={-1}><PortfolioText text="Monolit" /></h2>
+      </header>
+      <div className="monolit-disc-view">
+        <Suspense fallback={<div className="monolit-deck-loading" aria-busy="true" aria-label="Diskler yükleniyor" />}>
+          <DiscCascadeCarousel
+            items={discs} defaultIndex={activeIndex} onIndexChange={setActiveIndex}
+            onActivate={index => openReel(index, true)}
+            className="monolit-deck" ariaLabel="Monolit film diskleri"
+            height="var(--monolit-deck-height, 340px)" discSize="var(--monolit-disc-size, 220px)"
+            background="transparent" color="inherit" sans="var(--ms-font, sans-serif)"
+            loop spin={0} autoplay={0} details={false} reviews={false}
+            frame={false} indexLabel="" hint=""
+          />
+        </Suspense>
+        <div className="monolit-selection">
+          <h3><PortfolioText text={current.title} /></h3>
+          <button ref={watch} type="button" className="monolit-watch"
+            aria-label={`${current.title} videosunu izle`} onClick={() => openReel(activeIndex, false)}>
+            <Play size={14} aria-hidden="true" /> İzle
+          </button>
+        </div>
       </div>
-      {selected && <ReelPlayer key={selected.id} reel={selected} headingRef={headingRef} onBack={() => onSelect(null)} />}
-    </>
+      <section className="section-block">
+        <h3 className="section-label">{archive.title}</h3>
+        <ul className="section-index">
+          {archive.list.map(({ title, meta }) => <li key={title}><span>{title}</span><span>{meta}</span></li>)}
+        </ul>
+      </section>
+    </div>
   )
 }

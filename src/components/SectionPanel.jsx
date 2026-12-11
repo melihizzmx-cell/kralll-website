@@ -63,6 +63,11 @@ function SectionDialog({ sectionId, data, openingStyle, onClose, onNavigate }) {
     scrollerRef.current.querySelector("h2")?.focus({ preventScroll: true })
   }, [sectionId])
 
+  function dismiss() {
+    if (selectedReel) setSelectedReel(null)
+    else onClose()
+  }
+
   return (
     <dialog
       ref={dialogRef}
@@ -71,15 +76,14 @@ function SectionDialog({ sectionId, data, openingStyle, onClose, onNavigate }) {
       aria-labelledby="section-title"
       onCancel={(event) => {
         event.preventDefault()
-        if (selectedReel) setSelectedReel(null)
-        else onClose()
+        dismiss()
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose()
+        if (event.target === event.currentTarget) dismiss()
       }}
     >
       <div className={`section-sheet section-sheet--${sectionId}`} style={{ "--section-accent": accent }}>
-        <button type="button" className="section-close" onClick={onClose} aria-label="Kapat">
+        <button type="button" className="section-close" onClick={dismiss} aria-label={selectedReel ? "Videoyu kapat" : "Kapat"}>
           <X size={19} strokeWidth={1.6} aria-hidden="true" />
         </button>
         <div ref={scrollerRef} className="section-scroll" key={sectionId}>
