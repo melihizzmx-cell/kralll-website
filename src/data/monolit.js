@@ -3,6 +3,13 @@ export const reelRoute = reel => `${aiLabRoute}/${reel.id}`
 
 export const monolitReels = [
   {
+    "id": "crimson-orbit",
+    "discCover": "/monolit/crimson-orbit-disc.webp",
+    "title": "CRIMSON ORBIT",
+    "width": 1720,
+    "height": 720
+  },
+  {
     "id": "turknet-10-kasim",
     "discCover": "/monolit/turknet-10-kasim-disc.webp",
     "title": "TurkNet — 10 Kasım",
