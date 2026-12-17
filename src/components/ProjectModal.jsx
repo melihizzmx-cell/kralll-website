@@ -11,8 +11,13 @@ import CaseChapterNav from "./CaseChapterNav"
 import "../styles/project-detail.css"
 import IgaCase from "./IgaCase"
 import EtiCase from "./EtiCase"
+import TurkcellCase from "./TurkcellCase"
 
-const caseStudies = { "iga-ai": IgaCase, "eti-proetin": EtiCase }
+const caseStudies = {
+  "iga-ai": { Content: IgaCase },
+  "eti-proetin": { Content: EtiCase, showcase: true },
+  "turkcell-gncytnk": { Content: TurkcellCase, showcase: true },
+}
 
 export default function ProjectModal({ project, projectList = projects, initialChapter, openingStyle, accentColor, onClose, onNavigate, onOpenContact }) {
   if (!project) return null
@@ -27,7 +32,7 @@ function ProjectDialog({ project, projectList, initialChapter, openingStyle, acc
   const dialogRef = useRef(null)
   const scrollRef = useRef(null)
   const closeRef = useRef(null)
-  const Content = caseStudies[project.id] ?? ProjectContent
+  const { Content = ProjectContent, showcase } = caseStudies[project.id] ?? {}
   const index = projectList.findIndex((item) => item.id === project.id)
   const featuredReel = project.featuredReelId && monolitReels.find(reel => reel.id === project.featuredReelId)
   const next = index >= 0 && projectList.length > 1 ? projectList[(index + 1) % projectList.length] : null
@@ -89,7 +94,7 @@ function ProjectDialog({ project, projectList, initialChapter, openingStyle, acc
   return (
     <dialog
       ref={dialogRef}
-      className="pd-dialog"
+      className={showcase ? "pd-dialog pd-showcase" : "pd-dialog"}
       data-project-brand={project.brandId}
       style={{ ...openingStyle, "--pd-project": accentColor }}
       aria-labelledby="pd-title"

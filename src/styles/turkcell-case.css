@@ -1,0 +1,285 @@
+dialog.pd-dialog[data-project-brand="turkcell"] {
+  --pd-paper: #100e1c;
+  --pd-ink: #fbfaff;
+  --pd-muted: #c8c4dc;
+  --pd-rule: #e0d6ff24;
+  --pd-accent: #ffe00c;
+  --pd-glint: var(--pd-accent);
+  --pd-gutter: clamp(24px, 4.6vw, 74px);
+  --case-bar: clamp(54px, 7dvh, 64px);
+  --case-border: #3f3856;
+  --case-thumb: #aca5cf88;
+  --gnc-radius: clamp(14px, 1.5cqw, 24px);
+  padding: clamp(12px, 2vw, 32px);
+}
+.gnc-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 40cqw;
+  overflow: hidden;
+  background: linear-gradient(114deg, #3512ea, #3d00fc 53%, #5924ff);
+}
+.gnc-lines { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+.gnc-intro { margin-left: var(--pd-gutter); padding-block: 3.8cqw; }
+.gnc-brand {
+  display: flex;
+  align-items: center;
+  gap: .42em;
+  font-size: clamp(20px, 2.3cqw, 34px);
+  font-weight: 640;
+  line-height: 1;
+  letter-spacing: -.035em;
+}
+.gnc-brand svg { width: 1.22em; }
+.gnc-intro h2 {
+  position: relative;
+  width: max-content;
+  margin: .32em 0 .47em -.044em;
+  font: 650 8.6cqw/.95 var(--ms-display);
+  letter-spacing: -.046em;
+  color: white;
+}
+.gnc-intro [data-glyph="T"] { margin-inline-start: .04em; }
+.gnc-year {
+  position: absolute;
+  right: -.63em;
+  bottom: -.96em;
+  padding: .13em .38em .17em;
+  border-radius: .12em;
+  background: var(--pd-accent);
+  color: #241077;
+  font: 750 .29em/1 var(--ms-font);
+  letter-spacing: -.045em;
+  transform: rotate(-7deg);
+  box-shadow: .07em .09em 0 #1b0871;
+}
+.gnc-intro p {
+  margin: 0;
+  max-width: 35ch;
+  font-size: clamp(16px, 1.65cqw, 22px);
+  line-height: 1.39;
+  color: #f4f1ff;
+  text-wrap: balance;
+}
+.pd-dialog .gnc-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 22px;
+  margin-top: 2.1cqw;
+  min-height: 46px;
+  border-radius: 100px;
+  color: #170841;
+  background: var(--pd-accent);
+  font-weight: 580;
+  font-size: 16px;
+}
+.pd-dialog .gnc-start:focus-visible { outline-color: #160e3b; }
+
+.gnc-passes {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 49%;
+  height: 100%;
+}
+.pd-dialog .gnc-pass {
+  position: absolute;
+  inset: -4% auto auto 8%;
+  width: 31.5%;
+  aspect-ratio: 294 / 770;
+  rotate: -10deg;
+  transform-origin: 50% 0;
+  cursor: pointer;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.gnc-pass:last-child { left: 56%; width: 29%; rotate: 8deg; }
+.gnc-pass:first-child { z-index: 1; }
+.gnc-pass svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 1.4cqw 1.6cqw #12004e85);
+}
+.pd-dialog .gnc-pass:focus-visible { z-index: 2; border-radius: 10px; }
+
+.gnc-block { margin-inline: var(--pd-gutter); padding-top: 3.4cqw; }
+.gnc-block + .gnc-block { margin-top: 4cqw; border-top: 1px solid var(--pd-rule); }
+.gnc-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 2cqw;
+}
+.gnc-heading h3 {
+  margin: 0;
+  font: 450 clamp(30px, 3.5cqw, 52px)/1.08 var(--ms-display);
+  letter-spacing: -.04em;
+}
+.gnc-heading > span {
+  display: flex;
+  align-items: center;
+  gap: .8em;
+  color: var(--pd-muted);
+  font-size: clamp(14px, 1.3cqw, 18px);
+}
+.gnc-heading i { width: 5px; height: 5px; background: var(--pd-accent); border-radius: 50%; }
+.gnc-art { display: block; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.gnc-posters, .gnc-screens, .gnc-stage { display: grid; gap: 1.2cqw; }
+.gnc-posters { grid-template-columns: repeat(4, 1fr); }
+.gnc-posters .gnc-preview { aspect-ratio: .72; }
+.pd-dialog .gnc-preview {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--gnc-radius);
+  background: #22193e;
+  cursor: zoom-in;
+}
+.gnc-expand {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  padding: 9px;
+  width: 35px;
+  height: 35px;
+  background: #0b071ebf;
+  color: white;
+  border-radius: 50%;
+}
+.gnc-controls { display: flex; align-items: center; gap: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gnc-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--pd-rule);
+}
+.gnc-controls button:hover { color: var(--pd-accent); border-color: currentColor; }
+.gnc-screens { grid-template-columns: 2.1fr 1fr; gap: 2.2cqw; }
+.gnc-display { min-width: 0; overflow: hidden; border-radius: var(--gnc-radius); touch-action: pan-y pinch-zoom; }
+.gnc-display .gnc-preview { width: 100%; height: 100%; aspect-ratio: 16 / 9; }
+.gnc-thumbs { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, 1fr); gap: 1cqw; }
+.gnc-thumbs button {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(var(--gnc-radius) * .52);
+  opacity: .6;
+}
+.gnc-thumbs button > svg { position: absolute; inset: 0; }
+.gnc-thumbs button:hover, .gnc-thumbs button[aria-pressed="true"] { opacity: 1; }
+.gnc-thumbs button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--pd-paper), 0 0 0 4px var(--pd-accent); }
+.gnc-stage { grid-template-columns: 2.52fr 1fr; }
+.gnc-stage .gnc-preview:first-child { aspect-ratio: 1400 / 580; }
+.gnc-stage .gnc-preview:last-child { position: relative; background: white; }
+.gnc-stage .gnc-preview:last-child svg:first-child { position: absolute; inset: 0; }
+.gnc-links { display: flex; gap: 0 24px; flex-wrap: wrap; margin: 1.6cqw var(--pd-gutter) 0; }
+.gnc-links a { display: inline-flex; align-items: center; gap: 6px; color: var(--pd-accent); min-height: 44px; text-decoration: none; }
+.gnc-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+[data-project-brand="turkcell"] .case-viewer::backdrop { background: #090814; }
+[data-project-brand="turkcell"] .case-slide { container-type: size; }
+.case-slide .gnc-art {
+  flex: none;
+  margin: auto;
+  width: min(100cqw, calc(100cqh * var(--art-ratio)));
+  height: auto;
+  aspect-ratio: var(--art-ratio);
+}
+.case-slide[data-zoom="true"] .gnc-art { width: min(180cqw, calc(180cqh * var(--art-ratio))); max-width: none; }
+
+@media (hover: hover) {
+  .gnc-expand { opacity: 0; }
+  .gnc-preview:is(:hover, :focus-visible) .gnc-expand { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pd-dialog .gnc-pass { touch-action: pan-y pinch-zoom; cursor: grab; }
+  .pd-dialog .gnc-pass:active { cursor: grabbing; z-index: 2; }
+  .gnc-pass svg { transform-origin: center top; animation: gnc-arrive 1.4s ease-in-out; }
+  .gnc-pass:last-child svg { animation-delay: .1s; animation-fill-mode: backwards; --sway: -1; }
+  .gnc-display .gnc-preview { animation: gnc-change .32s ease-out; }
+  .gnc-expand, .gnc-thumbs button { transition: opacity .22s; }
+  .gnc-start, .gnc-posters button { transition: transform .32s ease-out; }
+  @media (hover: hover) {
+    .gnc-pass { transition: rotate .34s ease-out; }
+    .gnc-pass:first-child:hover { rotate: -7deg; }
+    .gnc-pass:last-child:hover { rotate: 5deg; }
+    .gnc-start:hover, .gnc-posters button:hover { transform: translateY(-5px); }
+  }
+}
+@keyframes gnc-arrive {
+  0% { transform: rotate(calc(-12deg * var(--sway, 1))); }
+  32% { transform: rotate(calc(6deg * var(--sway, 1))); }
+  60% { transform: rotate(calc(-3deg * var(--sway, 1))); }
+  83% { transform: rotate(calc(1deg * var(--sway, 1))); }
+  100% { transform: rotate(0); }
+}
+@keyframes gnc-change { from { opacity: .5; transform: scale(.985); } }
+
+@media (max-width: 740px) {
+  dialog.pd-dialog[data-project-brand="turkcell"] {
+    --pd-gutter: clamp(16px, 5vw, 28px);
+    --pd-radius: 21px;
+    --case-bar: 54px;
+    padding: max(5px, env(safe-area-inset-top)) 5px max(5px, env(safe-area-inset-bottom));
+  }
+  .pd-showcase[data-project-brand="turkcell"] .pd-nav button { padding-inline: min(2vw, 12px); }
+  .gnc-heading { margin-bottom: 18px; }
+  .gnc-heading h3 { font-size: clamp(24px, 6.9cqw, 34px); }
+  .gnc-block { padding-top: 26px; }
+  .gnc-block + .gnc-block { margin-top: 28px; }
+  .gnc-posters { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .gnc-posters .gnc-expand { display: none; }
+  .gnc-controls { gap: 8px; font-size: 14px; }
+  .gnc-controls button { width: 40px; height: 40px; }
+  .gnc-links { gap: 0 16px; margin-top: 16px; font-size: 14px; }
+  .gnc-expand { width: 28px; height: 28px; padding: 7px; right: 6px; bottom: 6px; }
+}
+
+@media (orientation: portrait), (max-width: 559px) {
+  .gnc-screens, .gnc-stage { grid-template-columns: 1fr; gap: 14px; }
+  .gnc-thumbs { grid-template-columns: repeat(4, 1fr); grid-template-rows: auto; gap: 10px; }
+  .gnc-thumbs button { aspect-ratio: 16 / 9; }
+  .gnc-stage .gnc-preview:last-child { aspect-ratio: 1.35; }
+  .gnc-stage .gnc-preview:last-child svg:first-child { position: relative; width: auto; margin: auto; }
+}
+
+@media (max-width: 740px) and (orientation: portrait), (max-width: 559px) {
+  .gnc-hero { flex-direction: column-reverse; }
+  .gnc-passes { position: relative; width: min(84%, 358px); height: min(68cqw, 290px); }
+  .gnc-pass:first-child { left: 7%; }
+  .gnc-pass:last-child { left: 62%; }
+  .gnc-lines { height: 61%; mask-image: linear-gradient(black 75%, transparent); }
+  .gnc-intro { margin: 0; padding: 18px var(--pd-gutter) 28px; text-align: center; }
+  .gnc-brand { justify-content: center; font-size: 19px; }
+  .gnc-intro h2 { margin: .18em auto .54em; font-size: min(15cqw, 81px); }
+  .gnc-intro p { max-width: 35ch; }
+  .pd-dialog .gnc-start { margin-top: 18px; }
+  #pd-visuals .gnc-heading { align-items: flex-start; flex-direction: column; gap: 7px; }
+}
+
+@media (max-width: 365px) {
+  .gnc-heading h3 { font-size: 20px; }
+  .gnc-controls { gap: 5px; }
+}
+
+@media (min-width: 560px) and (max-height: 520px) and (orientation: landscape) {
+  dialog.pd-dialog[data-project-brand="turkcell"] {
+    --case-bar: 46px;
+    --pd-gutter: 3.5vw;
+    padding: 5px max(5px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom)) max(5px, env(safe-area-inset-left));
+  }
+  .gnc-intro { padding-block: 15px; max-width: 45%; }
+  .gnc-intro h2 { font-size: min(9cqw, 18cqh); }
+  .gnc-intro p { font-size: 14px; }
+  .pd-dialog .gnc-start { min-height: 44px; margin-top: 12px; font-size: 14px; }
+  .gnc-block { padding-top: 7px; }
+  .gnc-heading { margin-bottom: 7px; }
+  .gnc-screens { max-width: calc((100cqh - 122px) * 2.7); margin-inline: auto; }
+}
