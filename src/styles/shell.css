@@ -62,7 +62,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #afc9ff; outline-offs
 @media (prefers-reduced-motion: no-preference) {
   :is(.pd-dialog, .section-dialog, .film-dialog)[open] > :first-child {
     transform-origin: var(--panel-origin, 50% 50%);
-    animation: portfolio-panel-arrive 320ms cubic-bezier(.16,.8,.24,1) backwards;
+    animation: portfolio-panel-arrive var(--panel-duration, 320ms) cubic-bezier(.16,.8,.24,1) backwards;
   }
   :is(.pd-dialog, .section-dialog, .film-dialog)[open]::backdrop {
     opacity: 1;
@@ -75,7 +75,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #afc9ff; outline-offs
   .pd-dialog[open] .pd-header { animation: portfolio-heading-arrive 280ms ease-out 40ms backwards; }
 }
 @keyframes portfolio-panel-arrive {
-  from { opacity: 0; transform: translate(var(--panel-entry-x, 0px), var(--panel-entry-y, 9px)) scale(.942); }
+  from { opacity: 0; transform: translate(var(--panel-entry-x, 0px), var(--panel-entry-y, 9px)) scale(var(--panel-entry-scale, .942)); }
   to { opacity: 1; transform: none; }
 }
 @keyframes portfolio-heading-arrive {

@@ -73,7 +73,7 @@ export function MilliPiyangoTickets({ projects, active, onOpen }) {
     if (!ticket) return <button key={project.id} type="button" className="discovery-menu-link" onClick={open}>{project.campaignTitle}</button>
     const { clip, title, seconds, code } = ticket
     return (
-      <button key={project.id} type="button" className="mp-ticket" data-film={title}
+      <button key={project.id} type="button" className="mp-ticket" data-film={title} data-ticket={project.id}
         aria-label={`${project.campaignTitle}, ${seconds} saniye`}
         onPointerEnter={preview} onPointerLeave={leave} onFocus={preview} onBlur={leave} onClick={open}>
         <span className="mp-ticket-still">

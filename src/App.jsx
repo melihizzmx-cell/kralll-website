@@ -12,7 +12,7 @@ import { useTextMotion } from "./lib/useTextMotion"
 import { projects } from "./data/projects"
 import { sidebarSections } from "./data/sidebarSections"
 import { categoryColors } from "./data/categories"
-import { discoveryMenus } from "./data/discoveryMenus"
+import { brands, discoveryMenus } from "./data/discoveryMenus"
 import { aiLabRoute, monolitReels, reelRoute } from "./data/monolit"
 
 const projectRoutes = new Map(projects.map((project) => [`#proje/${project.id}`, project]))
@@ -36,7 +36,7 @@ function readPage() {
   const saved = window.history.state?.portfolio
   const page = saved?.hash === hash && Array.isArray(saved.trail)
     ? saved : { hash, trail: window.history.state?.fromDiscovery ? [""] : [] }
-  // Old shared links now open the carousel in the same history entry.
+  // Old shared links open Selected Works in the same history entry.
   if (hash === "#isler") return replacePage("#markalar", page.trail, page.origin)
   if (hash.startsWith(aiLabRoute + "/") && !reelRoutes.has(hash)) return replacePage(aiLabRoute, page.trail, page.origin)
   return page
@@ -79,11 +79,19 @@ export default function App() {
   const originMenu = overlayOpen ? page.trail.at(-1) : null
   const menu = discoveryMenus.has(route) ? route : discoveryMenus.has(originMenu) ? originMenu : null
   const menuData = discoveryMenus.get(menu)
+  const projectGroup = menu === "#markalar" ? brands.find(brand => brand.id === project?.brandId) : menuData?.brand
   const section = sidebarSections.find(({ id }) => id === sectionId)
   const projectAccent = project && (categoryColors[chapterCategories[initialChapter]] ?? project.accentColor)
   const overlayAccent = projectAccent ?? section?.accentColor ?? (playgroundOpen ? categoryColors.playground : undefined)
   const origin = page.origin
-  const openingStyle = origin && {
+  const openingStyle = origin?.cover ? {
+    "--panel-origin": "center",
+    "--panel-entry-x": `${origin.x - 50}vw`,
+    "--panel-entry-y": `${origin.y - 50}dvh`,
+    "--panel-entry-scale": origin.cover,
+    "--panel-exit-transform": "translate(var(--panel-entry-x), var(--panel-entry-y)) scale(var(--panel-entry-scale))",
+    "--panel-duration": "490ms",
+  } : origin && {
     "--panel-origin": `${origin.x}% ${origin.y}%`,
     "--panel-entry-x": `${(origin.x - 50) * .34}px`,
     "--panel-entry-y": `${(origin.y - 50) * .28}px`,
@@ -105,10 +113,13 @@ export default function App() {
   function rememberActivation(event) {
     const trigger = event.target.closest?.("button, a")
     if (!trigger) return
-    const rect = trigger.getBoundingClientRect()
-    const x = event.detail ? event.clientX : rect.left + rect.width / 2
-    const y = event.detail ? event.clientY : rect.top + rect.height / 2
-    const click = { trigger, point: { x: Math.round(x / window.innerWidth * 100), y: Math.round(y / window.innerHeight * 100) } }
+    const cover = trigger.closest(".gf-root")?.querySelector(".gf-sheet:last-child") ?? trigger.querySelector(".works-thumb")
+    const rect = (cover ?? trigger).getBoundingClientRect()
+    const x = event.detail && !cover ? event.clientX : rect.left + rect.width / 2
+    const y = event.detail && !cover ? event.clientY : rect.top + rect.height / 2
+    const point = { x: Math.round(x / window.innerWidth * 100), y: Math.round(y / window.innerHeight * 100) }
+    if (cover) point.cover = Math.max(.18, rect.width / Math.min(window.innerWidth, 1100))
+    const click = { trigger, point }
     activation.current = click
     // Click handlers navigate in the same event. A later shortcut opens from the centre.
     window.setTimeout(() => { if (activation.current === click) activation.current = null }, 0)
@@ -207,7 +218,7 @@ export default function App() {
     dialog.setAttribute("data-leaving", "")
     const animation = panel.animate([
       { opacity: 0, transform: "var(--panel-exit-transform, translate(var(--panel-entry-x, 0px), var(--panel-entry-y, 6px)) scale(.97))" },
-    ], { duration: 165, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" })
+    ], { duration: dialog.style.getPropertyValue("--panel-entry-scale") ? 280 : 165, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" })
     closing.current = animation
     animation.onfinish = () => {
       if (window.location.hash === hash && dialog.open) closeDetail()
@@ -249,6 +260,8 @@ export default function App() {
         focusOnEntry={enteredFromOpener.current}
         light={light}
         menu={menu}
+        projectId={project?.id}
+        menuOpeningStyle={origin?.cover && !overlayOpen ? openingStyle : undefined}
         onNavigate={navigate}
         onMenuBack={backToMenu}
         onCloseMenu={closeMenus}
@@ -273,7 +286,7 @@ export default function App() {
       />
       <PortfolioMusic open={musicOpen} playing={musicPlaying} onPlayingChange={setMusicPlaying}
         showLauncher={!menu && !overlayOpen} onOpen={openMusic} onClose={() => setMusicOpen(false)} trigger={musicTrigger} />
-      <ProjectModal openingStyle={openingStyle} projectList={menuData?.brand?.projects} initialChapter={initialChapter} project={project ?? null} accentColor={projectAccent} onClose={close} onNavigate={openProject} onOpenContact={() => openSection("iletisim")} />
+      <ProjectModal openingStyle={openingStyle} projectList={projectGroup?.projects} initialChapter={initialChapter} project={project ?? null} accentColor={projectAccent} onClose={close} onNavigate={openProject} onOpenContact={() => openSection("iletisim")} />
       <SectionPanel openingStyle={openingStyle} sectionId={sectionId ?? null} selectedReel={selectedReel}
         onOpenReel={reel => navigate(reelRoute(reel))} onReelBack={() => backToMenu(aiLabRoute)}
         onClose={close} onNavigate={openSection} />
