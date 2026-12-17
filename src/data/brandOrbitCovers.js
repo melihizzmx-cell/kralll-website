@@ -7,7 +7,7 @@ export const brandOrbitCovers = {
     color: "#CF182C",
     lightInk: true,
   },
-  iga: { image: "/behance/iga-ai/03-poster.webp", color: "#FF4B9B", band: "side" },
+  iga: { image: "/behance/iga-ai/01.webp", color: "#FF4B9B", band: "side" },
   eti: { image: "/behance/eti-proetin/01.webp", color: "#FF6626" },
   turkcell: { image: "/previews/brands/turkcell.webp", color: "#FFDA19", band: "side" },
   binbin: { image: "/previews/brands/binbin.webp", color: "#00DAAC" },
