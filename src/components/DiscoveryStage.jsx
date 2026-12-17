@@ -1,7 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { ArrowLeft, X } from "lucide-react"
 import DiscoveryDock from "./DiscoveryDock"
 import SheetGrip from "./SheetGrip"
 import BrandMenuPage, { turknetMenu } from "./BrandMenuPage"
+import { MilliPiyangoTickets, TicketMark } from "./MilliPiyangoTickets"
 import LightwellCaseOrbit from "./ui/lightwell-case-orbit"
 import { categories, categoryColors } from "../data/categories"
 import EdgeGlow from "./EdgeGlow"
@@ -15,6 +17,7 @@ import "../styles/discovery.css"
 import "../styles/discovery-expression.css"
 import "../styles/mobile-index.css"
 import "../styles/brand-orbit-panel.css"
+import "../styles/milli-piyango-tickets.css"
 
 const LensClock = lazy(() => import("./ui/lens-clock"))
 const filmProjects = projects.filter(project => project.gallery?.items.some(item => item.type === "film" || item.type === "embed"))
@@ -70,6 +73,7 @@ export default function DiscoveryStage({
   const menu = routeMenu ?? lastMenu.current
   const menuInfo = discoveryMenus.get(menu)
   const isBrandOrbit = menu === "#markalar"
+  const isTicketMenu = menuInfo?.brand?.id === "milli-piyango"
   const brandWordmark = brandOrbitCovers[menuInfo?.brand?.id]?.wordmark
   const orbitIndex = useRef(0)
   const workList = Boolean(menuInfo?.brand) || isBrandOrbit || menu === "#diger-isler"
@@ -395,6 +399,7 @@ export default function DiscoveryStage({
         ref={dialog}
         id="discovery-menu"
         className={isBrandOrbit ? "discovery-dialog discovery-dialog--orbit" : "discovery-dialog"}
+        data-tickets={isTicketMenu ? "" : undefined}
         style={{ "--menu-accent": menuInfo?.accentColor }}
         aria-labelledby="discovery-menu-title"
         onCancel={event => { event.preventDefault(); onCloseMenu() }}
@@ -406,21 +411,25 @@ export default function DiscoveryStage({
           <div className="discovery-sheet-top">
             {isBrandOrbit || menuInfo?.parent ? (
               <button type="button" className="discovery-back" onClick={isBrandOrbit ? onCloseMenu : () => onMenuBack(menuInfo.parent)}>
-                ← {isBrandOrbit ? "Ana sayfa" : discoveryMenus.get(menuInfo.parent).title}
+                {isTicketMenu ? (
+                  <><ArrowLeft size={17} aria-hidden="true" /><TicketMark name="back" label="Markalar" /></>
+                ) : <>← {isBrandOrbit ? "Ana sayfa" : discoveryMenus.get(menuInfo.parent).title}</>}
               </button>
             ) : (
               <span>Melih Şentürk</span>
             )}
             {isBrandOrbit && <h2 id="discovery-menu-title" tabIndex={-1}>Markalar</h2>}
             <button ref={closeButton} type="button" className="discovery-close" aria-label="Paneli kapat" onClick={onCloseMenu}>
-              <span className="discovery-close-label">Kapat</span><span aria-hidden="true">×</span>
+              {isTicketMenu ? <X size={24} strokeWidth={1.5} aria-hidden="true" /> : (
+                <><span className="discovery-close-label">Kapat</span><span aria-hidden="true">×</span></>
+              )}
             </button>
           </div>
           <div className="discovery-scroll">
             <BrandMenuPage ref={menuPage} route={overlayOpen ? null : routeMenu}>
               {!isBrandOrbit && <h2 id="discovery-menu-title" tabIndex={-1}>
                 <span data-turknet-word={menu === turknetMenu ? "" : undefined}>
-                  {brandWordmark
+                  {isTicketMenu ? <TicketMark name="brand" label={menuInfo.title} /> : brandWordmark
                     ? <img className="discovery-brand-wordmark" src={brandWordmark} alt={menuInfo.title} />
                     : menuInfo && <PortfolioText text={menuInfo.title} />}
                 </span>
@@ -440,7 +449,10 @@ export default function DiscoveryStage({
                     <MenuLink key={id} label={label} accent={accentColor} onClick={event => openContent(event, () => onOpenSection(id))} />
                   ))}
                 </>}
-                {menuInfo?.brand?.projects.map(project => (
+                {isTicketMenu ? (
+                  <MilliPiyangoTickets projects={menuInfo.brand.projects} active={Boolean(routeMenu) && !overlayOpen}
+                    onOpen={(event, project) => openContent(event, () => onOpenProject(project))} />
+                ) : menuInfo?.brand?.projects.map(project => (
                   <ProjectMenuLink key={project.id} project={project} accent={menuInfo.accentColor}
                     onClick={event => openContent(event, () => onOpenProject(project))} />
                 ))}
