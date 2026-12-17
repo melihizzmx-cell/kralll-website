@@ -5,10 +5,11 @@ import { ArrowUpRight, Pause, Play, X } from "lucide-react"
 import { projects } from "../data/projects"
 import { monolitReels, reelRoute } from "../data/monolit"
 import { useCaseVideoAutoplay } from "../lib/useCaseVideoAutoplay"
-import { notifyAudibleMediaStart, notifyAudibleMediaStop } from "../lib/audibleMedia"
+import EmbeddedFilm from "./EmbeddedFilm"
 import EdgeGlow from "./EdgeGlow"
 import CaseChapterNav from "./CaseChapterNav"
 import "../styles/project-detail.css"
+import IgaCase from "./IgaCase"
 
 export default function ProjectModal({ project, projectList = projects, initialChapter, openingStyle, accentColor, onClose, onNavigate, onOpenContact }) {
   if (!project) return null
@@ -100,38 +101,10 @@ function ProjectDialog({ project, projectList, initialChapter, openingStyle, acc
           </button>
         </div>
         <div ref={scrollRef} className="pd-scroll" key={project.id}>
-          <header className="pd-header">
-            {project.subtitle && project.subtitle !== project.campaignTitle && <p className="pd-kicker">{project.subtitle}</p>}
-            <h2 id="pd-title">
-              {project.gallery?.titleArtwork ? (
-                <span className="pd-title-artwork">
-                  <img src={project.gallery.titleArtwork} alt={project.campaignTitle} />
-                  <svg className="pd-title-ink" aria-hidden="true" focusable="false">
-                    <use href={`${project.gallery.titleArtwork}#lettering`} width="100%" height="100%" />
-                  </svg>
-                </span>
-              ) : <PortfolioText text={project.campaignTitle ?? project.title} />}
-            </h2>
-            <div className="pd-meta">
-              {project.brand && project.brand !== (project.campaignTitle ?? project.title) && <span>{project.brand}</span>}
-              {project.role && <span>{project.role}</span>}
-              {project.year && <span>{project.year}</span>}
-            </div>
-          </header>
-          {project.gallery ? (
-            <CampaignGallery gallery={project.gallery} scrollRef={scrollRef} />
+          {project.id === "iga-ai" ? (
+            <IgaCase project={project} scrollRef={scrollRef} />
           ) : (
-            <div className="pd-notes">
-              <CopyBlock label="Fikir" text={project.idea} feature />
-              {featuredReel && (
-                <a className="pd-reel-example" href={reelRoute(featuredReel)}>
-                  <img src={`/monolit/${featuredReel.id}.webp`} width={featuredReel.width} height={featuredReel.height} alt="" />
-                  <span><strong lang="en">{featuredReel.title}</strong><span>AI Lab’da izle <Play size={14} aria-hidden="true" /></span></span>
-                </a>
-              )}
-              <CopyBlock label="İçgörü" text={project.insight} />
-              <CopyBlock label="Uygulama" text={project.execution} />
-            </div>
+            <ProjectContent project={project} scrollRef={scrollRef} featuredReel={featuredReel} />
           )}
           {(onNavigate || onOpenContact) && (
             <footer className="pd-footer">
@@ -155,6 +128,46 @@ function ProjectDialog({ project, projectList, initialChapter, openingStyle, acc
         <EdgeGlow active radius="var(--pd-radius)" accentColor="var(--pd-project)" />
       </article>
     </dialog>
+  )
+}
+
+function ProjectContent({ project, scrollRef, featuredReel }) {
+  return (
+    <>
+      <header className="pd-header">
+        {project.subtitle && project.subtitle !== project.campaignTitle && <p className="pd-kicker">{project.subtitle}</p>}
+        <h2 id="pd-title">
+          {project.gallery?.titleArtwork ? (
+            <span className="pd-title-artwork">
+              <img src={project.gallery.titleArtwork} alt={project.campaignTitle} />
+              <svg className="pd-title-ink" aria-hidden="true" focusable="false">
+                <use href={`${project.gallery.titleArtwork}#lettering`} width="100%" height="100%" />
+              </svg>
+            </span>
+          ) : <PortfolioText text={project.campaignTitle ?? project.title} />}
+        </h2>
+        <div className="pd-meta">
+          {project.brand && project.brand !== (project.campaignTitle ?? project.title) && <span>{project.brand}</span>}
+          {project.role && <span>{project.role}</span>}
+          {project.year && <span>{project.year}</span>}
+        </div>
+      </header>
+      {project.gallery ? (
+        <CampaignGallery gallery={project.gallery} scrollRef={scrollRef} />
+      ) : (
+        <div className="pd-notes">
+          <CopyBlock label="Fikir" text={project.idea} feature />
+          {featuredReel && (
+            <a className="pd-reel-example" href={reelRoute(featuredReel)}>
+              <img src={`/monolit/${featuredReel.id}.webp`} width={featuredReel.width} height={featuredReel.height} alt="" />
+              <span><strong lang="en">{featuredReel.title}</strong><span>AI Lab’da izle <Play size={14} aria-hidden="true" /></span></span>
+            </a>
+          )}
+          <CopyBlock label="İçgörü" text={project.insight} />
+          <CopyBlock label="Uygulama" text={project.execution} />
+        </div>
+      )}
+    </>
   )
 }
 
@@ -186,33 +199,6 @@ function GalleryVideo({ item }) {
         onClick={() => playing ? playback.current.pause() : playback.current.play().catch(() => {})}>
         {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
       </button>
-    </div>
-  )
-}
-
-function EmbeddedFilm({ item }) {
-  const [started, setStarted] = useState(false)
-  // Playback inside a cross-origin project film belongs to its own player.
-  useLayoutEffect(() => {
-    if (!started) return
-    notifyAudibleMediaStart()
-    return notifyAudibleMediaStop
-  }, [started])
-  return (
-    <div className="pd-embedded-film">
-      {started ? (
-        <iframe className="pd-film-player" src={item.src} title={item.alt} autoFocus
-          style={{ aspectRatio: `${item.width} / ${item.height}` }}
-          allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen />
-      ) : (
-        <button className="pd-film-cover" type="button" onClick={() => setStarted(true)} aria-label={`Oynat: ${item.alt}`}>
-          <img src={item.poster} alt="" width={item.width} height={item.height} loading="lazy" />
-          <span><Play size={22} aria-hidden="true" /></span>
-        </button>
-      )}
-      <a className="pd-watch-link" href={item.watchUrl} target="_blank" rel="noopener noreferrer">
-        {item.watchLabel} <ArrowUpRight size={15} aria-hidden="true" />
-      </a>
     </div>
   )
 }

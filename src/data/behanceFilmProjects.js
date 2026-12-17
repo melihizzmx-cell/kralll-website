@@ -15,14 +15,14 @@ export const filmBrandProjects = [
     id: "iga-ai",
     brandId: "iga",
     title: "iGA",
-    campaignTitle: "AI Animation Film",
-    subtitle: "Ramazan animasyon filmi",
+    campaignTitle: "Ramadan Mubarak",
+    subtitle: "Yapay zekâ ile animasyon",
     brand: "iGA",
     year: "2026",
     accentColor: "#967BC7",
     gallery: {
-      title: "iGA - AI ANIMATION FILM",
-      description: "İstanbul Havalimanı’nda geçen Ramadan Mubarak animasyonunun afişi, karakter tasarımları ve 90 saniyelik filmi. Kapanış sayfası, karakter tutarlılığını ve gün batımından geceye değişen ışık düzenini anlatıyor.",
+      title: "iGA – Ramadan Mubarak",
+      description: "Beş çocuğun gözünden İstanbul Havalimanı’nda bir Ramazan akşamı.",
       sourceUrl: "https://www.behance.net/gallery/244557163/iGA-AI-ANIMATION-FILM",
       items: [
         {
@@ -38,6 +38,39 @@ export const filmBrandProjects = [
           alt: "Animasyonun beş karakteri ayrı portrelerde, kıyafet ve görünüş detaylarıyla gösteriliyor.",
           width: 1400,
           height: 2239,
+          // Centers and top edges of the five figures on the original character sheet.
+          characters: [
+            {
+              x: 322, top: 216, detail: [268, 968],
+              title: "Turuncu kapüşon",
+              note: "Kapüşonun turuncusu spor ayakkabılarda da var. Beyaz bağcıklar, kapüşondan sarkan iki beyaz iple eşleşiyor.",
+              alt: "Dik saçlı, turuncu kapüşonlu ve mor pantolonlu çocuk.",
+            },
+            {
+              x: 700, top: 216, detail: [712, 544],
+              title: "Hilal kolye",
+              note: "Saç tokasında, kolyede ve tişörtte aynı hilal var. Yakın planda takılarda görünen motif, geniş planda tişörtten okunuyor.",
+              alt: "Yuvarlak gözlüklü, hilal kolyeli ve turuncu hırkalı çocuk.",
+            },
+            {
+              x: 1078, top: 216, detail: [1084, 537],
+              title: "Sırt çantası",
+              note: "Krem rengi askılar mavi tişörtün üzerinde iki dikey çizgi oluşturuyor. Çocuğu önden gördüğümüzde bile sırtındaki çantayı fark ediyoruz.",
+              alt: "Mavi tişörtlü, şortlu ve sırt çantalı çocuk.",
+            },
+            {
+              x: 512, top: 1113, detail: [476, 1598],
+              title: "Çapraz askı",
+              note: "Turuncu çantanın askısı, mor gömleğin küçük desenlerini çapraz kesiyor. Yuvarlak gözlükler kıvırcık saçların formunu tekrarlıyor.",
+              alt: "Kıvırcık saçlı, mor gömlekli ve turuncu omuz çantalı çocuk.",
+            },
+            {
+              x: 888, top: 1113, detail: [889, 1388],
+              title: "Örgü atkı",
+              note: "Krem palto, atkının turuncusunu ve örgü dokusunu öne çıkarıyor. Mavi çizmelerle atkı, geniş planda da kolayca seçiliyor.",
+              alt: "Sarı saçlı, turuncu atkılı, krem paltolu ve mavi çizmeli çocuk.",
+            },
+          ],
         },
         {
           type: "embed",
