@@ -12,11 +12,13 @@ import "../styles/project-detail.css"
 import IgaCase from "./IgaCase"
 import EtiCase from "./EtiCase"
 import TurkcellCase from "./TurkcellCase"
+import BinbinCase from "./BinbinCase"
 
 const caseStudies = {
   "iga-ai": { Content: IgaCase },
   "eti-proetin": { Content: EtiCase, showcase: true },
   "turkcell-gncytnk": { Content: TurkcellCase, showcase: true },
+  "binbin-summer": { Content: BinbinCase, showcase: true },
 }
 
 export default function ProjectModal({ project, projectList = projects, initialChapter, openingStyle, accentColor, onClose, onNavigate, onOpenContact }) {

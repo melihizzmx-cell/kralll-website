@@ -14,7 +14,14 @@ export const binbinProject = {
     title: "BİNBİN SUMMER CAMPAIGN",
     description: "BinBin’in yaz kampanyası şehir içindeki scooter yolculuklarını Avrupa’ya seyahat hayaliyle buluşturuyor. Seri, kampanyanın ilk ipuçlarından ana görsellere ve sosyal medya uygulamalarına uzanıyor.",
     sourceUrl: "https://www.behance.net/gallery/231643205/BNBN-SUMMER-CAMPAIGN",
-    note: "Melih Şentürk ve Hakan Küçükyılmaz’ın ortak Behance yayını. Kreatif direktör Hakan Küçükyılmaz. Kreatif grup başkanları Özhan Yurtseven ve Erkan Şahan. Yaratıcı ekip Melih Şentürk ve Nisa Alkan. Müşteri yöneticisi Cemre Ece.",
+    note: "Melih Şentürk ve Hakan Küçükyılmaz’ın ortak Behance yayını.",
+    credits: [
+      ["Kreatif direktör", "Hakan Küçükyılmaz"],
+      ["Kreatif grup başkanları", "Özhan Yurtseven ve Erkan Şahan"],
+      ["Yaratıcı ekip", "Melih Şentürk ve Nisa Alkan"],
+      ["Müşteri yöneticisi", "Cemre Ece"],
+    ],
+    logoSheet: media + "/01-fikir-480.webp",
     items: [
       {
         type: "image",
