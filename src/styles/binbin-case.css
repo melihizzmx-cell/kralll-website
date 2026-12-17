@@ -100,7 +100,7 @@ dialog.pd-dialog[data-project-brand="binbin"] {
   filter: drop-shadow(.45cqw 1.4cqw .9cqw #0b2d6a52);
 }
 .bb-block { padding: 4.3cqw 0; margin-inline: var(--pd-gutter); }
-.bb-block h3, .bb-ticket h3 {
+.bb-block h3 {
   margin: 0;
   font: 500 clamp(30px, 3.65cqw, 55px)/1.04 var(--ms-display);
   letter-spacing: -.045em;
@@ -139,7 +139,7 @@ dialog.pd-dialog[data-project-brand="binbin"] {
 }
 .bb-choices button:hover { background: #213853; }
 .bb-choices button[aria-pressed="true"] { background: var(--bb-yellow); color: var(--bb-blue); font-weight: 620; }
-.pd-dialog .bb-choices button:focus-visible, .pd-dialog .bb-ticket a:focus-visible { outline-color: currentColor; outline-offset: -7px; }
+.pd-dialog .bb-choices button:focus-visible { outline-color: currentColor; outline-offset: -7px; }
 .bb-flight { display: flex; align-items: center; flex: 1; gap: .4em; }
 .bb-flight::before, .bb-flight::after { content: ""; flex: 1; border-top: 1px dashed currentColor; opacity: .6; }
 .bb-flight svg { rotate: 45deg; }
@@ -214,26 +214,9 @@ dialog.pd-dialog[data-project-brand="binbin"] {
 .bb-strip#pd-social .bb-print { flex-basis: 29.8%; }
 .bb-rail .bb-print:focus-visible { outline-offset: -4px; }
 .bb-rail .bb-print:focus-visible::after { content: ""; position: absolute; inset: 2px; border: 3px solid var(--pd-accent); border-radius: inherit; }
-.bb-credits { margin-inline: var(--pd-gutter); }
-.bb-ticket {
-  display: flex;
-  align-items: center;
-  gap: 3.2cqw;
-  padding: 2.8cqw;
-  background: #d5faf5;
-  color: #0a2257;
-  border-radius: 1.6cqw;
-  mask: radial-gradient(circle at left, transparent .8cqw, black .9cqw) left / 51% 100% no-repeat,
-        radial-gradient(circle at right, transparent .8cqw, black .9cqw) right / 51% 100% no-repeat;
-}
-.bb-ticket dl { margin: 0; display: grid; flex: 1; gap: 1.5cqw 2cqw; grid-template-columns: 1fr 1fr; }
-.bb-ticket dt { font-size: 14px; color: #37506b; }
-.bb-ticket dd { margin: 0; font-size: clamp(16px, 1.45cqw, 21px); font-weight: 550; }
-.bb-ticket a { padding-left: 2cqw; border-left: 1px dashed #0a225785; align-self: stretch; }
-.bb-credits a { min-height: 44px; display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
-.bb-credits a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.bb-links { margin: 14px 0 0; display: flex; align-items: center; gap: 0 20px; flex-wrap: wrap; color: var(--pd-accent); }
-.bb-links span { margin-right: auto; font-size: 14px; color: var(--pd-muted); }
+.bb-links { margin-inline: var(--pd-gutter); display: flex; gap: 0 20px; flex-wrap: wrap; color: var(--pd-accent); }
+.bb-links a { min-height: 44px; display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
+.bb-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 [data-project-brand="binbin"] .case-viewer::backdrop { background: #030f1b; }
 [data-project-brand="binbin"] .case-slide { container-type: size; }
@@ -266,10 +249,9 @@ dialog.pd-dialog[data-project-brand="binbin"] {
 @keyframes bb-roll { to { stroke-dashoffset: 152; } }
 @keyframes bb-land { from { transform: translate(8%, 3%) rotate(7deg); opacity: 0; } }
 
-@media (max-width: 980px) {
-  .bb-ticket { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
-  .bb-ticket dl { grid-area: 2 / 1 / auto / -1; }
-  .bb-ticket a { border-left: 0; }
+@media (min-width: 741px) and (orientation: portrait) {
+  .bb-rail .bb-print { flex-basis: 29.8%; }
+  .bb-strip#pd-social .bb-print { flex-basis: 37%; }
 }
 @media (max-width: 740px) {
   dialog.pd-dialog[data-project-brand="binbin"] {
@@ -281,15 +263,12 @@ dialog.pd-dialog[data-project-brand="binbin"] {
   .pd-showcase[data-project-brand="binbin"] .pd-nav button { padding-inline: min(2cqw, 12px); }
   .bb-heading { margin-bottom: 16px; gap: 7px; }
   .bb-heading button { width: 40px; height: 40px; }
-  .bb-block h3, .bb-ticket h3 { font-size: clamp(24px, 7.5cqw, 34px); }
+  .bb-block h3 { font-size: clamp(24px, 7.5cqw, 34px); }
   .bb-block { padding: 32px 0; }
   .bb-rail { gap: 12px; }
   .bb-rail .bb-print { flex-basis: 41%; }
   .bb-strip#pd-social .bb-print { flex-basis: 45%; }
-  .bb-ticket { border-radius: 16px; padding: 14px 22px 22px; }
-  .bb-ticket dl { gap: 14px; }
   .bb-links { font-size: 15px; }
-  .bb-links span { width: 100%; }
   .bb-expand { width: 29px; height: 29px; padding: 7px; right: 6px; bottom: 6px; }
 }
 @media (max-width: 740px) and (max-aspect-ratio: 4/5), (max-width: 559px) {
@@ -316,8 +295,6 @@ dialog.pd-dialog[data-project-brand="binbin"] {
 @media (max-width: 559px) {
   .bb-rail .bb-print { flex-basis: 61%; }
   .bb-strip#pd-social .bb-print { flex-basis: 72%; }
-  .bb-ticket dl { grid-template-columns: 1fr; }
-  .bb-ticket a { font-size: 14px; }
 }
 @media (min-width: 560px) and (max-height: 520px) and (orientation: landscape) {
   dialog.pd-dialog[data-project-brand="binbin"] {

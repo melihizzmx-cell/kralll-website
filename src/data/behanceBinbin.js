@@ -14,13 +14,6 @@ export const binbinProject = {
     title: "BİNBİN SUMMER CAMPAIGN",
     description: "BinBin’in yaz kampanyası şehir içindeki scooter yolculuklarını Avrupa’ya seyahat hayaliyle buluşturuyor. Seri, kampanyanın ilk ipuçlarından ana görsellere ve sosyal medya uygulamalarına uzanıyor.",
     sourceUrl: "https://www.behance.net/gallery/231643205/BNBN-SUMMER-CAMPAIGN",
-    note: "Melih Şentürk ve Hakan Küçükyılmaz’ın ortak Behance yayını.",
-    credits: [
-      ["Kreatif direktör", "Hakan Küçükyılmaz"],
-      ["Kreatif grup başkanları", "Özhan Yurtseven ve Erkan Şahan"],
-      ["Yaratıcı ekip", "Melih Şentürk ve Nisa Alkan"],
-      ["Müşteri yöneticisi", "Cemre Ece"],
-    ],
     logoSheet: media + "/01-fikir-480.webp",
     items: [
       {
@@ -41,13 +34,6 @@ export const binbinProject = {
           srcSet: [480, 768, 1120].map(w => `${media}/01-${name}-${w}.webp ${w}w`).join(", "),
           width: 1400, height, alt,
         })),
-      },
-      {
-        type: "image",
-        src: media + "/02-kunye.webp",
-        alt: "Beyaz zeminde BinBin kampanya ekibinin künyesi ve “Thank you” kapanışı.",
-        width: 1400,
-        height: 621,
       },
     ],
   },

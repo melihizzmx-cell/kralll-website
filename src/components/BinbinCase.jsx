@@ -241,25 +241,6 @@ function Strip({ id, title, items, sheet, open }) {
   )
 }
 
-function Credits({ gallery }) {
-  return (
-    <section className="bb-credits" aria-labelledby="bb-credit-title">
-      <div className="bb-ticket">
-        <h3 id="bb-credit-title">Künye</h3>
-        <dl>
-          {gallery.credits.map(([role, name]) => <div key={role}><dt>{role}</dt><dd>{name}</dd></div>)}
-        </dl>
-        <a href={gallery.items[1].src} target="_blank" rel="noopener noreferrer">Orijinal künye <ArrowUpRight size={17} /></a>
-      </div>
-      <div className="bb-links">
-        <span>{gallery.note}</span>
-        <a href={gallery.items[0].src} target="_blank" rel="noopener noreferrer">Tam pafta <ArrowUpRight size={17} /></a>
-        <a href={gallery.sourceUrl} target="_blank" rel="noopener noreferrer">Behance <ArrowUpRight size={17} /></a>
-      </div>
-    </section>
-  )
-}
-
 export default function BinbinCase({ project, scrollRef }) {
   const [sheet] = project.gallery.items
   const [selected, setSelected] = useState(null)
@@ -271,7 +252,10 @@ export default function BinbinCase({ project, scrollRef }) {
       <Routes sheet={sheet} open={open} />
       <Strip id="teasers" title="İlk ipuçları" items={teasers} sheet={sheet} open={open} />
       <Strip id="social" title="Sosyal medya" items={social} sheet={sheet} open={open} />
-      <Credits gallery={project.gallery} />
+      <div className="bb-links">
+        <a href={sheet.src} target="_blank" rel="noopener noreferrer">Tam pafta <ArrowUpRight size={17} /></a>
+        <a href={project.gallery.sourceUrl} target="_blank" rel="noopener noreferrer">Behance <ArrowUpRight size={17} /></a>
+      </div>
       {selected !== null && (
         <CasePresentation title={project.campaignTitle} items={slides} initial={selected} source={sheet.src}
           onDismiss={() => setSelected(null)} renderSlide={item => <Artwork item={item} sheet={sheet} full />} />
