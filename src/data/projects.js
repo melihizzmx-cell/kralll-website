@@ -1,6 +1,6 @@
 import { ultrandGallery } from "./behanceUltrand"
 import { turknetGallery } from "./behanceTurknet"
-import { milliPiyangoGallery } from "./behanceMilliPiyango"
+import { milliPiyangoGallery, rakamlarGallery } from "./behanceMilliPiyango"
 import { binbinProject } from "./behanceBinbin"
 import { filmBrandProjects } from "./behanceFilmProjects"
 import { portfolioProject } from "./behancePortfolio"
@@ -31,6 +31,17 @@ export const projects = [
     style: "serif",
     accentColor: "#5086D9",
     gallery: ultrandGallery,
+  },
+  {
+    id: "milli-piyango-rakamlar",
+    brandId: "milli-piyango",
+    title: "Milli Piyango",
+    campaignTitle: rakamlarGallery.title,
+    subtitle: "Yılbaşı filmi",
+    brand: "Milli Piyango",
+    year: "2026",
+    accentColor: "#C95760",
+    gallery: rakamlarGallery,
   },
   {
     id: "milli-piyango-yilbasi",

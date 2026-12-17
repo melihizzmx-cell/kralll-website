@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 
-export default function CaseChapterNav({ chapters, scrollRootRef }) {
+export default function CaseChapterNav({ chapters, scrollRootRef, onJump }) {
   const navRef = useRef(null)
   const [active, setActive] = useState(chapters[0]?.id)
 
@@ -29,6 +29,7 @@ export default function CaseChapterNav({ chapters, scrollRootRef }) {
     const root = scrollRootRef.current
     const target = root?.querySelector(`#pd-${id}`)
     if (!target) return
+    onJump?.(id)
     const top = target.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - navRef.current.offsetHeight - 12
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     root.scrollTo({ top, behavior: reduced ? "auto" : "smooth" })

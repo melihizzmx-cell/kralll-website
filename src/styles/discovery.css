@@ -228,6 +228,9 @@
   letter-spacing: -.025em;
 }
 .discovery-sheet nav { display: grid; }
+.discovery-project-art { position: relative; display: block; fill: currentColor; }
+.discovery-project-art svg:first-child { height: .745em; width: auto; max-width: 100%; }
+.discovery-project-art .pd-title-ink { stroke: currentColor; stroke-width: 38; }
 .discovery-sheet .discovery-menu-link {
   display: flex;
   align-items: center;

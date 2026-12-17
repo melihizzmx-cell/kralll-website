@@ -45,8 +45,15 @@ function MenuLink({ label, detail, accent, menuTarget, brandId, onClick }) {
 
 function ProjectMenuLink({ project, showBrand = false, accent, onClick }) {
   const title = project.campaignTitle ?? project.title
+  const art = project.gallery?.menuArtwork
+  const label = art ? (
+    <span className="discovery-project-art" role="img" aria-label={title}>
+      <svg viewBox={`0 0 ${art.width} ${art.height}`} aria-hidden="true"><use href={art.src} /></svg>
+      <svg className="pd-title-ink" viewBox={`0 0 ${art.width} ${art.height}`} aria-hidden="true"><use href={art.src} /></svg>
+    </span>
+  ) : <PortfolioText text={title} />
   return (
-    <MenuLink label={<PortfolioText text={title} />}
+    <MenuLink label={label}
       detail={showBrand && project.brand !== title ? project.brand : undefined}
       brandId={project.brandId} accent={accent} onClick={onClick} />
   )

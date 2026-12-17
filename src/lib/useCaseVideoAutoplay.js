@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react"
 import { notifyAudibleMediaStart, notifyAudibleMediaStop } from "./audibleMedia"
 
-export function useCaseVideoAutoplay() {
+export function useCaseVideoAutoplay({ autoplay = true } = {}) {
   const videoRef = useRef(null)
 
   useEffect(() => {
@@ -19,8 +19,8 @@ export function useCaseVideoAutoplay() {
       else notifyAudibleMediaStop()
     }
     function updatePlayback() {
-      if (!visible || document.hidden || reduced.matches) video.pause()
-      else video.play().catch(() => {})
+      if (!visible || document.hidden || (autoplay && reduced.matches)) video.pause()
+      else if (autoplay) video.play().catch(() => {})
     }
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.intersectionRatio >= 0.5
@@ -39,7 +39,7 @@ export function useCaseVideoAutoplay() {
       video.pause()
       if (audible) notifyAudibleMediaStop()
     }
-  }, [])
+  }, [autoplay])
 
   return videoRef
 }

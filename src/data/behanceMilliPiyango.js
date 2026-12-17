@@ -1,5 +1,38 @@
 const media = "/behance/milli-piyango"
 
+const stage = `${media}/rakamlar`
+
+export const rakamlarGallery = {
+  title: "Rakamlar sahnede",
+  menuArtwork: { src: `${stage}/galano.svg#project`, width: 8711, height: 743 },
+  items: [
+    {
+      type: "film",
+      src: `${stage}/film.mp4`,
+      poster: `${stage}/film.webp`,
+      alt: "Milli Piyango yılbaşı filmi. Yürüyen rakamlarla harfler sahnede bir araya geliyor.",
+      width: 1440,
+      height: 810,
+    },
+    {
+      type: "loop",
+      src: `${stage}/gecit.mp4`,
+      poster: `${stage}/gecit.webp`,
+      alt: "Altı, sıfırlar ve sekiz kar altında sahneden geçiyor.",
+      width: 936,
+      height: 576,
+    },
+    ...[
+      { file: "rakam", start: 2, alt: "Sekiz, iki sıfırın arasından geçiyor." },
+      { file: "bir", start: 8, alt: "Bir, sahneye gelen harfleri karşılıyor." },
+      { file: "harfler", start: 13, alt: "Harfler yan yana dans ediyor." },
+    ].map(({ file, start, alt }) => ({
+      type: "loop", start, alt, width: 544, height: 544,
+      src: `${stage}/${file}.mp4`, poster: `${stage}/${file}.webp`,
+    })),
+  ],
+}
+
 export const milliPiyangoGallery = {
   title: "Hayallere geri sayım başladı",
   titleArtwork: `${media}/kampanya-basligi.svg`,

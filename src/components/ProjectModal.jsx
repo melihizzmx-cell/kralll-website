@@ -13,8 +13,10 @@ import IgaCase from "./IgaCase"
 import EtiCase from "./EtiCase"
 import TurkcellCase from "./TurkcellCase"
 import BinbinCase from "./BinbinCase"
+import RakamlarCase from "./RakamlarCase"
 
 const caseStudies = {
+  "milli-piyango-rakamlar": { Content: RakamlarCase, showcase: true },
   "iga-ai": { Content: IgaCase },
   "eti-proetin": { Content: EtiCase, showcase: true },
   "turkcell-gncytnk": { Content: TurkcellCase, showcase: true },
