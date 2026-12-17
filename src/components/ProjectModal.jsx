@@ -10,6 +10,9 @@ import EdgeGlow from "./EdgeGlow"
 import CaseChapterNav from "./CaseChapterNav"
 import "../styles/project-detail.css"
 import IgaCase from "./IgaCase"
+import EtiCase from "./EtiCase"
+
+const caseStudies = { "iga-ai": IgaCase, "eti-proetin": EtiCase }
 
 export default function ProjectModal({ project, projectList = projects, initialChapter, openingStyle, accentColor, onClose, onNavigate, onOpenContact }) {
   if (!project) return null
@@ -24,6 +27,7 @@ function ProjectDialog({ project, projectList, initialChapter, openingStyle, acc
   const dialogRef = useRef(null)
   const scrollRef = useRef(null)
   const closeRef = useRef(null)
+  const Content = caseStudies[project.id] ?? ProjectContent
   const index = projectList.findIndex((item) => item.id === project.id)
   const featuredReel = project.featuredReelId && monolitReels.find(reel => reel.id === project.featuredReelId)
   const next = index >= 0 && projectList.length > 1 ? projectList[(index + 1) % projectList.length] : null
@@ -101,11 +105,7 @@ function ProjectDialog({ project, projectList, initialChapter, openingStyle, acc
           </button>
         </div>
         <div ref={scrollRef} className="pd-scroll" key={project.id}>
-          {project.id === "iga-ai" ? (
-            <IgaCase project={project} scrollRef={scrollRef} />
-          ) : (
-            <ProjectContent project={project} scrollRef={scrollRef} featuredReel={featuredReel} />
-          )}
+          <Content project={project} scrollRef={scrollRef} featuredReel={featuredReel} />
           {(onNavigate || onOpenContact) && (
             <footer className="pd-footer">
               {next && onNavigate && (
