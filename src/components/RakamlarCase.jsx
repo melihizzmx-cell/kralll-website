@@ -99,8 +99,8 @@ export default function RakamlarCase({ project, scrollRef }) {
         <div className="mp-intro">
           <img src={`${media}/logo.webp`} alt={project.brand} width="660" height="140" />
           <h2 id="pd-title" aria-label={project.campaignTitle}>
-            <Lettering name="rakamlar" text="Rakamlar" width={4548} height={745} />
-            <Lettering name="sahnede" text="sahnede" width={3892} height={745} />
+            <Lettering name="milyonlara" text="Milyonlara" width={4826} height={942} />
+            <Lettering name="tesekkurler" text="Teşekkürler" width={5467} height={920} />
           </h2>
           <button className="mp-watch" type="button" onClick={() => playFrom(0)}>
             <Play size={17} fill="currentColor" />

@@ -3,8 +3,8 @@ const media = "/behance/milli-piyango"
 const stage = `${media}/rakamlar`
 
 export const rakamlarGallery = {
-  title: "Rakamlar sahnede",
-  menuArtwork: { src: `${stage}/galano.svg#project`, width: 8711, height: 743 },
+  title: "Milyonlara Teşekkürler",
+  menuArtwork: { src: `${stage}/galano.svg#project`, width: 10468, height: 900 },
   items: [
     {
       type: "film",
